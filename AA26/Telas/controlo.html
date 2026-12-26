@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controlo — Armindo Awards '26</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; background: #070512; color: #fff;
+      font-family: system-ui, sans-serif;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 28px; padding: 24px; text-align: center;
+    }
+    h1 { font-size: 1.3rem; letter-spacing: 3px; text-transform: uppercase; color: #ffd700; }
+    #toggle {
+      width: 220px; height: 110px; border-radius: 60px; cursor: pointer; position: relative;
+      background: #1e143c; border: 3px solid rgba(255,255,255,0.2);
+      transition: background 0.3s, border-color 0.3s;
+    }
+    #toggle::after {
+      content: ''; position: absolute; top: 9px; left: 9px; width: 86px; height: 86px;
+      border-radius: 50%; background: #fff; transition: transform 0.3s;
+    }
+    #toggle[aria-checked="true"] { background: #b8860b; border-color: #ffd700; }
+    #toggle[aria-checked="true"]::after { transform: translateX(110px); }
+    #toggle:disabled { opacity: 0.4; cursor: wait; }
+    #estado { font-size: 1.6rem; font-weight: 800; }
+    #ligacao { font-size: 0.9rem; opacity: 0.6; }
+    a { color: #00f5ff; word-break: break-all; }
+    p.link { font-size: 0.9rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>Câmara na tela central</h1>
+  <button id="toggle" role="switch" aria-checked="false" aria-label="Mostrar câmara" disabled></button>
+  <div id="estado">A ligar…</div>
+  <div id="ligacao">Atalho: tecla C</div>
+  <p class="link">Link para quem envia a câmara:<br>
+    <a href="https://vdo.ninja/?push=armindo_cam_x7k29&webcam" target="_blank">https://vdo.ninja/?push=armindo_cam_x7k29&amp;webcam</a></p>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const FB_CFG = {
+      apiKey:            "AIzaSyA8azNy6GEgD190y_fW91ahUbKa1w5veik",
+      authDomain:        "aawards.firebaseapp.com",
+      databaseURL:       "https://aawards-default-rtdb.firebaseio.com",
+      projectId:         "aawards",
+      storageBucket:     "aawards.firebasestorage.app",
+      messagingSenderId: "839334918366",
+      appId:             "1:839334918366:web:454a259fa3e2665b46ea4f",
+    };
+
+    const db      = getDatabase(initializeApp(FB_CFG));
+    const camRef  = ref(db, 'telas/camera');
+    const botao   = document.getElementById('toggle');
+    const estado  = document.getElementById('estado');
+    const ligacao = document.getElementById('ligacao');
+    let visivel = false;
+
+    onValue(camRef, snap => {
+      visivel = snap.val() === true;
+      botao.disabled = false;
+      botao.setAttribute('aria-checked', visivel);
+      estado.textContent = visivel ? 'NO AR' : 'Escondida';
+    }, erro => { estado.textContent = 'Erro: ' + erro.message; });
+
+    onValue(ref(db, '.info/connected'), snap => {
+      ligacao.textContent = snap.val() ? 'Ligado · Atalho: tecla C' : 'Sem ligação ao Firebase';
+    });
+
+    function alternar() {
+      if (botao.disabled) return;
+      set(camRef, !visivel).catch(erro => { estado.textContent = 'Erro: ' + erro.message; });
+    }
+    botao.addEventListener('click', alternar);
+    document.addEventListener('keydown', e => {
+      if (e.key.toLowerCase() === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey) alternar();
+    });
+  </script>
+</body>
+</html>
