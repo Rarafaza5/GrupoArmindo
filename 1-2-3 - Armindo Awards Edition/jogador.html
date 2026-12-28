@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>1-2-3 · Jogador</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column;font-size:1rem;touch-action:manipulation}
+#hdr{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+  background:linear-gradient(180deg,rgba(7,13,82,.96),rgba(18,48,168,.92));border-bottom:4px solid var(--tc,#fff);
+  box-shadow:0 4px 16px rgba(0,0,40,.55);z-index:10}
+#hdrDot{width:14px;height:14px;border-radius:50%;background:var(--tc,#fff);border:2px solid #fff;flex:none;box-shadow:0 0 10px var(--tc,#fff)}
+#hdrInfo{flex:1;min-width:0}
+#hdrTeam{font-family:'Lilita One';font-size:1.1rem;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdrPlayer{font-size:.82rem;color:#ffe3f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+#onlineDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7dff8a;box-shadow:0 0 8px #7dff8a}
+#onlineDot.local{background:#ffd93b;box-shadow:0 0 8px #ffd93b}
+#hdrScore{font-family:'Lilita One';font-size:1.9rem;line-height:1;min-width:56px;text-align:center;padding:6px 12px;border-radius:14px;
+  background:#0a0a14;border:3px solid #555;color:#ffb000;text-shadow:0 0 10px #ff8a00}
+#outBanner{flex:none;background:linear-gradient(#d11a3c,#7c0c22);color:#fff;text-align:center;padding:6px 12px;
+  font-family:'Lilita One';font-size:.95rem;letter-spacing:.06em;border-bottom:2px solid #ff8a9a}
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;padding-bottom:max(22px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:12px}
+.center-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.logo-lg{height:130px;max-width:75vw;object-fit:contain;animation:float 3.6s ease-in-out infinite}
+.p-card{padding:16px;text-align:center}
+.p-card .cat{margin-bottom:8px}
+.p-q{font-family:'Lilita One';font-size:1.35rem;line-height:1.25;color:#10198a;background:linear-gradient(#fff,#e2ebff);
+  border:4px solid #ff8fd0;border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 #8a1062;text-align:center}
+.p-q.t123{border-color:#ffd93b;box-shadow:0 6px 0 #a67400}
+.p-ans{padding:12px 16px;border-radius:18px;font-family:'Lilita One';font-size:1.45rem;color:#073d12;
+  background:linear-gradient(#a2ffb4,#35d060);border:4px solid #fff;box-shadow:0 6px 0 #0b6a28;text-align:center}
+.buzz-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0;min-height:220px}
+.buzz-btn{width:min(72vw,280px);height:min(72vw,280px);border-radius:50%;border:9px solid #fff;cursor:pointer;
+  background:radial-gradient(circle at 35% 30%,#ff98a8 0%,#ff2442 48%,#b8001f 100%);
+  box-shadow:0 14px 0 #660012,0 24px 44px rgba(0,0,40,.65),0 0 40px rgba(255,50,80,.6),inset 0 8px 18px rgba(255,255,255,.45);
+  color:#fff;font-family:'Lilita One';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  text-shadow:0 4px 0 #660012;transition:transform .07s,box-shadow .07s,filter .15s;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.buzz-btn .b-ico{font-size:3.2rem;line-height:1}
+.buzz-btn .b-lbl{font-size:2.4rem;line-height:1;letter-spacing:.05em}
+.buzz-btn .b-sub{font-family:'Nunito';font-size:.82rem;font-weight:900;letter-spacing:.12em;opacity:.92;text-transform:uppercase}
+.buzz-btn:active,.buzz-btn.pressed{transform:translateY(10px) scale(.96);
+  box-shadow:0 4px 0 #660012,0 10px 20px rgba(0,0,40,.6),0 0 60px rgba(255,100,120,.8),inset 0 4px 12px rgba(255,255,255,.35)}
+.buzz-btn[disabled]{opacity:.45;pointer-events:none;filter:grayscale(.7)}
+.buzz-state{width:100%;padding:20px 16px;border-radius:22px;border:5px solid #fff;text-align:center;
+  font-family:'Lilita One';box-shadow:0 8px 0 rgba(0,0,60,.5)}
+.buzz-state.me{background:linear-gradient(color-mix(in srgb,var(--tc) 70%,#fff),var(--tc));color:#10124a;animation:pulse 1s infinite}
+.buzz-state.other{background:linear-gradient(#364e9e,#1a2c70);color:#fff;border-color:var(--oc,#fff)}
+.buzz-state.lock{background:linear-gradient(#9b2c43,#5f1022);color:#fff;border-color:#ff8a9a}
+.buzz-state .big-t{font-size:1.75rem;line-height:1.15}
+.buzz-state .sub-t{font-family:'Nunito';font-weight:900;font-size:1rem;margin-top:6px;opacity:.9}
+.tmr{font-family:'Lilita One';font-size:3.4rem;line-height:1;margin:8px 0;color:#ffd93b;text-shadow:0 4px 0 rgba(0,0,60,.55)}
+.tmr.me{color:#10124a;text-shadow:0 2px 0 rgba(255,255,255,.6)}
+.tmr.low{color:#ff3b5c;animation:pulse .5s infinite}
+.saved-box{padding:10px 14px;border-radius:14px;background:rgba(125,255,138,.18);border:2px solid #7dff8a;color:#eaffed;font-size:.95rem;text-align:center}
+.saved-box.empty{background:rgba(255,255,255,.1);border-style:dashed;border-color:rgba(255,255,255,.45);color:var(--dim)}
+.ready-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}
+.rchip{font-family:'Lilita One';font-size:.85rem;padding:5px 12px;border-radius:99px;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,40,.35);color:var(--dim)}
+.rchip.ok{background:var(--rc,#7dff8a);border-color:#fff;color:#10124a}
+.ans-list{display:flex;flex-direction:column;gap:8px}
+.ans-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;
+  background:rgba(255,255,255,.12);border:3px solid var(--tc,#fff);text-align:left}
+.ans-item.mine{background:rgba(255,255,255,.22);box-shadow:0 0 18px color-mix(in srgb,var(--tc) 50%,transparent)}
+.ans-item.right{background:linear-gradient(#78f08f,#24b351);color:#073d12;border-color:#fff}
+.ans-item .at{font-family:'Lilita One';font-size:.95rem}
+.ans-item .av{font-family:'Lilita One';font-size:1.25rem;text-align:right;word-break:break-word}
+.who-card{padding:26px 18px;border-radius:26px;text-align:center;border:6px solid #fff;box-shadow:0 10px 0 rgba(0,0,60,.55)}
+.who-card.secret{background:linear-gradient(#fff,#e2ebff);border-color:#ffd93b;color:#10198a;box-shadow:0 10px 0 #a67400,0 0 36px rgba(255,217,59,.5)}
+.who-card.mystery{background:repeating-linear-gradient(45deg,#2a46d8 0 18px,#3358f0 18px 36px);color:#fff}
+.who-ident{font-family:'Lilita One';font-size:2.3rem;line-height:1.1;margin-top:8px;word-break:break-word}
+.who-qmark{font-family:'Lilita One';font-size:4.2rem;line-height:1;letter-spacing:.15em;text-shadow:0 4px 0 #0c2088}
+.joker-bar{background:linear-gradient(#ffa6df,#e0399f);border:3px solid #fff;border-radius:16px;padding:8px 14px;text-align:center;font-family:'Lilita One';font-size:1.25rem;animation:pulse 1s infinite}
+.pips-sm{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.pips-sm i{width:18px;height:12px;border-radius:4px;background:rgba(255,255,255,.22);border:2px solid #fff}
+.pips-sm i.u{background:#ff6fc0}
+.who-res{padding:14px;border-radius:18px;font-family:'Lilita One';font-size:1.8rem;text-align:center;border:4px solid #fff}
+.who-res.win{background:linear-gradient(#78f08f,#16a043);color:#073d12}
+.who-res.lose{background:linear-gradient(#ff7b90,#d11a3c);color:#fff}
+.rk-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.12);border:3px solid var(--tc,#fff)}
+.rk-row.mine{background:linear-gradient(#fff,#e1eaff);color:#10198a;transform:scale(1.02)}
+.rk-row.out{opacity:.45;filter:grayscale(1)}
+.rk-row .rn{font-family:'Lilita One';font-size:1.35rem;width:40px;text-align:center}
+.rk-row .nm{font-family:'Lilita One';font-size:1.15rem;flex:1;text-align:left}
+.rk-row .sc{font-family:'Lilita One';font-size:1.5rem}
+.lv-pill{display:inline-block;padding:6px 18px;border-radius:99px;font-family:'Lilita One';font-size:1.1rem;background:linear-gradient(#ffe86a,#f0a800);color:#4a3000;border:3px solid #fff}
+.hint-note{font-size:.9rem;color:#ffe3f4;background:rgba(0,0,40,.35);border-radius:12px;padding:8px 12px;text-align:center}
+#pflash{position:fixed;inset:0;z-index:90;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;text-align:center}
+#pflash.show{opacity:1}
+#pflash .pf-ic{font-size:5rem;line-height:1}
+#pflash .pf-tx{font-family:'Lilita One';font-size:4.2rem;line-height:1;color:var(--c,#fff);text-shadow:0 6px 0 #0c2088,0 0 36px var(--c,#fff)}
+#toastP{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:95;font-family:'Lilita One';font-size:1rem;
+  background:#fff;color:var(--blue);padding:10px 20px;border-radius:99px;box-shadow:0 5px 0 #7d93d8;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+#toastP.show{opacity:1}
+.err-box{padding:24px;max-width:380px;text-align:center}
+
+/* ─── Câmara VDO.Ninja Integrada (Dock persistente fora de #content) ─── */
+.cam-pill{padding:6px 10px;border-radius:999px;border:2px solid rgba(255,255,255,.5);background:rgba(10,20,90,.82);color:#fff;font-family:'Lilita One';font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;transition:.2s}
+.cam-pill.on{border-color:#7dff8a;color:#eaffed;box-shadow:0 0 12px rgba(125,255,138,.4)}
+.cam-pill.off{opacity:.72;border-color:rgba(255,255,255,.35)}
+.cam-pill .cp-dot{width:8px;height:8px;border-radius:50%;background:#ff6b81}
+.cam-pill.on .cp-dot{background:#7dff8a;box-shadow:0 0 8px #7dff8a;animation:pulse 1.4s infinite}
+
+.cam-dock{transition:width .28s cubic-bezier(.22,1,.36,1),height .28s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.cam-dock.off{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden;left:-9999px}
+.cam-dock.setup{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);width:min(94vw,360px);z-index:45;padding:10px;border-radius:20px;background:linear-gradient(180deg,rgba(25,52,180,.97),rgba(8,14,72,.98));border:3px solid #fff;box-shadow:0 16px 44px rgba(0,0,0,.78);display:flex;flex-direction:column;gap:8px}
+.cam-dock.pip{position:fixed;right:10px;top:calc(64px + env(safe-area-inset-top));width:88px;height:50px;z-index:35;border-radius:10px;overflow:hidden;border:2px solid var(--tc,#7dff8a);box-shadow:0 6px 18px rgba(0,0,0,.6);background:#000}
+.cam-dock-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cam-dock-title{font-family:'Lilita One';font-size:.95rem;color:#ffe86a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-dock-btns{display:flex;gap:6px;flex:none}
+.cam-dock-btns .btn{min-height:36px;padding:4px 10px;font-size:.82rem;border-radius:10px}
+.cam-frame-wrap{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;position:relative}
+.cam-dock.pip .cam-frame-wrap{height:100%;aspect-ratio:auto;border-radius:0}
+.cam-frame-wrap iframe{width:100%;height:100%;border:0;display:block}
+.cam-dock.pip iframe{pointer-events:none}
+.cam-dock.pip .cam-dock-bar,.cam-dock.pip .cam-dock-hint{display:none}
+.cam-pip-tap{display:none;position:absolute;inset:0;background:transparent;border:0;cursor:pointer;padding:4px;align-items:flex-end;justify-content:flex-end}
+.cam-dock.pip .cam-pip-tap{display:flex}
+.cam-pip-tap::after{content:"";position:absolute;left:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#7dff8a;box-shadow:0 0 8px #7dff8a;animation:pulse 1.4s infinite}
+.cam-pip-tap span{font-size:.65rem;background:rgba(0,0,0,.72);color:#fff;padding:1px 5px;border-radius:6px;font-family:'Nunito';font-weight:900}
+.cam-dock-hint{font-size:.76rem;color:#dbe5ff;text-align:center;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="stars"></div>
+<header id="hdr" class="hide">
+  <span id="hdrDot"></span>
+  <div id="hdrInfo">
+    <div id="hdrTeam">—</div>
+    <div id="hdrPlayer"><span id="onlineDot"></span><span id="hdrPName">—</span></div>
+  </div>
+  <button type="button" id="hdrCamBtn" class="cam-pill hide" title="Mostrar, minimizar ou ligar a câmara"><span class="cp-dot"></span><span id="hdrCamLbl">Câm.</span></button>
+  <div id="hdrScore">0</div>
+</header>
+<div id="outBanner" class="hide">☠ Eliminada — modo espetador</div>
+<div id="camDock" class="cam-dock off">
+  <div class="cam-dock-bar">
+    <span class="cam-dock-title" id="camDockTitle">📹 A tua câmara no palco</span>
+    <div class="cam-dock-btns">
+      <button type="button" class="btn g sm" id="camMinBtn">✔ Pronta · Minimizar</button>
+      <button type="button" class="btn r sm" id="camOffBtn" title="Desligar câmara neste dispositivo">✕</button>
+    </div>
+  </div>
+  <div class="cam-frame-wrap">
+    <iframe id="vdoFrame" src="about:blank" allow="camera; microphone; autoplay; fullscreen"></iframe>
+    <button type="button" id="camPipTap" class="cam-pip-tap" title="Toca para ajustar a câmara"><span>Ajustar</span></button>
+  </div>
+  <div class="cam-dock-hint" id="camDockHint">Autoriza a câmara e o microfone acima e toca em <b>Pronta · Minimizar</b> para focar no jogo.</div>
+</div>
+<main id="content">
+  <div class="center-wrap"><div class="orb" style="font-size:1.5rem">A ligar…</div></div>
+</main>
+<div id="pflash"></div>
+<div id="toastP"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script>
+const {DB,arr,esc,beep}=G123;
+const $=id=>document.getElementById(id);
+const TOKEN=new URLSearchParams(location.search).get('k')||'';
+const CAM_QS=parseInt(new URLSearchParams(location.search).get('cam')||'',10);
+
+let C=null, G={screen:'lobby'}, myTeam=null, myP=-1, myName='';
+let cfgLoaded=false, unsubPresence=null, presenceKey='';
+let myCamSlot=-1, camState='off', loadedStreamId='', camLoadedAt=0, lastScreenName='lobby';
+let subMyAns=null, subMyAnsPath='', myAns=null;
+let subReady=null, subReadyPath='', READY={};
+let lastStructKey='', lastFlashN=0, claiming=false;
+const drafts={};
+
+function computeMyCamSlot(){
+  if(CAM_QS>=1&&CAM_QS<=4) return CAM_QS-1;
+  if(!myTeam||!C) return -1;
+  const tIdx=teams().findIndex(x=>x.id===myTeam.id);
+  return G123.playerCamSlot(teams(),tIdx,myP);
+}
+
+function syncPresence(){
+  if(!myTeam) return;
+  const pk=myTeam.id+'_'+myP;
+  if(pk!==presenceKey){
+    if(unsubPresence) unsubPresence();
+    presenceKey=pk;
+    unsubPresence=DB.presence(pk,{tid:myTeam.id,p:myP,pname:myName,camSlot:myCamSlot,camOn:camState!=='off'&&myCamSlot>=0});
+  } else {
+    DB.update(`presence/${pk}`,{tid:myTeam.id,p:myP,pname:myName,camSlot:myCamSlot,camOn:camState!=='off'&&myCamSlot>=0}).catch(()=>{});
+  }
+}
+
+function applyCamDock(){
+  const dock=$('camDock'), btn=$('hdrCamBtn'), lbl=$('hdrCamLbl'), title=$('camDockTitle');
+  if(!myTeam||myCamSlot<0){
+    dock.className='cam-dock off';
+    btn.classList.add('hide');
+    return;
+  }
+  btn.classList.remove('hide');
+  btn.classList.toggle('on',camState!=='off');
+  btn.classList.toggle('off',camState==='off');
+  lbl.textContent=camState==='off'?'Câm. Off':(camState==='setup'?'Minimizar':`J${myCamSlot+1}`);
+  title.textContent=`📹 Câmara J${myCamSlot+1} · Palco`;
+  dock.className='cam-dock '+camState;
+}
+
+function ensureCamStream(forceSetup){
+  if(!myTeam||myCamSlot<0){ applyCamDock(); return; }
+  const streamId=G123.PLAYER_CAMS[myCamSlot];
+  const offPref=sessionStorage.getItem('cam123_off_'+TOKEN)==='1'||localStorage.getItem('cam123_off_'+TOKEN)==='1';
+  if(!forceSetup&&offPref){
+    camState='off';
+    applyCamDock();
+    return;
+  }
+  if(loadedStreamId!==streamId){
+    $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&autostart`;
+    loadedStreamId=streamId;
+    camLoadedAt=Date.now();
+    camState=sessionStorage.getItem('cam123_pip_'+TOKEN)==='1'?'pip':'setup';
+  } else if(forceSetup&&camState==='off'){
+    camState='setup';
+  }
+  applyCamDock();
+}
+
+function setCamState(next){
+  if(myCamSlot<0) return;
+  if(next==='off'){
+    $('vdoFrame').src='about:blank';
+    loadedStreamId='';
+    camLoadedAt=0;
+    camState='off';
+    try{ sessionStorage.setItem('cam123_off_'+TOKEN,'1'); }catch(e){}
+  } else {
+    try{ sessionStorage.removeItem('cam123_off_'+TOKEN); localStorage.removeItem('cam123_off_'+TOKEN); }catch(e){}
+    if(next==='pip'){
+      try{ sessionStorage.setItem('cam123_pip_'+TOKEN,'1'); }catch(e){}
+    } else {
+      try{ sessionStorage.removeItem('cam123_pip_'+TOKEN); }catch(e){}
+    }
+    const streamId=G123.PLAYER_CAMS[myCamSlot];
+    if(loadedStreamId!==streamId){
+      $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&autostart`;
+      loadedStreamId=streamId;
+      camLoadedAt=Date.now();
+    }
+    camState=next;
+  }
+  applyCamDock();
+  syncPresence();
+}
+
+$('camMinBtn').addEventListener('click',()=>setCamState('pip'));
+$('camOffBtn').addEventListener('click',()=>setCamState('off'));
+$('camPipTap').addEventListener('click',()=>setCamState('setup'));
+$('hdrCamBtn').addEventListener('click',()=>{
+  if(camState==='off') setCamState('setup');
+  else if(camState==='pip') setCamState('setup');
+  else setCamState('pip');
+});
+
+// Desbloquear som no primeiro toque
+let audioUnlocked=false;
+document.addEventListener('pointerdown',()=>{
+  if(audioUnlocked)return; audioUnlocked=true;
+  try{ const c=new (window.AudioContext||window.webkitAudioContext)(); if(c.state==='suspended')c.resume(); }catch(e){}
+},{passive:true});
+
+function vib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+function showToast(t){ const e=$('toastP'); e.textContent=t; e.classList.add('show'); clearTimeout(showToast.t); showToast.t=setTimeout(()=>e.classList.remove('show'),1800); }
+
+const teams=()=>arr(C&&C.teams);
+const active=()=>teams().filter(t=>!(G.out&&G.out[t.id]));
+const tById=id=>teams().find(t=>t.id===id)||{name:'?',color:'#fff'};
+const P=()=>Object.assign({quiz:1,quiz123:2,wrong:1,answerSec:10,who:3,whoSec:90,whoMax:12,c1:3,c2:2,c3:1,singBonus:2},(C&&C.pts)||{});
+const score=id=>(G.scores&&G.scores[id])||0;
+const isOut=()=>!!(myTeam&&G.out&&G.out[myTeam.id]);
+
+function identify(){
+  if(!C)return false;
+  let found=null;
+  if(TOKEN){
+    for(const t of teams()){
+      if(t.k1===TOKEN){ found={t,p:0,name:t.p1||'Jogador 1'}; break; }
+      if(t.k2===TOKEN){ found={t,p:1,name:t.p2||'Jogador 2'}; break; }
+    }
+  }
+  if(!found){
+    myTeam=null; myP=-1; myName='';
+    if(unsubPresence){ unsubPresence(); unsubPresence=null; presenceKey=''; }
+    return false;
+  }
+  myTeam=found.t; myP=found.p; myName=found.name;
+  document.documentElement.style.setProperty('--tc',myTeam.color);
+  myCamSlot=computeMyCamSlot();
+  ensureCamStream(false);
+  syncPresence();
+  return true;
+}
+
+function activeKeys(){
+  if(!myTeam||!G)return {ansKey:null,readyKey:null};
+  const sc=G.screen||'lobby';
+  if(sc==='quiz'){
+    const q=G.quiz||{};
+    if(q.shown&&q.t123&&q.aKey&&!q.reveal){
+      return {ansKey:q.aKey,readyKey:q.aKey};
+    }
+  }
+  if(sc==='sd'&&G.sd&&G.sd.nonce&&!G.sd.reveal){
+    const k='sd_'+G.sd.nonce;
+    return {ansKey:arr(G.sd.teams).includes(myTeam.id)?k:null,readyKey:k};
+  }
+  return {ansKey:null,readyKey:null};
+}
+
+function syncSubs(){
+  const {ansKey,readyKey}=activeKeys();
+  const nextAnsPath=(ansKey&&myTeam)?`answers/${ansKey}/${myTeam.id}`:'';
+  if(nextAnsPath!==subMyAnsPath){
+    if(subMyAns){ subMyAns(); subMyAns=null; }
+    subMyAnsPath=nextAnsPath; myAns=null;
+    if(nextAnsPath){
+      // PRIVACIDADE: só escuta a resposta da própria dupla!
+      subMyAns=DB.listen(nextAnsPath,v=>{ myAns=v; updateSavedAns(); });
+    }
+  }
+  const nextReadyPath=readyKey?`ready/${readyKey}`:'';
+  if(nextReadyPath!==subReadyPath){
+    if(subReady){ subReady(); subReady=null; }
+    subReadyPath=nextReadyPath; READY={};
+    if(nextReadyPath){
+      // Apenas booleanos { tid: true }, sem texto/valor
+      subReady=DB.listen(nextReadyPath,v=>{ READY=v||{}; updateReadyList(); });
+    }
+  }
+}
+
+function updateHeader(){
+  if(!myTeam){
+    $('hdr').classList.add('hide');
+    $('outBanner').classList.add('hide');
+    return;
+  }
+  $('hdr').classList.remove('hide');
+  $('hdrDot').style.background=myTeam.color;
+  $('hdrTeam').textContent=myTeam.name;
+  $('hdrPName').textContent=myName;
+  $('onlineDot').className=DB.mode==='firebase'?'':'local';
+  $('hdrScore').textContent=score(myTeam.id);
+  $('outBanner').classList.toggle('hide',!isOut());
+}
+
+function updateSavedAns(){
+  const box=$('savedAns'); if(!box)return;
+  if(!myAns){ box.className='saved-box empty'; box.textContent='Ainda sem resposta enviada pela tua dupla.'; return; }
+  const val=myAns.text!==undefined?myAns.text:myAns.val;
+  box.className='saved-box';
+  box.innerHTML=`🔒 Guardada: <b>${esc(val)}</b>${myAns.by?` <span style="opacity:.8">(${esc(myAns.by)})</span>`:''}`;
+}
+
+function updateReadyList(){
+  const box=$('readyList'); if(!box)return;
+  const sc=G.screen||'lobby';
+  let list=[];
+  if(sc==='quiz') list=active();
+  else if(sc==='sd'&&G.sd) list=arr(G.sd.teams).map(id=>tById(id));
+  box.innerHTML=list.map(t=>{
+    const ok=!!READY[t.id];
+    return `<span class="rchip ${ok?'ok':''}" style="--rc:${t.color}">${ok?'🔒':'✍'} ${esc(t.name)}</span>`;
+  }).join('');
+}
+
+function structKey(){
+  if(!cfgLoaded) return 'loading';
+  if(!myTeam) return 'invalid';
+  const sc=G.screen||'lobby';
+  const out=isOut()?1:0;
+  if(sc==='quiz'){
+    const q=G.quiz||{};
+    const lock=!!(q.locked&&q.locked[myTeam.id]);
+    const ansSig=q.phase==='show'||q.reveal?JSON.stringify(q.answers||{}):'';
+    const mkSig=q.reveal?JSON.stringify(q.marks||{}):'';
+    return `q|${out}|${q.i}|${q.shown?1:0}|${q.t123?1:0}|${q.phase||''}|${q.aKey||''}|${q.buzz||''}|${q.buzzName||''}|${q.buzzKey||''}|${lock?1:0}|${q.reveal?1:0}|${ansSig}|${mkSig}`;
+  }
+  if(sc==='sd'){
+    const s=G.sd||{};
+    return `sd|${out}|${s.qi}|${s.nonce||''}|${(arr(s.teams).join(','))}|${s.reveal?1:0}|${s.loser||''}`;
+  }
+  if(sc==='whoami'){
+    const w=G.who||{};
+    return `w|${out}|${w.tid||''}|${w.p}|${w.idx}|${w.ident||''}|${w.cat||''}|${w.started?1:0}|${w.paused?1:0}|${w.used||0}|${w.max||0}|${w.joker?1:0}|${w.showId?1:0}|${w.result||''}|${w.pts||0}`;
+  }
+  if(sc==='clips'){
+    const c=G.clip||{};
+    const lock=!!(c.locked&&c.locked[myTeam.id]);
+    return `c|${out}|${c.i}|${c.level||0}|${c.buzz||''}|${c.buzzName||''}|${c.buzzKey||''}|${lock?1:0}|${c.reveal?1:0}|${c.winner||''}`;
+  }
+  if(sc==='scores'||sc==='final'){
+    return `${sc}|${JSON.stringify(G.scores||{})}|${JSON.stringify(G.out||{})}`;
+  }
+  return `lobby|${out}`;
+}
+
+function checkWhoFlash(){
+  if(G.screen!=='whoami'||!G.who||!G.who.flash)return;
+  const f=G.who.flash;
+  if(f.n===lastFlashN)return;
+  lastFlashN=f.n;
+  if(DB.now()-(f.at||0)>3000)return;
+  const m={'SIM':['#7dff8a','✅'],'NÃO':['#ff6b81','❌'],'TALVEZ':['#ffd93b','🤔'],'PROIBIDA':['#ff6b81','🚫']}[f.text]||['#fff',''];
+  const el=$('pflash');
+  el.style.background=`radial-gradient(circle,${m[0]}55,rgba(5,10,69,.92) 78%)`;
+  el.style.setProperty('--c',m[0]);
+  el.innerHTML=`<div class="pf-ic">${m[1]}</div><div class="pf-tx">${esc(f.text)}</div>`;
+  el.classList.add('show');
+  if(f.text==='SIM'){ beep('ok'); vib(80); }
+  else if(f.text==='NÃO'||f.text==='PROIBIDA'){ beep('bad'); vib([120,60,120]); }
+  else { beep('tick'); vib(60); }
+  clearTimeout(checkWhoFlash.t);
+  checkWhoFlash.t=setTimeout(()=>el.classList.remove('show'),1400);
+}
+
+// ---------- Ações ----------
+async function doBuzz(buzzKey){
+  if(claiming||!myTeam||!buzzKey||isOut())return;
+  claiming=true;
+  const btn=$('buzzBtn');
+  if(btn){ btn.classList.add('pressed'); btn.disabled=true; }
+  vib(60);
+  try{
+    const res=await DB.claim('buzz/'+buzzKey,{tid:myTeam.id,p:myP,pname:myName,at:DB.now()});
+    if(res&&res.committed){ beep('buzz'); vib([80,40,120]); showToast('🔔 Carregaste primeiro!'); }
+    else { showToast('Tarde demais — já alguém carregou!'); }
+  }catch(e){
+    showToast('Erro: '+e.message);
+  }finally{
+    setTimeout(()=>{ claiming=false; if(btn&&btn.isConnected) btn.classList.remove('pressed'); },600);
+  }
+}
+
+async function submitSecretQuiz(aKey){
+  const inp=$('ansIn'); if(!inp||!myTeam||!aKey)return;
+  const text=inp.value.trim();
+  if(!text){ showToast('Escreve uma resposta primeiro!'); inp.focus(); return; }
+  const btn=$('sendAnsBtn'); if(btn) btn.disabled=true;
+  try{
+    await Promise.all([
+      DB.set(`answers/${aKey}/${myTeam.id}`,{text,by:myName,p:myP,at:DB.now()}),
+      DB.set(`ready/${aKey}/${myTeam.id}`,true)
+    ]);
+    drafts[aKey]=text;
+    beep('ok'); vib(60);
+    showToast('🔒 Resposta guardada!');
+    inp.blur();
+  }catch(e){ showToast('Erro ao enviar: '+e.message); }
+  finally{ if(btn) btn.disabled=false; }
+}
+
+async function submitSD(nonce){
+  const inp=$('sdIn'); if(!inp||!myTeam||!nonce)return;
+  const raw=inp.value.trim().replace(',','.');
+  const val=parseFloat(raw);
+  if(raw===''||isNaN(val)){ showToast('Escreve um número válido!'); inp.focus(); return; }
+  const btn=$('sendSdBtn'); if(btn) btn.disabled=true;
+  const rk='sd_'+nonce;
+  try{
+    await Promise.all([
+      DB.set(`answers/${rk}/${myTeam.id}`,{val,by:myName,p:myP,at:DB.now()}),
+      DB.set(`ready/${rk}/${myTeam.id}`,true)
+    ]);
+    drafts[rk]=String(val);
+    beep('ok'); vib(60);
+    showToast('🔒 Palpite guardado!');
+    inp.blur();
+  }catch(e){ showToast('Erro ao enviar: '+e.message); }
+  finally{ if(btn) btn.disabled=false; }
+}
+
+// ---------- Ecrãs ----------
+function viewInvalid(){
+  return `<div class="center-wrap"><div class="panel err-box">
+    <div style="font-size:3rem;margin-bottom:8px">🔒</div>
+    <h2 class="neon" style="font-size:1.5rem;margin-bottom:10px">LINK INVÁLIDO</h2>
+    <div style="line-height:1.45;color:#ffe3f4">Este link não corresponde a nenhum jogador desta sala (<b>${esc(DB.room)}</b>).<br><br>Pede o teu link próprio ao apresentador.</div>
+  </div></div>`;
+}
+
+function viewLobby(){
+  return `<div class="center-wrap">
+    <img src="assets/Logo 1-2-3.png" class="logo-lg glow-img" alt="1-2-3">
+    <div class="panel p-card" style="width:100%;max-width:380px">
+      <div class="pill" style="background:${myTeam.color};color:#10124a;margin-bottom:10px">${esc(myTeam.name)}</div>
+      <div class="orb" style="font-size:1.7rem">Olá, ${esc(myName)}!</div>
+      <div style="margin-top:10px;color:#7dff8a;font-size:1rem">✔ Ligado · A aguardar o início do jogo</div>
+      <div class="dim" style="margin-top:8px;font-size:.85rem">Mantém este ecrã aberto. Não precisas de recarregar.</div>
+    </div>
+  </div>`;
+}
+
+function viewQuiz(){
+  const list=arr(C.quiz), q=G.quiz||{}, Q=list[q.i];
+  if(!Q) return `<div class="center-wrap"><div class="orb neon" style="font-size:2.4rem">⚡ A RAPIDINHA</div><div class="dim">A aguardar a próxima pergunta…</div></div>`;
+  if(!q.shown){
+    if(q.t123){
+      return `<div class="center-wrap">
+        <div class="pill" style="background:#ffd93b;color:#4a3000;font-size:1rem">★ RONDA 1-2-3 ★</div>
+        <div class="orb neon" style="font-size:3rem">1 · 2 · 3</div>
+        <div class="panel p-card" style="width:100%">Prepara-te para escrever a resposta em segredo!<br><span style="color:#ffd93b">Vale ${P().quiz123} pontos</span></div>
+      </div>`;
+    }
+    return `<div class="center-wrap">
+      <div class="pill">Pergunta ${q.i+1} · ${esc(Q.cat||'')}</div>
+      <div class="orb neon" style="font-size:2.6rem">PREPARA-TE!</div>
+      <div class="panel p-card" style="width:100%">Mantém o dedo pronto no buzzer!</div>
+    </div>`;
+  }
+  let h=`<div style="text-align:center"><span class="pill">${esc(Q.cat||'')} · ${q.i+1}/${list.length}</span>${q.t123?' <span class="pill" style="background:#ffd93b;color:#4a3000">★ 1-2-3</span>':''}</div>`;
+  h+=`<div class="p-q ${q.t123?'t123':''}">${esc(Q.q)}</div>`;
+
+  // Ronda 1-2-3 (escrita secreta)
+  if(q.t123){
+    if(q.phase==='write'&&!q.reveal){
+      if(isOut()){
+        h+=`<div class="buzz-state lock"><div class="big-t">☠ Modo espetador</div><div class="sub-t">A tua dupla foi eliminada.</div></div>`;
+      } else {
+        const draft=drafts[q.aKey]??'';
+        h+=`<div id="savedAns" class="saved-box empty">Ainda sem resposta enviada pela tua dupla.</div>
+          <div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+            <label for="ansIn">A resposta secreta da tua dupla</label>
+            <input id="ansIn" type="text" autocomplete="off" autocorrect="off" enterkeyhint="send" placeholder="Escreve aqui…" value="${esc(draft)}">
+            <button id="sendAnsBtn" class="btn g xl" style="min-height:66px;font-size:1.35rem" data-send-quiz="${esc(q.aKey)}">📤 ENVIAR RESPOSTA</button>
+            <div class="dim" style="font-size:.8rem;text-align:center">Se os dois da dupla enviarem, vale a última resposta enviada.</div>
+          </div>`;
+      }
+      h+=`<div id="readyList" class="ready-list"></div>`;
+      return h;
+    }
+    // Fase 'show' ou 'reveal'
+    const pub=q.answers||{};
+    h+=`<div class="ans-list">`+teams().filter(t=>!(G.out&&G.out[t.id])||pub[t.id]).map(t=>{
+      const a=pub[t.id];
+      const txt=a?a.text:'—';
+      const right=!!(q.reveal&&q.marks&&q.marks[t.id]);
+      return `<div class="ans-item ${t.id===myTeam.id?'mine':''} ${right?'right':''}" style="--tc:${t.color}">
+        <span class="at">${right?'✔ ':''}${esc(t.name)}</span>
+        <span class="av">${esc(txt)}</span>
+      </div>`;
+    }).join('')+`</div>`;
+    if(q.reveal) h+=`<div class="p-ans">✔ ${esc(Q.a)}</div>`;
+    else h+=`<div class="hint-note">✋ Respostas mostradas! A aguardar o apresentador revelar.</div>`;
+    return h;
+  }
+
+  // Pergunta normal (buzzer)
+  if(q.reveal){
+    h+=`<div class="p-ans">✔ ${esc(Q.a)}</div>`;
+    return h;
+  }
+  if(q.buzz){
+    const mine=q.buzz===myTeam.id;
+    const bt=tById(q.buzz);
+    const whoTxt=mine?(q.buzzName&&q.buzzName!==myName?`${esc(q.buzzName)} carregou pela tua dupla!`:'Responde em voz alta!'):`${esc(q.buzzName||bt.name)} carregou primeiro`;
+    h+=`<div class="buzz-wrap"><div class="buzz-state ${mine?'me':'other'}" style="--tc:${myTeam.color};--oc:${bt.color}">
+      <div class="big-t">🔔 ${mine?'CARREGASTE PRIMEIRO!':esc(bt.name)}</div>
+      <div class="sub-t">${whoTxt}</div>
+      <div class="tmr ${mine?'me':''}" id="ptmr">…</div>
+    </div></div>`;
+    return h;
+  }
+  if(q.locked&&q.locked[myTeam.id]){
+    h+=`<div class="buzz-wrap"><div class="buzz-state lock"><div class="big-t">✘ BLOQUEADA</div><div class="sub-t">A tua dupla já errou nesta pergunta.</div></div></div>`;
+    return h;
+  }
+  if(isOut()){
+    h+=`<div class="buzz-wrap"><div class="buzz-state lock"><div class="big-t">☠ Modo espetador</div><div class="sub-t">A tua dupla foi eliminada.</div></div></div>`;
+    return h;
+  }
+  h+=`<div class="buzz-wrap"><button id="buzzBtn" class="buzz-btn" data-buzz="${esc(q.buzzKey||'')}" ${q.buzzKey?'':'disabled'}>
+    <span class="b-ico">🔔</span><span class="b-lbl">BUZZ!</span><span class="b-sub">Toca para responder</span>
+  </button></div>`;
+  return h;
+}
+
+function viewSD(){
+  const s=G.sd;
+  if(!s) return viewLobby();
+  const Sx=arr(C.sudden)[s.qi]||{};
+  const ids=arr(s.teams);
+  const playing=ids.includes(myTeam.id)&&!isOut();
+  let h=`<div style="text-align:center"><span class="pill" style="background:#ff3da8;color:#fff">☠ MORTE SÚBITA</span></div>`;
+  h+=`<div class="p-q t123">${esc(Sx.q||'')}</div>`;
+  if(s.reveal){
+    h+=`<div class="p-ans">✔ ${esc(Sx.a)}</div>`;
+    h+=`<div class="ans-list">`+ids.map(id=>{
+      const t=tById(id), g=s.guesses&&s.guesses[id];
+      const d=g!=null?Math.round(Math.abs(g-Sx.a)*100)/100:'—';
+      const lost=s.loser===id;
+      return `<div class="ans-item ${id===myTeam.id?'mine':''}" style="--tc:${lost?'#ff3b5c':t.color}">
+        <span class="at">${lost?'☠ ':''}${esc(t.name)}</span>
+        <span class="av">${g!=null?esc(g):'—'} <small style="font-size:.75rem;opacity:.85">(dist: ${d})</small></span>
+      </div>`;
+    }).join('')+`</div>`;
+    if(s.loser) h+=`<div class="who-res lose">☠ Eliminada: ${esc(tById(s.loser).name)}</div>`;
+    else h+=`<div class="hint-note">Empate de distância! Nova pergunta a caminho.</div>`;
+    return h;
+  }
+  if(playing){
+    const rk='sd_'+s.nonce;
+    const draft=drafts[rk]??'';
+    h+=`<div id="savedAns" class="saved-box empty">Ainda sem palpite enviado pela tua dupla.</div>
+      <div class="panel" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+        <label for="sdIn">O teu palpite numérico (secreto)</label>
+        <input id="sdIn" type="number" inputmode="decimal" step="any" enterkeyhint="send" placeholder="Ex.: 1974" value="${esc(draft)}">
+        <button id="sendSdBtn" class="btn m xl" style="min-height:66px;font-size:1.35rem" data-send-sd="${esc(s.nonce||'')}">🔒 ENVIAR PALPITE</button>
+      </div>`;
+  } else {
+    h+=`<div class="hint-note">Morte Súbita entre: <b>${ids.map(id=>esc(tById(id).name)).join(' vs ')}</b></div>`;
+  }
+  h+=`<div id="readyList" class="ready-list"></div>`;
+  return h;
+}
+
+function viewWho(){
+  const w=G.who||{};
+  if(!w.tid) return `<div class="center-wrap"><div class="orb neon" style="font-size:2.4rem">❓ QUEM SOU EU?</div><div class="dim">A aguardar o próximo jogador…</div></div>`;
+  const t=tById(w.tid);
+  const isMeGuessing=(w.tid===myTeam.id&&w.p===myP);
+  const isPartner=(w.tid===myTeam.id&&w.p!==myP);
+  const max=w.max||P().whoMax;
+  const used=Math.min(w.used||0,max);
+  let h=`<div style="text-align:center"><span class="pill" style="background:${t.color};color:#10124a">${esc(t.name)} · ${esc(w.pname||'')}</span></div>`;
+  if(w.joker&&!w.result) h+=`<div class="joker-bar">🃏 JOKER ATIVO</div>`;
+
+  if(isMeGuessing){
+    // PRIVACIDADE CRÍTICA: nunca renderizar w.ident enquanto !w.result && !w.showId!
+    const revealMe=!!(w.result||w.showId);
+    h+=`<div class="hint-note" style="font-family:'Lilita One';font-size:1.1rem;color:#ffd93b">🎯 É A TUA VEZ! QUEM ÉS TU?</div>`;
+    if(revealMe){
+      h+=`<div class="who-card secret"><span class="pill">${esc(w.cat||'')}</span><div class="who-ident">${esc(w.ident||'')}</div></div>`;
+    } else {
+      h+=`<div class="who-card mystery"><span class="pill">${esc(w.cat||'')}</span><div class="who-qmark">? ? ?</div><div style="opacity:.9;margin-top:6px">Faz perguntas de Sim ou Não!</div></div>`;
+    }
+  } else {
+    h+=`<div class="hint-note" style="background:rgba(255,61,168,.28);border:2px solid #ff8fd0;color:#fff;font-family:'Lilita One'">🤫 SEGREDO — NÃO DIGAS A ${esc(w.pname||'').toUpperCase()}!</div>`;
+    h+=`<div class="who-card secret"><span class="pill">${esc(w.cat||'')}</span><div class="who-ident">${esc(w.ident||'')}</div></div>`;
+    if(isPartner) h+=`<div class="hint-note">É o teu parceiro! Se usarem o <b>🃏 Joker</b>, podes ajudar.</div>`;
+  }
+
+  h+=`<div class="panel p-card">
+    <div class="tmr" id="ptmr" style="margin:0">${w.started?Math.max(0,Math.ceil(((w.paused?w.remMs:w.timerEnd-DB.now()))/1000)):P().whoSec}</div>
+    <div class="dim" style="font-size:.9rem">${w.paused?'⏸ Em pausa':(!w.started?'A aguardar início':'Segundos restantes')} · Perguntas: <b>${used}/${max}</b></div>
+    <div class="pips-sm">${Array.from({length:max},(_,i)=>`<i class="${i<used?'u':''}"></i>`).join('')}</div>
+  </div>`;
+  if(w.result) h+=`<div class="who-res ${w.result==='win'?'win':'lose'}">${w.result==='win'?`✔ DESCOBRIU! +${w.pts||0}`:'✘ NÃO DESCOBRIU'}</div>`;
+  return h;
+}
+
+function viewClips(){
+  const list=arr(C.clips), c=G.clip||{}, cl=list[c.i];
+  if(!cl) return `<div class="center-wrap"><div class="orb neon" style="font-size:2.4rem">🔊 CLIPS</div><div class="dim">A aguardar o próximo clip…</div></div>`;
+  const music=cl.type==='musica';
+  const lv=c.level||0;
+  const ptsVal=lv?P()['c'+lv]:P().c1;
+  let h=`<div style="text-align:center"><span class="pill">${music?'🎵 MÚSICA':'🔊 SOM'} · Clip ${c.i+1}/${list.length}</span></div>`;
+  if(lv>0&&!c.reveal) h+=`<div style="text-align:center"><span class="lv-pill">Pista ${lv} · Vale ${ptsVal} pt${ptsVal===1?'':'s'}</span></div>`;
+  if(music&&!c.reveal) h+=`<div class="hint-note">🎤 Bónus de cantar a continuação: <b>+${P().singBonus} pts</b></div>`;
+  if(c.reveal){
+    h+=`<div class="p-ans">✔ ${esc(cl.answer)}</div>`;
+    if(c.winner) h+=`<div class="buzz-state me" style="--tc:${tById(c.winner).color}"><div class="big-t">🏆 ${esc(tById(c.winner).name)}</div></div>`;
+    return h;
+  }
+  if(c.buzz){
+    const mine=c.buzz===myTeam.id;
+    const bt=tById(c.buzz);
+    const whoTxt=mine?(c.buzzName&&c.buzzName!==myName?`${esc(c.buzzName)} carregou pela tua dupla!`:'Responde em voz alta!'):`${esc(c.buzzName||bt.name)} carregou primeiro`;
+    h+=`<div class="buzz-wrap"><div class="buzz-state ${mine?'me':'other'}" style="--tc:${myTeam.color};--oc:${bt.color}">
+      <div class="big-t">🔔 ${mine?'CARREGASTE PRIMEIRO!':esc(bt.name)}</div>
+      <div class="sub-t">${whoTxt}</div>
+      <div class="tmr ${mine?'me':''}" id="ptmr">…</div>
+    </div></div>`;
+    return h;
+  }
+  if(lv===0){
+    h+=`<div class="center-wrap"><div class="panel p-card" style="width:100%"><div style="font-size:3rem;margin-bottom:8px">🎧</div><div class="orb" style="font-size:1.45rem">Ouve a TV!</div><div class="dim" style="margin-top:6px">O buzzer ativa assim que a pista começar.</div></div></div>`;
+    return h;
+  }
+  if(c.locked&&c.locked[myTeam.id]){
+    h+=`<div class="buzz-wrap"><div class="buzz-state lock"><div class="big-t">✘ ERRARAM ESTA PISTA</div><div class="sub-t">Aguarda a próxima pista para tentar outra vez!</div></div></div>`;
+    return h;
+  }
+  if(isOut()){
+    h+=`<div class="buzz-wrap"><div class="buzz-state lock"><div class="big-t">☠ Modo espetador</div><div class="sub-t">A tua dupla foi eliminada.</div></div></div>`;
+    return h;
+  }
+  h+=`<div class="buzz-wrap"><button id="buzzBtn" class="buzz-btn" data-buzz="${esc(c.buzzKey||'')}" ${c.buzzKey?'':'disabled'}>
+    <span class="b-ico">🔔</span><span class="b-lbl">BUZZ!</span><span class="b-sub">Vale ${ptsVal} pt${ptsVal===1?'':'s'}</span>
+  </button></div>`;
+  return h;
+}
+
+function viewScores(){
+  const sorted=teams().slice().sort((a,b)=>score(b.id)-score(a.id));
+  const fin=G.screen==='final';
+  let h=`<div style="text-align:center"><div class="orb neon" style="font-size:2rem">${fin?'👑 GRANDE FINAL':'🏆 CLASSIFICAÇÃO'}</div></div>`;
+  if(fin&&sorted[0]){
+    const w=sorted[0];
+    h+=`<div class="panel p-card" style="border-color:${w.color};box-shadow:0 0 30px ${w.color}"><div style="font-size:3rem">👑</div><div class="orb" style="font-size:1.9rem;color:${w.color}">${esc(w.name)}</div><div class="dim">${w.id===myTeam.id?'🎉 PARABÉNS! VENCERAM!':'Vencedores do 1-2-3!'}</div></div>`;
+  }
+  h+=sorted.map((t,i)=>`<div class="rk-row ${t.id===myTeam.id?'mine':''} ${G.out&&G.out[t.id]?'out':''}" style="--tc:${t.color}">
+    <span class="rn">${['🥇','🥈','🥉'][i]||(i+1)+'º'}</span>
+    <span class="nm">${esc(t.name)}${G.out&&G.out[t.id]?' ☠':''}</span>
+    <span class="sc">${score(t.id)}</span>
+  </div>`).join('');
+  return h;
+}
+
+function render(force){
+  const k=structKey();
+  updateHeader();
+  checkWhoFlash();
+  if(!force&&k===lastStructKey){
+    updateSavedAns();
+    updateReadyList();
+    tickP();
+    return;
+  }
+  lastStructKey=k;
+  const el=$('content');
+  if(!cfgLoaded){ el.innerHTML='<div class="center-wrap"><div class="orb" style="font-size:1.5rem">A ligar…</div></div>'; return; }
+  if(!myTeam){ el.innerHTML=viewInvalid(); return; }
+  const sc=G.screen||'lobby';
+  el.innerHTML=({lobby:viewLobby,quiz:viewQuiz,sd:viewSD,whoami:viewWho,clips:viewClips,scores:viewScores,final:viewScores}[sc]||viewLobby)();
+  updateSavedAns();
+  updateReadyList();
+  tickP();
+}
+
+function tickP(){
+  const el=$('ptmr'); if(!el||!G)return;
+  let ms=null;
+  if(G.screen==='quiz'&&G.quiz&&G.quiz.buzz&&G.quiz.timerEnd) ms=G.quiz.timerEnd-DB.now();
+  else if(G.screen==='clips'&&G.clip&&G.clip.buzz&&G.clip.timerEnd) ms=G.clip.timerEnd-DB.now();
+  else if(G.screen==='whoami'&&G.who&&G.who.tid){
+    const w=G.who;
+    if(!w.started) ms=P().whoSec*1000;
+    else ms=w.paused?w.remMs:w.timerEnd-DB.now();
+  }
+  if(ms===null)return;
+  const s=Math.max(0,Math.ceil(ms/1000));
+  el.textContent=s;
+  el.classList.toggle('low',s<=5&&ms>0);
+}
+setInterval(tickP,200);
+
+// Delegação de eventos
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-buzz]');
+  if(!b||b.disabled)return;
+  e.preventDefault();
+  doBuzz(b.dataset.buzz);
+});
+document.addEventListener('click',e=>{
+  const sq=e.target.closest('[data-send-quiz]'); if(sq){ submitSecretQuiz(sq.dataset.sendQuiz); return; }
+  const sd=e.target.closest('[data-send-sd]'); if(sd){ submitSD(sd.dataset.sendSd); return; }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='ansIn'&&G.quiz&&G.quiz.aKey) drafts[G.quiz.aKey]=e.target.value;
+  if(e.target.id==='sdIn'&&G.sd&&G.sd.nonce) drafts['sd_'+G.sd.nonce]=e.target.value;
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='ansIn'&&G.quiz&&G.quiz.aKey){ e.preventDefault(); submitSecretQuiz(G.quiz.aKey); }
+  if(e.target.id==='sdIn'&&G.sd&&G.sd.nonce){ e.preventDefault(); submitSD(G.sd.nonce); }
+});
+
+DB.listen('config',v=>{ C=v||{}; cfgLoaded=true; identify(); syncSubs(); render(); });
+DB.listen('game',v=>{
+  G=v||{screen:'lobby'};
+  const nextSc=G.screen||'lobby';
+  if(lastScreenName==='lobby'&&nextSc!=='lobby'&&camState==='setup'&&camLoadedAt&&Date.now()-camLoadedAt>4000){
+    setCamState('pip');
+    showToast('📹 Câmara minimizada para jogares!');
+  }
+  lastScreenName=nextSc;
+  syncSubs();
+  render();
+});
+</script>
+</body>
+</html>

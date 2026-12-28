@@ -1,0 +1,70 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "telas": {
+      ".read": true,
+      ".write": true,
+      "camera": {
+        ".validate": "newData.isBoolean()"
+      },
+      "camera_winner": {
+        ".validate": "newData.isBoolean()"
+      },
+      "cameras_jogadores": {
+        "ativo": { ".validate": "newData.isBoolean()" },
+        "p1":    { ".validate": "newData.isBoolean()" },
+        "p2":    { ".validate": "newData.isBoolean()" },
+        "p3":    { ".validate": "newData.isBoolean()" },
+        "p4":    { ".validate": "newData.isBoolean()" }
+      },
+      "modo123": {
+        ".validate": "newData.isBoolean()"
+      },
+      "sponsors": {
+        "active": { ".validate": "newData.isBoolean()" },
+        "phase":  { ".validate": "newData.isString()" }
+      },
+      "auto_cam": {
+        ".validate": "newData.isBoolean()"
+      },
+      "operadores": {
+        "$opId": {
+          ".validate": "newData.hasChildren(['online'])"
+        }
+      },
+      "palco_fx": {
+        ".validate": "newData.hasChildren(['type', 'at'])"
+      },
+      "central": {
+        ".validate": "newData.isString()"
+      },
+      "lateral_dir": {
+        ".validate": "newData.isString()"
+      },
+      "lateral_esq": {
+        ".validate": "newData.isString()"
+      },
+      "sublateral_dir": {
+        ".validate": "newData.isString()"
+      },
+      "sublateral_esq": {
+        ".validate": "newData.isString()"
+      }
+    },
+    "awards": {
+      ".read": true,
+      ".write": true
+    },
+    "jeoparty": {
+      "session": {
+        ".read": true,
+        ".write": true
+      }
+    },
+    "rooms": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

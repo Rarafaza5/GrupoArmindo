@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-2-3 · Configuração</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding:16px;max-width:1100px;margin:auto;font-size:1.05rem}
+header{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+header img{height:70px}
+section{padding:16px;margin-bottom:16px}
+section h2{font-size:1.3rem;margin-bottom:14px;color:#ffe3f4;text-shadow:0 2px 0 rgba(0,0,60,.45)}
+.item{display:grid;gap:8px;padding:10px;border:2px dashed rgba(255,255,255,.4);border-radius:10px;margin-bottom:8px;align-items:center}
+.i-team{grid-template-columns:50px 1.2fr 1fr 1fr 40px}
+.i-quiz{grid-template-columns:130px 2fr 1.2fr 90px 40px}
+.i-sud{grid-template-columns:3fr 1fr 40px}
+.i-who{grid-template-columns:1fr 2fr 40px}
+.i-clip{grid-template-columns:110px 1.3fr 2fr 1.3fr 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+input[type=color]{padding:2px;height:52px;cursor:pointer}
+input[type=checkbox]{width:34px;height:34px;min-height:0;accent-color:#e0399f;padding:0}
+.chk{display:flex;align-items:center;gap:6px;font-size:.8rem}
+.links a{color:#ffe86a;word-break:break-all}
+.pl-group{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(0,0,40,.28);border-left:8px solid var(--tc,#fff)}
+.pl-title{font-family:'Lilita One';font-size:1.05rem;margin-bottom:6px;color:#fff}
+.pl-row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.pl-name{min-width:120px;font-weight:900;color:#ffe3f4}
+.pl-row a{flex:1;min-width:200px;font-size:.9rem}
+#bar{position:sticky;bottom:8px;display:flex;gap:10px;padding:12px;z-index:10;flex-wrap:wrap}
+#msg{font-family:'Lilita One';font-size:1.05rem;color:#fff}
+@media(max-width:1000px){.item{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="stars"></div>
+<header>
+  <img class="glow-img" src="assets/Logo 1-2-3.png" alt="">
+  <div><h1 class="neon" style="font-size:1.6rem">CONFIGURAÇÃO</h1><div class="dim" id="mode"></div></div>
+</header>
+
+<div id="syncBanner" class="panel hide" style="padding:12px 16px;margin-bottom:14px;border-color:#ffd93b;background:linear-gradient(90deg,rgba(255,217,59,.22),rgba(27,63,214,.92));display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+  <span style="font-family:'Lilita One';color:#ffe86a">⚠ Outro dispositivo guardou alterações na configuração.</span>
+  <div class="row">
+    <button class="btn sm g" type="button" id="syncLoad">↻ Carregar versão remota</button>
+    <button class="btn sm" type="button" id="syncKeep">Manter a minha edição</button>
+  </div>
+</div>
+
+<section class="panel">
+  <h2>🌐 SALA &amp; LIGAÇÕES</h2>
+  <div class="row"><div style="width:220px"><label>Código da sala</label><input id="room"></div>
+  <button class="btn sm" id="goRoom">Mudar sala</button></div>
+  <div class="links" style="margin-top:12px;line-height:1.9">
+    📺 TV: <a id="lTv" target="_blank"></a><br>
+    🎮 Comando: <a id="lCmd" target="_blank"></a>
+  </div>
+  <h3 style="margin-top:16px;font-size:1.05rem;color:#ffe3f4">📱 LINKS INDIVIDUAIS DOS JOGADORES</h3>
+  <div class="dim" style="font-size:.9rem;margin-top:4px">Cada jogador tem o seu próprio link secreto (não partilhar entre jogadores). Se adicionares ou editares duplas, clica em <b>Guardar configuração</b>.</div>
+  <div id="lPlayers"></div>
+</section>
+
+<section class="panel">
+  <h2>👥 DUPLAS <span class="dim" style="font-size:.85rem;font-weight:700">(2 duplas · 4 jogadores nas sub-laterais)</span></h2>
+  <div id="teams"></div>
+  <div class="row" style="align-items:center;gap:10px">
+    <button class="btn sm" id="addTeam">+ Dupla</button>
+    <span id="teamsWarn" class="dim" style="font-size:.88rem"></span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>⚙ REGRAS &amp; PONTOS</h2>
+  <div class="grid" id="pts"></div>
+</section>
+
+<section class="panel">
+  <h2>⚡ FASE 1 · A RAPIDINHA (8–10 perguntas)</h2>
+  <div class="dim" style="margin-bottom:8px">Marca as 3 perguntas "1-2-3" (todos escrevem em segredo, acertar vale 2). O apresentador também as pode marcar em direto no comando.</div>
+  <div id="quiz"></div>
+  <div class="row"><button class="btn sm" id="addQ">+ Pergunta</button><button class="btn sm m" id="rnd123">🎲 Sortear 3 × "1-2-3"</button><span id="cnt123" class="dim"></span></div>
+  <h2 style="margin-top:18px;color:var(--c2)">☠ MORTE SÚBITA (perguntas numéricas)</h2>
+  <div id="sud"></div>
+  <button class="btn sm" id="addS">+ Pergunta numérica</button>
+</section>
+
+<section class="panel">
+  <h2>❓ FASE 2 · QUEM SOU EU? (identidades)</h2>
+  <div id="who"></div>
+  <button class="btn sm" id="addW">+ Identidade</button>
+  <div class="dim" style="margin-top:6px">Precisas de pelo menos (nº de duplas × 2) identidades.</div>
+</section>
+
+<section class="panel">
+  <h2>🔊 FASE 3 · CLIPS (1-2-3)</h2>
+  <div class="dim" style="margin-bottom:8px">URL ou caminho do ficheiro de áudio (ex.: <code>audio/torradeira.mp3</code>, relativo à pasta dos HTML quando alojados). Deixa vazio para testar sem som.</div>
+  <div id="clips"></div>
+  <button class="btn sm" id="addC">+ Clip</button>
+</section>
+
+<section class="panel">
+  <h2>💾 DADOS</h2>
+  <div class="row">
+    <button class="btn sm g" id="ex">Carregar exemplo</button>
+    <button class="btn sm" id="exp">Exportar JSON</button>
+    <button class="btn sm" id="imp">Importar JSON</button>
+    <button class="btn sm r" id="reset">⟲ Reiniciar jogo (pontos a zero)</button>
+  </div>
+  <textarea id="json" rows="6" class="hide" style="margin-top:10px"></textarea>
+  <button class="btn sm g hide" id="applyJson" style="margin-top:6px">Aplicar JSON</button>
+</section>
+
+<div id="bar" class="panel"><button class="btn g" id="save">💾 Guardar configuração</button><span id="msg"></span></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script>
+const {DB,arr,esc,COLORS,EXAMPLE}=G123;
+const $=id=>document.getElementById(id);
+let C=null, dirty=false, lastSavedJson='', pendingRemote=null, firstLoad=true;
+$('mode').textContent=DB.mode==='firebase'?'● Ligado ao Firebase · Sincronizado em tempo real':'● MODO LOCAL (Firebase não configurado — edita firebase-config.js)';
+$('room').value=DB.room;
+$('goRoom').onclick=()=>{ const r=$('room').value.toLowerCase().replace(/[^a-z0-9_-]/g,''); if(r) location.href='?room='+r; };
+const base=location.href.replace(/[^/]*$/,'').split('?')[0];
+for(const [id,f] of [['lTv','tv.html'],['lCmd','comando.html']]){ const u=`${base}${f}?room=${DB.room}`; $(id).href=u; $(id).textContent=u; }
+
+DB.listen('config',v=>{
+  if(firstLoad){
+    firstLoad=false;
+    if(!v){
+      C=norm(JSON.parse(JSON.stringify(EXAMPLE)));
+      draw();
+      flash('Sem configuração guardada — carreguei o exemplo. Edita e guarda.');
+      return;
+    }
+    C=norm(v);
+    lastSavedJson=JSON.stringify(C);
+    draw();
+    return;
+  }
+  if(!v) return;
+  const incoming=norm(v);
+  const j=JSON.stringify(incoming);
+  if(j===lastSavedJson) return;
+  lastSavedJson=j;
+  if(!dirty){
+    C=incoming;
+    pendingRemote=null;
+    $('syncBanner').classList.add('hide');
+    draw();
+    flash('↻ Atualizado por outro dispositivo.');
+  } else {
+    pendingRemote=incoming;
+    $('syncBanner').classList.remove('hide');
+  }
+});
+$('syncLoad').onclick=()=>{
+  if(pendingRemote){ C=pendingRemote; pendingRemote=null; dirty=false; $('syncBanner').classList.add('hide'); draw(); flash('✔ Versão remota carregada.'); }
+};
+$('syncKeep').onclick=()=>{ $('syncBanner').classList.add('hide'); };
+
+function norm(c){ const out={teams:arr(c.teams),pts:Object.assign({},EXAMPLE.pts,c.pts||{}),quiz:arr(c.quiz),sudden:arr(c.sudden),who:arr(c.who),clips:arr(c.clips)}; G123.ensureTokens(out); return out; }
+function drawPlayerLinks(){
+  const el=$('lPlayers'); if(!el||!C)return;
+  if(!C.teams.length){ el.innerHTML='<div class="dim" style="margin-top:8px">Adiciona duplas abaixo para gerar os links.</div>'; return; }
+  el.innerHTML=C.teams.map(t=>{
+    const rows=[[t.p1||'Jogador 1',t.k1],[t.p2||'Jogador 2',t.k2]].map(([nm,tok])=>{
+      const u=G123.playerUrl(tok);
+      return `<div class="pl-row"><span class="pl-name">📱 ${esc(nm)}</span><a href="${esc(u)}" target="_blank">${esc(u)}</a><button class="btn sm y" type="button" data-copy="${esc(u)}">Copiar</button></div>`;
+    }).join('');
+    return `<div class="pl-group" style="--tc:${t.color}"><div class="pl-title">${esc(t.name)}</div>${rows}</div>`;
+  }).join('');
+}
+function flash(t){ $('msg').textContent=t; clearTimeout(flash.t); flash.t=setTimeout(()=>$('msg').textContent='',5000); }
+
+const PTS=[['quiz','Pergunta certa'],['quiz123','Certa em 1-2-3'],['wrong','Penalização errar'],['answerSec','Segundos p/ responder'],['who','Pts "Quem sou eu"'],['whoSec','Segundos (Quem sou eu)'],['whoMax','Máx. perguntas'],['c1','Clip pista 1'],['c2','Clip pista 2'],['c3','Clip pista 3'],['singBonus','Bónus cantar música']];
+
+function draw(){
+  $('teams').innerHTML=C.teams.map((t,i)=>`<div class="item i-team">
+    <input type="color" value="${t.color}" data-k="teams.${i}.color">
+    <input value="${esc(t.name)}" placeholder="Nome da dupla" data-k="teams.${i}.name">
+    <input value="${esc(t.p1)}" placeholder="Jogador 1" data-k="teams.${i}.p1">
+    <input value="${esc(t.p2)}" placeholder="Jogador 2" data-k="teams.${i}.p2">
+    <button class="btn r sm" data-del="teams.${i}">✕</button></div>`).join('');
+  $('pts').innerHTML=PTS.map(([k,l])=>`<div><label>${l}</label><input type="number" value="${C.pts[k]}" data-k="pts.${k}" data-n="1"></div>`).join('');
+  $('quiz').innerHTML=C.quiz.map((q,i)=>`<div class="item i-quiz">
+    <input value="${esc(q.cat)}" placeholder="Categoria" data-k="quiz.${i}.cat">
+    <input value="${esc(q.q)}" placeholder="Pergunta" data-k="quiz.${i}.q">
+    <input value="${esc(q.a)}" placeholder="Resposta" data-k="quiz.${i}.a">
+    <label class="chk"><input type="checkbox" ${q.t123?'checked':''} data-k="quiz.${i}.t123" data-b="1"> 1-2-3</label>
+    <button class="btn r sm" data-del="quiz.${i}">✕</button></div>`).join('');
+  $('cnt123').textContent=C.quiz.filter(q=>q.t123).length+' marcadas 1-2-3 · '+C.quiz.length+' perguntas';
+  $('sud').innerHTML=C.sudden.map((q,i)=>`<div class="item i-sud">
+    <input value="${esc(q.q)}" placeholder="Pergunta numérica" data-k="sudden.${i}.q">
+    <input type="number" step="any" value="${q.a}" placeholder="Resposta" data-k="sudden.${i}.a" data-n="1">
+    <button class="btn r sm" data-del="sudden.${i}">✕</button></div>`).join('');
+  $('who').innerHTML=C.who.map((q,i)=>`<div class="item i-who">
+    <input value="${esc(q.cat)}" placeholder="Categoria (pista)" data-k="who.${i}.cat">
+    <input value="${esc(q.name)}" placeholder="Identidade secreta" data-k="who.${i}.name">
+    <button class="btn r sm" data-del="who.${i}">✕</button></div>`).join('');
+  $('clips').innerHTML=C.clips.map((q,i)=>`<div class="item i-clip">
+    <select data-k="clips.${i}.type"><option value="som" ${q.type==='som'?'selected':''}>Som da vida</option><option value="musica" ${q.type==='musica'?'selected':''}>Música</option></select>
+    <input value="${esc(q.answer)}" placeholder="Resposta" data-k="clips.${i}.answer">
+    <input value="${esc(q.url)}" placeholder="audio/ficheiro.mp3 ou URL" data-k="clips.${i}.url">
+    <input value="${esc(q.lyrics||'')}" placeholder="${q.type==='musica'?'Continuação da letra':'—'}" data-k="clips.${i}.lyrics">
+    <button class="btn r sm" data-del="clips.${i}">✕</button></div>`).join('');
+  drawPlayerLinks();
+  const addB=$('addTeam'), tw=$('teamsWarn');
+  if(addB){ addB.disabled=C.teams.length>=2; addB.style.display=C.teams.length>=2?'none':''; }
+  if(tw){ tw.textContent=C.teams.length>2?'⚠ Este palco está otimizado para 2 duplas (remove as extras para o placar lateral ficar perfeito).':(C.teams.length===2?'✔ 2 duplas: Dupla 1 na Lateral Esq. · Dupla 2 na Lateral Dir.':'Adiciona 2 duplas.'); }
+}
+const setK=(k,v)=>{ const p=k.split('.'); let o=C; p.slice(0,-1).forEach(x=>o=o[x]); o[p[p.length-1]]=v; };
+document.addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k)return; dirty=true; let v=e.target.value;
+  if(e.target.dataset.b) v=e.target.checked; else if(e.target.dataset.n) v=parseFloat(v)||0; setK(k,v);
+  if(e.target.dataset.b) $('cnt123').textContent=C.quiz.filter(q=>q.t123).length+' marcadas 1-2-3 · '+C.quiz.length+' perguntas';
+  if(k.startsWith('teams.')) drawPlayerLinks(); });
+document.addEventListener('change',e=>{ if(e.target.tagName==='SELECT'){ dirty=true; draw(); } });
+document.addEventListener('click',e=>{
+  const cp=e.target.closest('[data-copy]'); if(cp){ const u=cp.dataset.copy; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>flash('✔ Link copiado!')).catch(()=>{ prompt('Copia o link:',u); }); return; }
+  const d=e.target.dataset.del; if(!d)return; dirty=true; const [a,i]=d.split('.'); C[a].splice(+i,1); draw();
+});
+$('addTeam').onclick=()=>{ if(C.teams.length>=2)return; dirty=true; const n=C.teams.length+1; C.teams.push({id:'t'+Date.now().toString(36),name:'Dupla '+n,color:COLORS[(n-1)%6],p1:'',p2:''}); G123.ensureTokens(C); draw(); };
+$('addQ').onclick=()=>{ dirty=true; C.quiz.push({cat:'',q:'',a:'',t123:false}); draw(); };
+$('addS').onclick=()=>{ dirty=true; C.sudden.push({q:'',a:0}); draw(); };
+$('addW').onclick=()=>{ dirty=true; C.who.push({cat:'',name:''}); draw(); };
+$('addC').onclick=()=>{ dirty=true; C.clips.push({type:'som',answer:'',url:'',lyrics:''}); draw(); };
+$('rnd123').onclick=()=>{ dirty=true; C.quiz.forEach(q=>q.t123=false); [...C.quiz.keys()].sort(()=>Math.random()-.5).slice(0,3).forEach(i=>C.quiz[i].t123=true); draw(); };
+$('save').onclick=async()=>{ if(C.teams.length<1){flash('Adiciona as 2 duplas.');return;} if(C.teams.length>2&&!confirm('Tens mais de 2 duplas configuradas. O palco lateral mostra apenas as 2 primeiras. Guardar mesmo assim?'))return; try{ lastSavedJson=JSON.stringify(C); await DB.set('config',C); dirty=false; pendingRemote=null; $('syncBanner').classList.add('hide'); flash('✔ Guardado na sala "'+DB.room+'"'); }catch(e){ flash('✘ Erro: '+e.message); alert('Não foi possível guardar: '+e.message+'\nVerifica as regras da Realtime Database.'); } };
+$('ex').onclick=()=>{ if(confirm('Substituir tudo pelo exemplo?')){ dirty=true; C=norm(JSON.parse(JSON.stringify(EXAMPLE))); draw(); } };
+$('exp').onclick=()=>{ $('json').classList.remove('hide'); $('json').value=JSON.stringify(C,null,1); };
+$('imp').onclick=()=>{ $('json').classList.remove('hide'); $('applyJson').classList.remove('hide'); $('json').value=''; $('json').placeholder='Cola aqui o JSON…'; };
+$('applyJson').onclick=()=>{ try{ dirty=true; C=norm(JSON.parse($('json').value)); draw(); flash('Importado (falta guardar).'); }catch(e){ flash('JSON inválido'); } };
+$('reset').onclick=async()=>{ if(confirm('Apagar pontos e estado do jogo?')){ await Promise.all([DB.set('game',null),DB.remove('buzz'),DB.remove('answers'),DB.remove('ready')]); flash('✔ Jogo reiniciado'); } };
+</script>
+</body>
+</html>

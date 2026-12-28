@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lateral Esquerda — Armindo Awards '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@200;300;400;600;700&family=Nunito:wght@700;800;900&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan:    #00f5ff;
+      --gold:    #ffd700;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #000000;
+      cursor: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ─── Background PNG (Puro) ─── */
+    #bg-layer {
+      position: fixed; inset: 0; z-index: 0;
+      background: #000000 url('fundos/Lateral Esquerdo.png') center center / cover no-repeat;
+      transition: opacity 0.5s ease;
+    }
+
+    /* ═══════════════════════════════════════════
+       JEOPARTY OVERLAY — Scoreboard vertical
+    ═══════════════════════════════════════════ */
+    #jeoparty-overlay {
+      position: fixed; inset: 0; z-index: 10;
+      background: #070512;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease;
+      padding: 6vmin 5vmin;
+    }
+    #jeoparty-overlay.visible { opacity: 1; }
+
+    .scores-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.2rem, 4vw, 2.5rem);
+      font-weight: 900; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 5vmin; text-align: center;
+    }
+
+    .scores-list {
+      display: flex; flex-direction: column; gap: 2.5vmin;
+      width: 100%;
+    }
+
+    .score-row {
+      display: flex; align-items: center; gap: 3vmin;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 4px solid transparent;
+      border-radius: 14px; padding: 3.5vmin 4vmin;
+    }
+    .score-rank {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 5vw, 3rem); font-weight: 900;
+      color: rgba(255,255,255,0.25); min-width: 1.5em; text-align: center;
+    }
+    .score-rank.first  { color: var(--gold); }
+    .score-rank.second { color: #c0c0c0; }
+    .score-rank.third  { color: #cd7f32; }
+    .score-swatch {
+      width: clamp(12px, 3vmin, 20px); height: clamp(12px, 3vmin, 20px);
+      border-radius: 50%; flex-shrink: 0;
+    }
+    .score-name {
+      flex: 1;
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1rem, 3.5vw, 2rem); font-weight: 800; color: #fff;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .score-pts {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1rem, 3.5vw, 2rem); font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ─── Category highlight ─── */
+    #cat-overlay {
+      position: fixed; inset: 0; z-index: 10;
+      background: #070512;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.5s ease;
+      padding: 6vmin;
+      gap: 4vmin;
+    }
+    #cat-overlay.visible { opacity: 1; }
+
+    .cat-label {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(0.9rem, 3vw, 1.5rem);
+      font-weight: 700; text-transform: uppercase; letter-spacing: 3px;
+      color: var(--cyan); opacity: 0.8;
+    }
+    .cat-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 8vw, 5rem);
+      font-weight: 900; text-align: center; color: #fff;
+      line-height: 1.1;
+    }
+    .cat-pts {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 6vw, 4rem);
+      font-weight: 700; color: var(--gold);
+    }
+
+    .gold-divider {
+      width: 60%; height: 1px;
+      background: rgba(201,168,76,0.4);
+      margin: 3vmin auto;
+    }
+
+    /* ═══ AWARDS OVERFLOW (Quando há > 6 nomeados) ═══ */
+    #awards-side-overlay {
+      position: fixed; inset: 0; z-index: 15;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% -5%, rgba(218, 165, 65, 0.30), transparent 72%),
+        #040302;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      justify-items: center; align-items: center;
+      gap: 2.5vh; padding: 4.5vh 6vw;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.85s;
+    }
+    #awards-side-overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+    #aw-side-cat {
+      font-family: 'Montserrat', sans-serif; font-weight: 400;
+      font-size: clamp(0.8rem, 2.6vw, 1.35rem);
+      letter-spacing: 0.28em; text-transform: uppercase; text-align: center;
+      color: #e5b84b;
+    }
+    #aw-side-list {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 3vh;
+    }
+    .aw-side-card {
+      width: 100%; max-width: 92%;
+      display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+      opacity: 0; transform: translateY(18px) scale(0.96);
+      animation: sideCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sideCardIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .aw-side-frame {
+      width: 100%; max-height: 24vh; aspect-ratio: 16 / 9;
+      padding: 3px; border-radius: 14px;
+      background: linear-gradient(135deg, #6e4e18 0%, #f5d87e 40%, #a67824 70%, #ffe799 100%);
+      box-shadow: 0 0 28px rgba(212, 165, 55, 0.24), 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+    .aw-side-inner {
+      width: 100%; height: 100%; border-radius: 11px; background: #0c0907;
+      overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .aw-side-inner .bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: blur(16px) brightness(0.42); transform: scale(1.12);
+    }
+    .aw-side-inner .fg, .aw-side-inner video {
+      position: relative; z-index: 1; width: 100%; height: 100%;
+      object-fit: contain; display: block;
+    }
+    .aw-side-ph {
+      font-family: 'Montserrat', sans-serif; font-weight: 200; font-size: 0.75rem;
+      letter-spacing: 0.25em; color: rgba(255,255,255,0.35); text-transform: uppercase;
+    }
+    .aw-side-name {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.85rem, 2.8vw, 1.45rem);
+      letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+      color: rgba(255,255,255,0.92);
+    }
+
+    /* ═══ PALCO DE VENCEDOR (Halo dourado sobre o PNG original) ═══ */
+    #winner-stage-overlay {
+      position: fixed; inset: 0; z-index: 18;
+      background:
+        radial-gradient(ellipse 90% 65% at 50% -4%, rgba(255, 218, 108, 0.55) 0%, rgba(205, 145, 38, 0.24) 44%, transparent 78%),
+        radial-gradient(ellipse 100% 42% at 50% 104%, rgba(242, 185, 68, 0.48) 0%, transparent 74%);
+      mix-blend-mode: screen;
+      overflow: hidden;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.9s;
+    }
+    #winner-stage-overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+    .ws-rays {
+      position: absolute; left: 50%; top: 50%;
+      width: 170vmax; height: 170vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(255,218,112,0.18) 0deg 10deg, transparent 10deg 26deg);
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.88) 0%, transparent 62%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.88) 0%, transparent 62%);
+      animation: wsSpin 42s linear infinite;
+      animation-play-state: paused;
+      pointer-events: none;
+    }
+    #winner-stage-overlay.visible .ws-rays { animation-play-state: running; }
+    @keyframes wsSpin { from { rotate: 0deg; } to { rotate: 360deg; } }
+
+    /* ═══ ESTÚDIO 1-2-3 (Placar Monumental — Dupla 1) ═══ */
+    #stage123-overlay {
+      position: fixed; inset: 0; z-index: 22;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #4a74ff 0%, #1b3fd6 35%, #0b1580 68%, #050a45 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 6vh 5vw;
+      font-family: 'Nunito', sans-serif;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.8s;
+    }
+    #s123-team-wrap {
+      position: relative; z-index: 2;
+      width: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .s123-solo {
+      position: relative;
+      width: 100%; max-width: 96%;
+      padding: 6vh 5vw 4.5vh;
+      border-radius: 36px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff 0 22%, color-mix(in srgb, var(--tc, #35c8ff) 64%, #fff) 22%, var(--tc, #35c8ff));
+      border: 6px solid #fff;
+      box-shadow: 0 14px 0 rgba(0,0,60,0.58), 0 0 42px color-mix(in srgb, var(--tc, #35c8ff) 55%, transparent);
+      transition: transform 0.45s cubic-bezier(0.3,1.7,0.5,1), box-shadow 0.4s ease, filter 0.45s ease, opacity 0.45s ease;
+    }
+    .s123-bulb {
+      position: absolute; left: 50%; top: -26px;
+      width: 52px; height: 52px; margin-left: -26px;
+      border-radius: 50%;
+      background: #23234a; border: 6px solid #fff;
+      box-shadow: inset 0 0 10px #000;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .s123-crown {
+      position: absolute; left: 50%; top: -112px;
+      transform: translateX(-50%) scale(0) rotate(-25deg);
+      font-size: clamp(3rem, 15vw, 6.2rem);
+      line-height: 1; opacity: 0;
+      filter: drop-shadow(0 0 20px #ffb400);
+      transition: transform 0.55s cubic-bezier(0.3,1.8,0.5,1), opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .s123-crown.on {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) rotate(-8deg);
+      animation: s123Bob 2.2s ease-in-out infinite 0.55s;
+    }
+    @keyframes s123Bob {
+      0%,100% { transform: translateX(-50%) translateY(0) rotate(-8deg); }
+      50%     { transform: translateX(-50%) translateY(-12px) rotate(-4deg); }
+    }
+    @keyframes s123Pulse {
+      0%,100% { transform: scale(1.03); }
+      50%     { transform: scale(1.08); }
+    }
+    @keyframes s123PopUp {
+      0%   { opacity: 0; transform: translate(-50%, 10%) scale(0.4); }
+      20%  { opacity: 1; transform: translate(-50%, -40%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+    }
+    .s123-tname {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(1.9rem, 9.5vw, 4.4rem);
+      line-height: 1.05; color: #10124a;
+      text-shadow: 0 3px 0 rgba(255,255,255,0.75);
+      word-break: break-word;
+      margin-top: 1vh;
+    }
+    .s123-players {
+      font-family: 'Nunito', sans-serif; font-weight: 900;
+      font-size: clamp(0.95rem, 4vw, 1.85rem);
+      color: rgba(16, 18, 74, 0.88);
+      margin-top: 0.8vh;
+      letter-spacing: 0.04em;
+    }
+    .s123-score-box {
+      margin: 4vh auto 0;
+      width: 92%;
+      padding: 3vh 2vw 2.4vh;
+      border-radius: 26px;
+      background: #0a0a14;
+      border: 6px solid #555;
+      box-shadow: inset 0 6px 24px rgba(0,0,0,0.85), 0 6px 0 rgba(0,0,0,0.35);
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(4.2rem, 23vw, 11.5rem);
+      line-height: 0.96;
+      color: #ffb000;
+      text-shadow: 0 0 28px #ff8a00, 0 0 8px #ffd060;
+      letter-spacing: 0.03em;
+    }
+    .s123-state {
+      display: none;
+      margin-top: 2.8vh;
+      padding: 1.1vh 4vw;
+      border-radius: 999px;
+      border: 4px solid #fff;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.95rem, 4vw, 1.8rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0 rgba(0,0,60,0.45);
+    }
+    .s123-solo.hot {
+      transform: scale(1.05);
+      box-shadow: 0 14px 0 rgba(0,0,60,0.58), 0 0 0 6px #ffd93b, 0 0 90px var(--tc, #35c8ff);
+      animation: s123Pulse 0.72s ease-in-out infinite;
+    }
+    .s123-solo.hot .s123-bulb {
+      background: radial-gradient(#fff, #ffd93b 48%, #ff9d00);
+      box-shadow: 0 0 38px 14px #ffd93b, 0 0 90px 28px #ff9d00;
+    }
+    .s123-solo.hot .s123-state {
+      display: inline-block;
+      background: linear-gradient(#ffe86a, #f0a800);
+      color: #4a3000;
+    }
+    .s123-solo.lock {
+      filter: saturate(0.32) brightness(0.8);
+    }
+    .s123-solo.lock .s123-state {
+      display: inline-block;
+      background: linear-gradient(#ff7b90, #d11a3c);
+      color: #fff;
+    }
+    .s123-solo.out {
+      filter: grayscale(1) brightness(0.66);
+      opacity: 0.62;
+      transform: scale(0.95);
+    }
+    .s123-solo.out .s123-state {
+      display: inline-block;
+      background: #2b2b3d;
+      color: #fff;
+    }
+    .s123-xmark, .s123-skull {
+      position: absolute; inset: 0;
+      display: none; place-items: center;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(6rem, 30vw, 13rem);
+      pointer-events: none; z-index: 4;
+    }
+    .s123-solo.lock .s123-xmark {
+      display: grid; color: #ff3b5c;
+      text-shadow: 0 0 36px #ff3b5c, 0 8px 0 #6b0820;
+    }
+    .s123-solo.out .s123-skull {
+      display: grid; color: #fff;
+      text-shadow: 0 0 32px #000;
+    }
+    .s123-pop {
+      position: absolute; left: 50%; top: 44%;
+      z-index: 6; pointer-events: none;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(3rem, 15vw, 7rem);
+      text-shadow: 0 6px 0 rgba(0,0,50,0.65), 0 0 28px currentColor;
+      white-space: nowrap;
+      animation: s123PopUp 1.5s ease-out forwards;
+    }
+    .s123-empty {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(1.2rem, 5vw, 2.2rem);
+      color: #ffe3f4; text-shadow: 0 4px 0 #0c2088;
+      text-align: center;
+    }
+    #stage123-overlay.visible { opacity: 1; visibility: visible; transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+    #stage123-overlay::before {
+      content: ""; position: absolute; inset: -60%;
+      background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,0.10) 0 5deg, transparent 5deg 16deg);
+      pointer-events: none;
+    }
+    #stage123-overlay::after {
+      content: ""; position: absolute; left: -40%; right: -40%; bottom: -10%; height: 42%;
+      background-image:
+        linear-gradient(rgba(170,200,255,0.55) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(170,200,255,0.55) 2px, transparent 2px);
+      background-size: 60px 60px;
+      transform: perspective(360px) rotateX(64deg);
+      transform-origin: bottom;
+      -webkit-mask-image: linear-gradient(transparent, #000 75%);
+      mask-image: linear-gradient(transparent, #000 75%);
+      opacity: 0.48; pointer-events: none;
+    }
+    .s123-spot {
+      position: absolute; top: -15vh; width: 42vw; height: 120vh;
+      pointer-events: none; mix-blend-mode: screen; opacity: 0.30; transform-origin: 50% 0;
+      clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); z-index: 1;
+    }
+    .s123-spot.p { left: -6vw; background: linear-gradient(180deg, rgba(255,120,200,0.75), transparent 75%); transform: rotate(-10deg); }
+    .s123-spot.c { right: -6vw; background: linear-gradient(180deg, rgba(90,220,255,0.75), transparent 75%); transform: rotate(10deg); }
+
+    /* ═══ SPONSORS & INTERVALO ═══ */
+    #sponsors-blackout {
+      position: fixed; inset: 0; z-index: 26;
+      background: #000000;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.75s;
+    }
+    #sponsors-blackout.visible { opacity: 1; visibility: visible; transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+    #sponsors-logo-overlay {
+      position: fixed; inset: 0; z-index: 27;
+      background: #000000 url('sponsors/8.png') center center / cover no-repeat;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0s linear 0.9s;
+    }
+    #sponsors-logo-overlay.visible { opacity: 1; visibility: visible; transform: scale(1); transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s; }
+  </style>
+</head>
+<body>
+
+  <!-- Clean Background PNG -->
+  <div id="bg-layer"></div>
+
+  <!-- Scores Overlay -->
+  <div id="jeoparty-overlay">
+    <div class="scores-header">🏆 Pontuações</div>
+    <div class="scores-list" id="scores-list"></div>
+    <div class="gold-divider"></div>
+  </div>
+
+  <!-- Category Overlay -->
+  <div id="cat-overlay">
+    <div class="cat-label">Categoria Ativa</div>
+    <div class="cat-name" id="cat-name">—</div>
+    <div class="gold-divider"></div>
+    <div class="cat-pts" id="cat-pts"></div>
+  </div>
+
+  <div id="awards-side-overlay">
+    <div id="aw-side-cat">CATEGORIA</div>
+    <div id="aw-side-list"></div>
+  </div>
+
+  <!-- Halo Dourado Sincronizado (Vencedor) -->
+  <div id="winner-stage-overlay">
+    <div class="ws-rays"></div>
+  </div>
+
+  <!-- Estúdio 1-2-3 — Placar Monumental (Dupla 1) -->
+  <div id="stage123-overlay">
+    <div class="s123-spot p"></div>
+    <div class="s123-spot c"></div>
+    <div id="s123-team-wrap"></div>
+  </div>
+
+  <!-- Sponsors & Intervalo (Desliga na intro/playlist; Ovelhas Coloridas no intervalo) -->
+  <div id="sponsors-blackout"></div>
+  <div id="sponsors-logo-overlay"></div>
+
+  <script type="module">
+    import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const FB_CFG = {
+      apiKey: "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
+      authDomain: "armindo-news.firebaseapp.com",
+      databaseURL: "https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "armindo-news", storageBucket: "armindo-news.firebasestorage.app",
+      messagingSenderId: "907903605545",
+      appId: "1:907903605545:web:8d71781fb9a364efee7538",
+    };
+
+    const db = getDatabase(initializeApp(FB_CFG));
+    let currentConfig = {};
+    let lastState     = {};
+    let telaMode      = 'idle';
+
+    onValue(ref(db, 'jeoparty/session'), snap => {
+      const val = snap.val() || {};
+      currentConfig = val.gameConfig || {};
+      lastState     = val.gameState  || {};
+      applyMode();
+    });
+
+    onValue(ref(db, 'telas/lateral_esq'), snap => {
+      telaMode = snap.val() || 'idle';
+      applyMode();
+    });
+
+    /* ─── ESTÚDIO 1-2-3 (Placar Monumental — Dupla 1) ─── */
+    const SLOT_IDX = 0;
+    let modo123 = false, s123Cfg = {}, s123Game = {};
+    let s123PrevScore = null, s123DisplayScore = null, s123RenderedId = null, s123Raf = null;
+
+    function esc123(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+    function animateScore123(el, from, to) {
+      cancelAnimationFrame(s123Raf);
+      const t0 = performance.now(), dur = 680;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        const v = Math.round(from + (to - from) * e);
+        el.textContent = v;
+        s123DisplayScore = v;
+        if (p < 1) s123Raf = requestAnimationFrame(step);
+        else { el.textContent = to; s123DisplayScore = to; }
+      };
+      s123Raf = requestAnimationFrame(step);
+    }
+    function spawnPop123(card, delta) {
+      const pop = document.createElement('div');
+      pop.className = 's123-pop';
+      pop.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
+      pop.style.color = delta > 0 ? '#7dff8a' : '#ff6b81';
+      card.appendChild(pop);
+      setTimeout(() => pop.remove(), 1550);
+    }
+    function renderS123Team() {
+      const wrap = document.getElementById('s123-team-wrap');
+      const raw = s123Cfg.teams;
+      const list = !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+      const t = list[SLOT_IDX];
+      if (!t) {
+        wrap.innerHTML = `<div class="s123-empty">Dupla ${SLOT_IDX + 1}<br>A aguardar…</div>`;
+        s123RenderedId = null;
+        s123PrevScore = null;
+        s123DisplayScore = null;
+        return;
+      }
+      const scores = s123Game.scores || {};
+      const out = s123Game.out || {};
+      const sc = s123Game.screen || 'lobby';
+      const q = s123Game.quiz || {};
+      const cl = s123Game.clip || {};
+      const who = s123Game.who || {};
+
+      const myScore = Number(scores[t.id] || 0);
+      const other = list[SLOT_IDX === 0 ? 1 : 0];
+      const otherScore = other ? Number(scores[other.id] || 0) : -Infinity;
+      const isOut = !!out[t.id];
+      const otherOut = other ? !!out[other.id] : true;
+      const isLead = !isOut && myScore > 0 && (otherOut || myScore > otherScore);
+      const isHot =
+        (sc === 'quiz' && q.buzz === t.id) ||
+        (sc === 'clips' && cl.buzz === t.id) ||
+        (sc === 'whoami' && who.tid === t.id && !who.result);
+      const isLock =
+        (sc === 'quiz' && !q.reveal && q.locked && q.locked[t.id] && !q.buzz) ||
+        (sc === 'clips' && !cl.reveal && cl.locked && cl.locked[t.id] && !cl.buzz);
+
+      const players = [t.p1, t.p2].filter(Boolean).join(' · ');
+      const stateTxt = isOut ? '☠ ELIMINADA' : isHot ? '🔔 A RESPONDER!' : isLock ? '🔒 BLOQUEADA' : '';
+
+      if (s123RenderedId !== t.id || !wrap.querySelector('.s123-solo')) {
+        s123RenderedId = t.id;
+        s123PrevScore = myScore;
+        s123DisplayScore = myScore;
+        wrap.innerHTML = `
+          <div class="s123-solo" style="--tc:${esc123(t.color || '#35c8ff')}">
+            <div class="s123-bulb"></div>
+            <div class="s123-crown">👑</div>
+            <div class="s123-tname"></div>
+            <div class="s123-players"></div>
+            <div class="s123-score-box">${myScore}</div>
+            <div class="s123-state"></div>
+            <div class="s123-xmark">✘</div>
+            <div class="s123-skull">☠</div>
+          </div>`;
+      }
+
+      const card = wrap.querySelector('.s123-solo');
+      card.style.setProperty('--tc', t.color || '#35c8ff');
+      card.classList.toggle('hot', !!isHot);
+      card.classList.toggle('lock', !!isLock);
+      card.classList.toggle('out', isOut);
+      card.querySelector('.s123-crown').classList.toggle('on', isLead);
+      card.querySelector('.s123-tname').textContent = t.name || `Dupla ${SLOT_IDX + 1}`;
+      const plEl = card.querySelector('.s123-players');
+      plEl.textContent = players;
+      plEl.style.display = players ? 'block' : 'none';
+      const stEl = card.querySelector('.s123-state');
+      stEl.textContent = stateTxt;
+
+      const scoreEl = card.querySelector('.s123-score-box');
+      if (s123PrevScore !== null && myScore !== s123PrevScore) {
+        const delta = myScore - s123PrevScore;
+        animateScore123(scoreEl, s123DisplayScore != null ? s123DisplayScore : s123PrevScore, myScore);
+        spawnPop123(card, delta);
+        s123PrevScore = myScore;
+      } else if (s123PrevScore === null) {
+        scoreEl.textContent = myScore;
+        s123PrevScore = myScore;
+        s123DisplayScore = myScore;
+      }
+    }
+
+    onValue(ref(db, 'telas/modo123'), snap => {
+      modo123 = snap.val() === true;
+      document.getElementById('stage123-overlay').classList.toggle('visible', modo123);
+      if (modo123) renderS123Team();
+    });
+    onValue(ref(db, 'rooms/sala1/config'), snap => {
+      s123Cfg = snap.val() || {};
+      if (modo123) renderS123Team();
+    });
+    onValue(ref(db, 'rooms/sala1/game'), snap => {
+      s123Game = snap.val() || {};
+      if (modo123) renderS123Team();
+    });
+
+    /* ─── AWARDS OVERFLOW (> 6 nomeados) + HALO VENCEDOR ─── */
+    let lastSideKey = '';
+    onValue(ref(db, 'awards/live'), snap => {
+      const live = snap.val() || {};
+      const sideOverlay = document.getElementById('awards-side-overlay');
+      const winOverlay  = document.getElementById('winner-stage-overlay');
+
+      const isWinner = live.active === true && live.phase === 'winner';
+      winOverlay.classList.toggle('visible', isWinner);
+
+      const isAll = live.active === true && live.phase === 'all' && Number(live.totalNominees) > 6;
+      if (!isAll || !live.categoryId) {
+        sideOverlay.classList.remove('visible');
+        lastSideKey = '';
+        return;
+      }
+      document.getElementById('aw-side-cat').textContent = live.categoryName || 'CATEGORIA';
+      const key = `${live.categoryId}|${live.totalNominees}|${live.updatedAt}`;
+      if (key === lastSideKey) { sideOverlay.classList.add('visible'); return; }
+      lastSideKey = key;
+      get(ref(db, `awards/categories/${live.categoryId}`)).then(catSnap => {
+        const c = catSnap.val() || {};
+        const noms = Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {});
+        if (noms.length <= 6) { sideOverlay.classList.remove('visible'); return; }
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        renderSideNominees(noms.slice(0, sideCount));
+        sideOverlay.classList.add('visible');
+      }).catch(() => {});
+    });
+
+    function renderSideNominees(items) {
+      const list = document.getElementById('aw-side-list');
+      list.innerHTML = '';
+      items.forEach((nom, i) => {
+        const card = document.createElement('div');
+        card.className = 'aw-side-card';
+        card.style.animationDelay = `${i * 110}ms`;
+        const frame = document.createElement('div'); frame.className = 'aw-side-frame';
+        const inner = document.createElement('div'); inner.className = 'aw-side-inner';
+        const url = (nom.mediaUrl || '').trim();
+        if (url && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)) {
+          const v = document.createElement('video');
+          v.src = url; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+          v.play().catch(() => {});
+          inner.appendChild(v);
+        } else if (url && !/(?:youtube\.com|youtu\.be)/i.test(url)) {
+          const bg = document.createElement('img'); bg.className = 'bg'; bg.src = url; bg.alt = '';
+          const fg = document.createElement('img'); fg.className = 'fg'; fg.src = url; fg.alt = '';
+          inner.append(bg, fg);
+        } else {
+          const ph = document.createElement('div'); ph.className = 'aw-side-ph';
+          ph.textContent = url ? 'VÍDEO YOUTUBE' : 'NOMEADO';
+          inner.appendChild(ph);
+        }
+        frame.appendChild(inner);
+        const name = document.createElement('div'); name.className = 'aw-side-name';
+        name.textContent = nom.name || '—';
+        card.append(frame, name);
+        list.appendChild(card);
+      });
+    }
+
+    function applyMode() {
+      const bg       = document.getElementById('bg-layer');
+      const jpOverlay= document.getElementById('jeoparty-overlay');
+      const catOverlay= document.getElementById('cat-overlay');
+
+      const isGameActive = lastState.gameStarted === true;
+      const isAuto       = telaMode === 'auto';
+      const isScores     = telaMode === 'scores' || (isAuto && isGameActive);
+      const isCategory   = telaMode === 'category' && lastState.activeQuestion;
+      const isIdle       = telaMode === 'idle' || (!isScores && !isCategory);
+
+      bg.style.opacity = isIdle ? '1' : '0';
+      jpOverlay.classList.toggle('visible', isScores);
+      catOverlay.classList.toggle('visible', isCategory);
+
+      if (isScores)   renderScores(lastState);
+      if (isCategory) renderCategory(lastState);
+    }
+
+    function renderScores(state) {
+      const teams = [...(state.teams || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const list  = document.getElementById('scores-list');
+      const ranks = ['first', 'second', 'third'];
+      list.innerHTML = teams.map((t, i) => `
+        <div class="score-row" style="border-left-color:${t.color||'#ccc'}">
+          <div class="score-rank ${ranks[i]||''}">${i + 1}</div>
+          <div class="score-swatch" style="background:${t.color||'#ccc'}"></div>
+          <div class="score-name">${t.name}</div>
+          <div class="score-pts">${(t.score || 0).toLocaleString('pt-PT')}€</div>
+        </div>`).join('');
+    }
+
+    function renderCategory(state) {
+      const qi  = state.activeQuestion || {};
+      const cat = currentConfig.categories?.[qi.categoryIndex];
+      const q   = cat?.questions?.[qi.questionIndex];
+      document.getElementById('cat-name').textContent = cat?.name || '—';
+      document.getElementById('cat-pts').textContent  = q ? `${q.value || (qi.questionIndex+1)*200}€` : '';
+    }
+
+    /* ─── SPONSORS & INTERVALO ─── */
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      const sp = snap.val() || {};
+      const active = sp.active === true && sp.phase && sp.phase !== 'idle';
+      document.getElementById('sponsors-blackout').classList.toggle('visible', active);
+      document.getElementById('sponsors-logo-overlay').classList.toggle('visible', active && sp.phase === 'interval');
+    });
+
+    window.initStageFX?.({ db, ref, onValue, screen: 'lateral_esq' });
+  </script>
+  <script src="stage-fx.js"></script>
+</body>
+</html>

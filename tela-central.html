@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tela Central — Armindo Awards '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400;600;700;800&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --cyan: #00f5ff;
+      --magenta: #ff007f;
+      --gold: #ffd700;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      cursor: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ─── Background PNG (100% puro) ─── */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #000000 url('fundos/Central.png') center center / cover no-repeat;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #bg-layer.dimmed {
+      opacity: 0;
+      transform: scale(1.035);
+    }
+
+    /* ═══════════════════════════════════════════════
+       JEOPARTY OVERLAY
+    ═══════════════════════════════════════════════ */
+    #jeoparty-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+    }
+
+    #jeoparty-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.5s ease, visibility 0s linear 0s;
+    }
+
+    /* ─── BOARD ─── */
+    #board-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.2vh;
+      padding: 2vh 1.5vw;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #board-wrap.show {
+      opacity: 1;
+    }
+
+    .cat-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+    }
+
+    .cat-header {
+      background: rgba(30, 20, 60, 0.95);
+      border: 1.5px solid rgba(138, 43, 226, 0.4);
+      border-radius: 10px;
+      height: 13vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.9rem, 1.5vw, 1.5rem);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .q-card {
+      flex-grow: 1;
+      background: rgba(20, 16, 38, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 2.8vw, 3rem);
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .q-card.played {
+      opacity: 0.12;
+      border-color: transparent;
+      color: rgba(255, 255, 255, 0.2);
+      background: transparent;
+    }
+
+    .q-card.active {
+      border-color: var(--cyan);
+    }
+
+    /* ─── QUESTION OVERLAY ─── */
+    #q-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8vh 10vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #q-overlay.show {
+      opacity: 1;
+    }
+
+    .q-category-tag {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1rem, 1.5vw, 1.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--gold);
+      border: 1.5px solid var(--gold);
+      padding: 8px 28px;
+      border-radius: 30px;
+      margin-bottom: 3vh;
+    }
+
+    .q-points {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 4vh;
+    }
+
+    .q-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fff;
+      text-align: center;
+      max-width: 90%;
+    }
+
+    .q-answer-box {
+      margin-top: 5vh;
+      padding: 20px 50px;
+      border-radius: 14px;
+      background: rgba(255, 0, 127, 0.1);
+      border: 1.5px dashed var(--magenta);
+      display: none;
+    }
+
+    .q-answer-box.show {
+      display: block;
+    }
+
+    .q-answer-label {
+      font-size: 0.85rem;
+      color: var(--magenta);
+      text-transform: uppercase;
+      letter-spacing: 2.5px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .q-answer-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.8vw, 2.8rem);
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ─── SCORES OVERLAY ─── */
+    #scores-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      gap: 3vh;
+    }
+
+    #scores-overlay.show {
+      opacity: 1;
+    }
+
+    .scores-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 3.5vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2vh;
+    }
+
+    .scores-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5vh;
+      width: 70vw;
+      max-width: 900px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 2vw;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 2.5vh 2vw;
+    }
+
+    .score-rank {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.3);
+      width: 2.5vw;
+      text-align: center;
+    }
+
+    .score-rank.first {
+      color: var(--gold);
+    }
+
+    .score-rank.second {
+      color: #c0c0c0;
+    }
+
+    .score-rank.third {
+      color: #cd7f32;
+    }
+
+    .score-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .score-name {
+      flex: 1;
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.5rem, 2.2vw, 2.2rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .score-pts {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* ─── DAILY DOUBLE ─── */
+    #dd-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #dd-overlay.show {
+      opacity: 1;
+    }
+
+    .dd-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(4rem, 8vw, 8rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      color: #ffd700;
+    }
+
+    .dd-sub {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.2rem, 2vw, 2rem);
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 3vh;
+    }
+
+    .dd-wager {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 2.5vh;
+    }
+
+    /* ─── FINAL JEOPARTY ─── */
+    #fj-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8vh 10vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #fj-overlay.show {
+      opacity: 1;
+    }
+
+    .fj-category-tag {
+      font-size: clamp(1rem, 1.5vw, 1.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--magenta);
+      border: 1.5px solid var(--magenta);
+      padding: 8px 28px;
+      border-radius: 30px;
+      margin-bottom: 3vh;
+    }
+
+    /* ─── HOW TO PLAY ─── */
+    #htp-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #070512;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4vh;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #htp-overlay.show {
+      opacity: 1;
+    }
+
+    .htp-title {
+      font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--cyan);
+    }
+
+    .htp-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+      font-weight: 900;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: rgba(0, 245, 255, 0.1);
+      border: 2.5px solid var(--cyan);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .htp-slide-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      text-align: center;
+    }
+
+    .htp-slide-desc {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.2rem, 2vw, 2rem);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.5;
+      text-align: center;
+      max-width: 70vw;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CÂMARA AO VIVO (VDO.Ninja)
+    ═══════════════════════════════════════════════ */
+    #cam-box {
+      /* posição e tamanho: muda aqui */
+      --cam-left: 58%;
+      --cam-top: 28%;
+      --cam-width: 34%;
+
+      position: fixed;
+      z-index: 20;
+      left: var(--cam-left);
+      top: var(--cam-top);
+      width: var(--cam-width);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 0.25vw solid var(--gold);
+      border-radius: 0.8vw;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow: 0 0 3vw rgba(255, 215, 0, 0.35);
+
+      /* escondida */
+      opacity: 0;
+      transform: translateY(6vh) scale(0.85);
+      clip-path: inset(50% 0 50% 0);
+      transition: opacity 0.4s ease,
+        transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+        clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #cam-box.visible {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(-10% -10% -10% -10%);
+      transition: opacity 0.3s ease,
+        transform 0.7s cubic-bezier(0.2, 1.3, 0.4, 1),
+        clip-path 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    #cam-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════════════
+       AWARDS OVERLAY (Estilo Óscares — Storyboard)
+    ═══════════════════════════════════════════════ */
+    #awards-overlay {
+    #awards-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: #040302;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.9s;
+    }
+
+    #awards-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    /* Spotlight superior dourado + brilho subtil no chão */
+    .aw-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 46% 52% at 50% -6%, rgba(218, 165, 65, 0.36) 0%, rgba(160, 110, 35, 0.14) 38%, transparent 72%),
+        radial-gradient(ellipse 75% 22% at 50% 102%, rgba(196, 145, 55, 0.22) 0%, transparent 70%);
+      transition: opacity 0.9s ease, transform 1.2s ease;
+    }
+
+    #awards-overlay.is-winner .aw-spotlight {
+      background:
+        radial-gradient(ellipse 64% 70% at 50% -4%, rgba(255, 215, 102, 0.56) 0%, rgba(212, 150, 45, 0.24) 44%, transparent 78%),
+        radial-gradient(ellipse 85% 32% at 50% 102%, rgba(245, 190, 75, 0.38) 0%, transparent 74%);
+    }
+
+    /* Raios dourados lentos no modo Vencedor */
+    .aw-winner-rays {
+      position: absolute;
+      left: 50%; top: 48%;
+      width: 150vmax; height: 150vmax;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 215, 100, 0.09) 0deg 8deg,
+        transparent 8deg 24deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, transparent 62%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, transparent 62%);
+      opacity: 0;
+      pointer-events: none;
+      animation: raysSpin 48s linear infinite;
+      animation-play-state: paused;
+      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #awards-overlay.visible.is-winner .aw-winner-rays {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      animation-play-state: running;
+    }
+    @keyframes raysSpin {
+      from { rotate: 0deg; }
+      to   { rotate: 360deg; }
+    }
+
+    #awards-dust {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    /* Molduras laterais douradas (iguais ao Central.png e storyboard) */
+    .aw-rail {
+      position: absolute;
+      top: 3.5vh;
+      bottom: 3.5vh;
+      width: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    #awards-overlay.visible .aw-rail {
+      opacity: 0.85;
+    }
+
+    .aw-rail.left {
+      left: 2.2vw;
+    }
+
+    .aw-rail.right {
+      right: 2.2vw;
+    }
+
+    .aw-rail-line {
+      width: 1px;
+      flex: 1;
+      margin: 14px 0;
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.75) 50%, rgba(212, 175, 55, 0.15));
+      position: relative;
+    }
+
+    .aw-rail-line::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      background: #e8c76a;
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 8px rgba(232, 199, 106, 0.8);
+    }
+
+    .aw-rail-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .aw-rail-dots span {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #d4af37;
+      box-shadow: 0 0 6px rgba(212, 175, 55, 0.6);
+    }
+
+    .aw-star {
+      width: 22px;
+      height: 22px;
+      color: #e8c76a;
+      filter: drop-shadow(0 0 6px rgba(232, 199, 106, 0.65));
+    }
+
+    /* ─── STAGE 1 & 3: INTRO / OUTRO DA CATEGORIA ─── */
+    #aw-title-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6vh 10vw;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.97) translateY(14px);
+      pointer-events: none;
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #aw-title-stage.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .aw-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 4.5vh;
+      opacity: 0;
+      transform: translateY(-16px);
+      transition: opacity 0.8s ease 0.1s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+
+    #aw-title-stage.show .aw-brand {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .aw-brand-logo {
+      width: clamp(220px, 27vw, 460px);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 24px rgba(235, 190, 80, 0.22));
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .aw-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(46vw, 640px);
+      margin-bottom: 5vh;
+      opacity: 0;
+      transform: scaleX(0.2);
+      transition: opacity 0.85s ease 0.25s, transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    #aw-title-stage.show .aw-divider {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    .aw-divider::before,
+    .aw-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.85), transparent);
+    }
+
+    .aw-divider-dot {
+      width: 7px;
+      height: 7px;
+      margin: 0 14px;
+      background: #f0cf72;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(240, 207, 114, 0.9);
+      flex-shrink: 0;
+    }
+
+    .aw-cat-label {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.85rem, 1.15vw, 1.25rem);
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: rgba(214, 185, 116, 0.72);
+      margin-bottom: 2.2vh;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.75s ease 0.35s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+    }
+
+    #aw-title-stage.show .aw-cat-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #aw-cat-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(2.2rem, 4.4vw, 4.8rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff1be 0%, #e5b84b 55%, #b88424 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(229, 184, 75, 0.28));
+      max-width: 82vw;
+      line-height: 1.2;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.85s ease 0.45s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+    }
+
+    #aw-title-stage.show #aw-cat-title {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #aw-cat-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.85rem, 1.2vw, 1.3rem);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(214, 185, 116, 0.68);
+      margin-top: 5.5vh;
+      max-height: 60px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 0.75s ease 0.6s,
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.6s,
+        max-height 0.6s ease,
+        margin-top 0.6s ease;
+    }
+
+    #aw-title-stage.show #aw-cat-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #aw-title-stage.is-outro #aw-cat-sub {
+      opacity: 0;
+      max-height: 0;
+      margin-top: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.4s ease, max-height 0.5s ease, margin-top 0.5s ease;
+    }
+
+    /* ─── STAGE 2: NOMEADOS / VENCEDOR ─── */
+    #aw-nominee-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      justify-items: center;
+      align-items: center;
+      gap: 2.2vh;
+      padding: 3.6vh 8vw 4.2vh;
+      opacity: 0;
+      transform: scale(0.97) translateY(14px);
+      pointer-events: none;
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #aw-nominee-stage.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .aw-nom-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1vh;
+    }
+
+    #aw-nom-cat {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: clamp(0.85rem, 1.25vw, 1.35rem);
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: #e4bd62;
+      text-shadow: 0 0 18px rgba(228, 189, 98, 0.35);
+    }
+
+    #aw-winner-badge {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1.15vw, 1.2rem);
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      color: #120c02;
+      background: linear-gradient(90deg, #b88424, #ffe79a, #d4a030);
+      padding: 6px 26px;
+      border-radius: 999px;
+      box-shadow: 0 0 28px rgba(255, 215, 90, 0.6);
+      max-height: 0;
+      opacity: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+      transform: scale(0.85);
+      transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #awards-overlay.is-winner #aw-winner-badge {
+      max-height: 48px;
+      opacity: 1;
+      padding-top: 6px;
+      padding-bottom: 6px;
+      transform: scale(1);
+    }
+
+    /* Moldura dourada 16:9 (altura e largura sempre proporcionais ao ecrã) */
+    #aw-media-shell {
+      position: relative;
+      height: min(67vh, 41vw);
+      width: calc(min(67vh, 41vw) * 16 / 9);
+      max-width: 76vw;
+      max-height: 67vh;
+      padding: 6px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #6e4e18 0%, #f5d87e 28%, #a67824 52%, #ffe799 78%, #6e4e18 100%);
+      box-shadow:
+        0 0 55px rgba(212, 165, 55, 0.28),
+        0 26px 70px rgba(0, 0, 0, 0.85);
+      transition:
+        opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.8s ease;
+    }
+
+    #awards-overlay.is-winner #aw-media-shell {
+      box-shadow:
+        0 0 85px rgba(255, 212, 82, 0.55),
+        0 28px 80px rgba(0, 0, 0, 0.9);
+    }
+
+    #aw-media-shell.switching {
+      opacity: 0;
+      transform: scale(0.965) translateY(14px);
+    }
+
+    #aw-media-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 17px;
+      background: #0c0907;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #aw-media-inner .aw-media-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) brightness(0.42) saturate(1.1);
+      transform: scale(1.12);
+      pointer-events: none;
+    }
+
+    #aw-media-inner .aw-media-fg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    #aw-media-inner video {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+
+    #aw-media-inner iframe {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .aw-media-placeholder {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 200;
+      font-size: clamp(1rem, 1.6vw, 1.8rem);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Nome do Nomeado + Pontos */
+    .aw-nom-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6vh;
+      transition:
+        opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aw-nom-footer.switching {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    #aw-nom-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 200;
+      font-size: clamp(1.5rem, 2.8vw, 3.2rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.94);
+      text-align: center;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    #awards-overlay.is-winner #aw-nom-name {
+      font-weight: 400;
+      background: linear-gradient(180deg, #fff5cc 0%, #f0c250 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #aw-nom-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .aw-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.25);
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .aw-dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d4af37, #ffe699);
+      box-shadow: 0 0 12px rgba(232, 199, 106, 0.75);
+    }
+
+    /* ─── STAGE 3: TODOS OS NOMEADOS (GRELHA) ─── */
+    #aw-all-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      justify-items: center;
+      align-items: center;
+      gap: 2.6vh;
+      padding: 4vh 7.5vw 4.5vh;
+      opacity: 0;
+      transform: scale(0.97) translateY(14px);
+      pointer-events: none;
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #aw-all-stage.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .aw-all-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7vh;
+      text-align: center;
+    }
+    #aw-all-cat {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1rem, 1.8vw, 2rem);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff1be 0%, #e5b84b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .aw-all-sub {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.68rem, 0.95vw, 1rem);
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(214, 185, 116, 0.65);
+    }
+    #aw-all-grid {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 2.4vh 2.2vw;
+    }
+    .aw-grid-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1vh;
+      width: var(--card-w, 30%);
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .aw-grid-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      padding: 3px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6e4e18 0%, #f5d87e 35%, #a67824 65%, #ffe799 100%);
+      box-shadow: 0 0 28px rgba(212, 165, 55, 0.22), 0 14px 36px rgba(0, 0, 0, 0.8);
+    }
+    .aw-grid-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: #0c0907;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .aw-grid-inner .aw-media-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(18px) brightness(0.42);
+      transform: scale(1.12);
+    }
+    .aw-grid-inner .aw-media-fg,
+    .aw-grid-inner video {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .aw-grid-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(0.85rem, 1.3vw, 1.45rem);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.92);
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ═══════════════════════════════════════════════
+       2.º VDO.NINJA — DISCURSO DO VENCEDOR (TELA CHEIA)
+    ═══════════════════════════════════════════════ */
+    #winner-cam-box {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #000;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.03);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.8s;
+    }
+    #winner-cam-box.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+    #winner-cam-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    /* Moldura dourada subtil + lower-third do vencedor */
+    #winner-cam-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 4px solid rgba(229, 184, 75, 0.45);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    #winner-lower-third {
+      position: absolute;
+      left: 3.5vw;
+      bottom: 4.5vh;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 14px 26px 14px 20px;
+      border-left: 4px solid #f0c95c;
+      border-radius: 0 12px 12px 0;
+      background: linear-gradient(90deg, rgba(10, 8, 5, 0.94) 0%, rgba(10, 8, 5, 0.72) 100%);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateX(-24px);
+      transition: opacity 0.7s ease 0.25s, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+    #winner-cam-box.visible #winner-lower-third.has-info {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .wlt-cat {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: clamp(0.7rem, 1vw, 1rem);
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #f0c95c;
+    }
+    .wlt-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      font-size: clamp(1.2rem, 2.2vw, 2.4rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    /* ═══════════════════════════════════════════════
+       JOGO 1-2-3 (Armindo Awards Edition) — TELA CHEIA
+    ═══════════════════════════════════════════════ */
+    #game123-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      background: #050a45;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0.8s;
+    }
+    #game123-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s linear 0s;
+    }
+    #game123-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SPONSORS & INTERVALO (Intro · Playlist · Loop)
+    ═══════════════════════════════════════════════ */
+    #sponsors-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      background: #000000;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.85s;
+    }
+    #sponsors-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    /* Fase 1: Intro ("Este evento é patrocinado por:") */
+    #sp-intro-stage {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-intro-stage.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #sp-intro-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Fase 2: Playlist de vídeos dos sponsors */
+    #sp-playlist-stage {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-playlist-stage.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #sp-playlist-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #sp-playlist-inner video,
+    #sp-playlist-inner iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    /* Fase 3: Intervalo (loop intervalo.mp4 dentro da moldura preta/dourada como na print) */
+    #sp-interval-stage {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 46% 42% at 50% -6%, rgba(218, 165, 65, 0.32) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 20% at 50% 102%, rgba(196, 145, 55, 0.18) 0%, transparent 72%),
+        #020201;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5vh 6.5vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-interval-stage.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sp-interval-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1.5px solid rgba(218, 175, 65, 0.38);
+      box-shadow:
+        0 0 60px rgba(212, 165, 55, 0.16),
+        0 24px 64px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #sp-interval-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    #sp-interval-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #sp-interval-fallback.show {
+      display: flex;
+    }
+    #sp-interval-fallback img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.9;
+    }
+    #sp-interval-stage .aw-rail {
+      opacity: 0;
+      transition: opacity 1s ease 0.2s;
+    }
+    #sp-interval-stage.show .aw-rail {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background PNG (Puro) -->
+  <div id="bg-layer"></div>
+
+  <!-- Jeoparty Overlay -->
+  <div id="jeoparty-overlay">
+    <!-- Board -->
+    <div id="board-wrap"></div>
+
+    <!-- Question -->
+    <div id="q-overlay">
+      <div class="q-category-tag" id="q-cat">Categoria</div>
+      <div class="q-points" id="q-pts">200€</div>
+      <div class="q-text" id="q-text">Pergunta...</div>
+      <div class="q-answer-box" id="q-ans-box">
+        <div class="q-answer-label">Resposta Correta</div>
+        <div class="q-answer-text" id="q-ans-text">Resposta</div>
+      </div>
+    </div>
+
+    <!-- Scores -->
+    <div id="scores-overlay">
+      <div class="scores-title">🏆 Pontuações</div>
+      <div class="scores-list" id="scores-list"></div>
+    </div>
+
+    <!-- Daily Double -->
+    <div id="dd-overlay">
+      <div class="dd-title">Daily Double</div>
+      <div class="dd-sub" id="dd-team">Equipa...</div>
+      <div class="dd-wager" id="dd-wager">0€</div>
+    </div>
+
+    <!-- Final Jeoparty -->
+    <div id="fj-overlay">
+      <div class="fj-category-tag" id="fj-cat">Final Jeoparty</div>
+      <div class="q-text" id="fj-text" style="color:#fff;">Aguardando...</div>
+      <div class="q-answer-box" id="fj-ans-box">
+        <div class="q-answer-label">Resposta Final Correta</div>
+        <div class="q-answer-text" id="fj-ans-text">Resposta</div>
+      </div>
+    </div>
+
+    <!-- How To Play -->
+    <div id="htp-overlay">
+      <div class="htp-title">Como Jogar</div>
+      <div class="htp-number" id="htp-num">1 / 5</div>
+      <div class="htp-slide-title" id="htp-slide-title">Categorias</div>
+      <div class="htp-slide-desc" id="htp-slide-desc">Descrição da regra.</div>
+    </div>
+  </div>
+
+
+  <!-- Câmara ao vivo (lazy-load: zero WebRTC enquanto estiver escondida) -->
+  <div id="cam-box">
+    <iframe src="about:blank" data-src="https://vdo.ninja/?view=armindo_cam_x7k29&cleanoutput&codec=vp8&noaudio" allow="autoplay"></iframe>
+  </div>
+
+  <!-- Awards Overlay (Categorias e Nomeados) -->
+  <div id="awards-overlay">
+    <div class="aw-spotlight"></div>
+    <div class="aw-winner-rays"></div>
+    <canvas id="awards-dust"></canvas>
+
+    <!-- Molduras laterais douradas -->
+    <div class="aw-rail left">
+      <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+      </svg>
+      <div class="aw-rail-line"></div>
+      <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+    </div>
+    <div class="aw-rail right">
+      <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+      <div class="aw-rail-line"></div>
+      <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+      </svg>
+    </div>
+
+    <!-- Stage Intro / Outro -->
+    <div id="aw-title-stage">
+      <div class="aw-brand">
+        <img class="aw-brand-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+      </div>
+      <div class="aw-divider">
+        <div class="aw-divider-dot"></div>
+      </div>
+      <div class="aw-cat-label">CATEGORIA</div>
+      <div id="aw-cat-title">JOGO DO ANO</div>
+      <div id="aw-cat-sub">OS NOMEADOS SÃO</div>
+    </div>
+
+    <!-- Stage Nomeado / Vencedor -->
+    <div id="aw-nominee-stage">
+      <div class="aw-nom-header">
+        <div id="aw-nom-cat">JOGO DO ANO</div>
+        <div id="aw-winner-badge">✦ VENCEDOR ✦</div>
+      </div>
+      <div id="aw-media-shell">
+        <div id="aw-media-inner">
+          <div class="aw-media-placeholder">FOTO OU VÍDEO</div>
+        </div>
+      </div>
+      <div class="aw-nom-footer" id="aw-nom-footer">
+        <div id="aw-nom-name">—</div>
+        <div id="aw-nom-dots"></div>
+      </div>
+    </div>
+
+    <!-- Stage Todos os Nomeados -->
+    <div id="aw-all-stage">
+      <div class="aw-all-header">
+        <div id="aw-all-cat">JOGO DO ANO</div>
+        <div class="aw-all-sub">OS NOMEADOS</div>
+      </div>
+      <div id="aw-all-grid"></div>
+    </div>
+  </div>
+
+  <!-- Jogo 1-2-3 (TV em Tela Cheia) -->
+  <div id="game123-overlay">
+    <iframe id="game123-frame" src="about:blank" allow="autoplay; fullscreen"></iframe>
+  </div>
+
+  <!-- Sponsors & Intervalo (Intro · Playlist · Loop intervalo.mp4) -->
+  <div id="sponsors-overlay">
+    <div id="sp-intro-stage">
+      <img src="sponsors/7.png" alt="Este evento é patrocinado por">
+    </div>
+    <div id="sp-playlist-stage">
+      <div id="sp-playlist-inner"></div>
+    </div>
+    <div id="sp-interval-stage">
+      <div class="aw-rail left">
+        <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+        </svg>
+        <div class="aw-rail-line"></div>
+        <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="aw-rail right">
+        <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+        <div class="aw-rail-line"></div>
+        <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+        </svg>
+      </div>
+      <div class="sp-interval-frame">
+        <video id="sp-interval-video" autoplay loop muted playsinline></video>
+        <div id="sp-interval-fallback">
+          <img src="sponsors/7.png" alt="Patrocinadores">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.º VDO.Ninja — Discurso do Vencedor em Tela Cheia (Vídeo-only p/ Unreal; lazy-load) -->
+  <div id="winner-cam-box">
+    <iframe src="about:blank" data-src="https://vdo.ninja/?view=armindo_winner_w9m42&cleanoutput&codec=vp8&noaudio" allow="autoplay"></iframe>
+    <div id="winner-lower-third">
+      <div class="wlt-cat" id="wlt-cat">✦ VENCEDOR</div>
+      <div class="wlt-name" id="wlt-name"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const FB_CFG = {
+      apiKey: "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
+      authDomain: "armindo-news.firebaseapp.com",
+      databaseURL: "https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "armindo-news",
+      storageBucket: "armindo-news.firebasestorage.app",
+      messagingSenderId: "907903605545",
+      appId: "1:907903605545:web:8d71781fb9a364efee7538",
+    };
+
+    const app = initializeApp(FB_CFG);
+    const db = getDatabase(app);
+
+    let currentConfig = {};
+    let lastGameState = {};
+    let customMode = 'idle';
+    let camOn = false;
+    let winnerCamOn = false;
+    let modo123 = false;
+    let unload123Timer = null;
+    let sponsorsLive = { active: false, phase: 'idle' };
+    let lastSpVideoKey = '';
+    let lastSpLoopUrl = '';
+    let lastSpLoopTriedFallback = false;
+    let awardsLive = { active: false, phase: 'idle' };
+    let lastMediaKey = '';
+    let lastAllKey = '';
+    let switchTimer = null;
+
+    onValue(ref(db, 'jeoparty/session'), snap => {
+      const val = snap.val() || {};
+      currentConfig = val.gameConfig || {};
+      lastGameState = val.gameState || {};
+      applyScreenState();
+    });
+
+    onValue(ref(db, 'telas/central'), snap => {
+      customMode = snap.val() || 'idle';
+      applyScreenState();
+    });
+
+    onValue(ref(db, 'telas/camera'), snap => {
+      camOn = snap.val() === true;
+      updateCamVisibility();
+    });
+
+    onValue(ref(db, 'telas/camera_winner'), snap => {
+      winnerCamOn = snap.val() === true;
+      updateCamVisibility();
+    });
+
+    onValue(ref(db, 'telas/modo123'), snap => {
+      modo123 = snap.val() === true;
+      applyGame123State();
+      applyScreenState();
+      updateCamVisibility();
+    });
+
+    onValue(ref(db, 'awards/live'), snap => {
+      awardsLive = snap.val() || { active: false, phase: 'idle' };
+      applyAwardsState();
+      applyScreenState();
+      updateCamVisibility();
+    });
+
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      sponsorsLive = snap.val() || { active: false, phase: 'idle' };
+      applySponsorsState();
+      applyScreenState();
+      updateCamVisibility();
+    });
+
+    function isSponsorsActive() {
+      return sponsorsLive.active === true && sponsorsLive.phase && sponsorsLive.phase !== 'idle';
+    }
+
+    function stopSpPlaylistMedia() {
+      const inner = document.getElementById('sp-playlist-inner');
+      const v = inner.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      inner.innerHTML = '';
+      lastSpVideoKey = '';
+    }
+
+    function stopSpIntervalMedia() {
+      const v = document.getElementById('sp-interval-video');
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      lastSpLoopUrl = '';
+      lastSpLoopTriedFallback = false;
+      document.getElementById('sp-interval-fallback').classList.remove('show');
+    }
+
+    function advanceSponsorFromVideo(expectedIdx) {
+      runTransaction(ref(db, 'telas/sponsors'), cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const curIdx = Number(cur.videoIndex) || 0;
+        if (curIdx !== expectedIdx) return;
+        const list = Array.isArray(cur.playlist) ? cur.playlist.filter(Boolean) : Object.values(cur.playlist || {});
+        if (expectedIdx + 1 < list.length) {
+          return { ...cur, videoIndex: expectedIdx + 1, playing: true, updatedAt: Date.now() };
+        }
+        return { ...cur, phase: 'interval', playing: true, updatedAt: Date.now() };
+      }).catch(() => {});
+    }
+
+    function applySponsorsState() {
+      const overlay = document.getElementById('sponsors-overlay');
+      const introEl = document.getElementById('sp-intro-stage');
+      const playEl  = document.getElementById('sp-playlist-stage');
+      const intEl   = document.getElementById('sp-interval-stage');
+      const active  = isSponsorsActive();
+
+      overlay.classList.toggle('visible', active);
+      if (!active) {
+        introEl.classList.remove('show');
+        playEl.classList.remove('show');
+        intEl.classList.remove('show');
+        setTimeout(() => {
+          if (!isSponsorsActive()) {
+            stopSpPlaylistMedia();
+            stopSpIntervalMedia();
+          }
+        }, 900);
+        return;
+      }
+
+      const phase = sponsorsLive.phase;
+      introEl.classList.toggle('show', phase === 'intro');
+      playEl.classList.toggle('show', phase === 'playlist');
+      intEl.classList.toggle('show', phase === 'interval');
+
+      if (phase === 'intro') {
+        stopSpPlaylistMedia();
+        stopSpIntervalMedia();
+        return;
+      }
+
+      if (phase === 'playlist') {
+        stopSpIntervalMedia();
+        const rawList = sponsorsLive.playlist;
+        const list = !rawList ? [] : (Array.isArray(rawList) ? rawList.filter(Boolean) : Object.values(rawList));
+        const idx = Math.max(0, Math.min(Number(sponsorsLive.videoIndex) || 0, Math.max(0, list.length - 1)));
+        const item = list[idx];
+        if (!item || !(item.url || '').trim()) {
+          stopSpPlaylistMedia();
+          return;
+        }
+        const url = item.url.trim();
+        const playing = sponsorsLive.playing !== false;
+        const muted = sponsorsLive.muted === true;
+        const key = `${idx}|${url}`;
+        const inner = document.getElementById('sp-playlist-inner');
+
+        if (key !== lastSpVideoKey) {
+          lastSpVideoKey = key;
+          const prevV = inner.querySelector('video');
+          if (prevV) { prevV.pause(); prevV.removeAttribute('src'); prevV.load(); }
+          inner.innerHTML = '';
+          const ytId = extractYouTubeId(url);
+          if (ytId) {
+            const iframe = document.createElement('iframe');
+            // Vídeo-only no Unreal — o áudio sai pelo audio.html no OBS Studio
+            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0&modestbranding=1`;
+            iframe.allow = 'autoplay; encrypted-media; fullscreen';
+            inner.appendChild(iframe);
+          } else {
+            const v = document.createElement('video');
+            v.src = url;
+            v.playsInline = true;
+            // Sempre mudo no Unreal; audio.html toca o áudio sincronizado no OBS
+            v.muted = true;
+            v.autoplay = playing;
+            let triedWebm = false;
+            v.addEventListener('ended', () => advanceSponsorFromVideo(idx));
+            v.addEventListener('error', () => {
+              // Unreal CEF precisa de WebM (VP8): tenta o ficheiro irmão .webm antes de avançar
+              if (!triedWebm && /\.mp4(\?.*)?$/i.test(url)) {
+                triedWebm = true;
+                v.src = url.replace(/\.mp4(\?.*)?$/i, '.webm$1');
+                v.load();
+                if (sponsorsLive.playing !== false) v.play().catch(() => {});
+                return;
+              }
+              setTimeout(() => advanceSponsorFromVideo(idx), 1200);
+            });
+            inner.appendChild(v);
+            if (playing) {
+              v.play().catch(() => {});
+            }
+          }
+        } else {
+          const v = inner.querySelector('video');
+          if (v) {
+            v.muted = true;
+            if (playing && v.paused) v.play().catch(() => {});
+            else if (!playing && !v.paused) v.pause();
+          }
+        }
+        return;
+      }
+
+      if (phase === 'interval') {
+        stopSpPlaylistMedia();
+        const loopUrl = (sponsorsLive.loopUrl || 'intervalo.mp4').trim() || 'intervalo.mp4';
+        const loopMuted = sponsorsLive.loopMuted !== false;
+        const playing = sponsorsLive.playing !== false;
+        const v = document.getElementById('sp-interval-video');
+        const fb = document.getElementById('sp-interval-fallback');
+
+        if (loopUrl !== lastSpLoopUrl) {
+          lastSpLoopUrl = loopUrl;
+          lastSpLoopTriedFallback = false;
+          const fbQueue = [];
+          if (/\.mp4(\?.*)?$/i.test(loopUrl)) {
+            const wUrl = loopUrl.replace(/\.mp4(\?.*)?$/i, '.webm$1');
+            fbQueue.push(wUrl);
+            if (loopUrl === 'intervalo.mp4') {
+              fbQueue.push('sponsors/intervalo.webm', 'sponsors/intervalo.mp4');
+            }
+          }
+          fb.classList.remove('show');
+          v.onerror = () => {
+            const nextSrc = fbQueue.shift();
+            if (nextSrc) {
+              v.src = nextSrc;
+              v.load();
+              if (sponsorsLive.playing !== false) v.play().catch(() => {});
+            } else {
+              fb.classList.add('show');
+            }
+          };
+          v.onloadeddata = () => fb.classList.remove('show');
+          v.src = loopUrl;
+          v.load();
+        }
+        v.loop = true;
+        v.muted = true; // Sempre mudo no Unreal; áudio no audio.html (OBS)
+        if (playing) {
+          if (v.paused) v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      }
+    }
+
+    function applyGame123State() {
+      const overlay = document.getElementById('game123-overlay');
+      const frame = document.getElementById('game123-frame');
+      if (modo123) {
+        clearTimeout(unload123Timer);
+        if (frame.dataset.loaded !== '1') {
+          frame.src = '1-2-3%20-%20Armindo%20Awards%20Edition/tv.html?room=sala1&videoonly=1&sideboards=1';
+          frame.dataset.loaded = '1';
+        }
+        overlay.classList.add('visible');
+      } else {
+        overlay.classList.remove('visible');
+        clearTimeout(unload123Timer);
+        unload123Timer = setTimeout(() => {
+          if (!modo123) {
+            frame.src = 'about:blank';
+            frame.dataset.loaded = '0';
+          }
+        }, 850);
+      }
+    }
+
+    function isAwardsActive() {
+      return awardsLive.active === true && awardsLive.phase && awardsLive.phase !== 'idle';
+    }
+
+    function syncLazyIframe(iframe, visible) {
+      if (!iframe) return;
+      if (visible) {
+        if (iframe._unloadT) { clearTimeout(iframe._unloadT); iframe._unloadT = null; }
+        if (iframe.dataset.loaded !== '1' && iframe.dataset.src) {
+          iframe.src = iframe.dataset.src;
+          iframe.dataset.loaded = '1';
+        }
+      } else if (iframe.dataset.loaded === '1' && !iframe._unloadT) {
+        iframe._unloadT = setTimeout(() => {
+          iframe._unloadT = null;
+          iframe.src = 'about:blank';
+          iframe.dataset.loaded = '0';
+        }, 850);
+      }
+    }
+
+    function updateCamVisibility() {
+      // Quando uma categoria, o jogo 1-2-3 ou os sponsors estão ativos, esconde (e desliga) a câmara na central
+      const showHost = camOn && !isAwardsActive() && !modo123 && !winnerCamOn && !isSponsorsActive();
+      const camBox = document.getElementById('cam-box');
+      camBox.classList.toggle('visible', showHost);
+      syncLazyIframe(camBox.querySelector('iframe'), showHost);
+
+      // 2.º VDO.Ninja: discurso do vencedor em tela cheia (lazy-load)
+      const wBox = document.getElementById('winner-cam-box');
+      const wLt  = document.getElementById('winner-lower-third');
+      wBox.classList.toggle('visible', winnerCamOn);
+      syncLazyIframe(wBox.querySelector('iframe'), winnerCamOn);
+
+      const hasWinnerInfo = isAwardsActive() && awardsLive.phase === 'winner' && awardsLive.nomineeName;
+      wLt.classList.toggle('has-info', Boolean(hasWinnerInfo));
+      if (hasWinnerInfo) {
+        document.getElementById('wlt-cat').textContent = `✦ VENCEDOR · ${awardsLive.categoryName || ''}`;
+        document.getElementById('wlt-name').textContent = awardsLive.nomineeName;
+      }
+    }
+
+    function applyScreenState() {
+      const overlay = document.getElementById('jeoparty-overlay');
+      const bg = document.getElementById('bg-layer');
+
+      if (isAwardsActive() || modo123 || isSponsorsActive()) {
+        overlay.classList.remove('visible');
+        bg.classList.add('dimmed');
+        return;
+      }
+
+      const isGameActive = lastGameState.gameStarted === true;
+      const isAuto = customMode === 'auto';
+      const isCustomOn = customMode !== 'idle';
+
+      const showJeoparty = (isAuto && isGameActive) || (isCustomOn && !isAuto);
+
+      if (showJeoparty) {
+        overlay.classList.add('visible');
+        bg.classList.add('dimmed');
+        handleScreens(lastGameState);
+      } else {
+        overlay.classList.remove('visible');
+        bg.classList.remove('dimmed');
+      }
+    }
+
+    /* ─── AWARDS RENDER & SMOOTH TRANSITIONS ─── */
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function detectMediaType(url, explicitType) {
+      if (!url || !url.trim()) return 'none';
+      if (explicitType && explicitType !== 'auto') return explicitType;
+      if (extractYouTubeId(url)) return 'youtube';
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim())) return 'video';
+      return 'image';
+    }
+
+    function buildMediaElement(url, explicitType) {
+      const type = detectMediaType(url, explicitType);
+      if (type === 'none') {
+        const div = document.createElement('div');
+        div.className = 'aw-media-placeholder';
+        div.textContent = 'FOTO OU VÍDEO';
+        return div;
+      }
+      if (type === 'youtube') {
+        const id = extractYouTubeId(url);
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1`;
+        iframe.allow = 'autoplay; encrypted-media';
+        return iframe;
+      }
+      if (type === 'video') {
+        const video = document.createElement('video');
+        video.src = url;
+        video.autoplay = true;
+        video.loop = true;
+        video.playsInline = true;
+        // Sempre mudo no Unreal; áudio no audio.html (OBS Studio)
+        video.muted = true;
+        video.play().catch(() => {});
+        return video;
+      }
+      const frag = document.createDocumentFragment();
+      const bg = document.createElement('img');
+      bg.className = 'aw-media-bg';
+      bg.src = url;
+      bg.alt = '';
+      const img = document.createElement('img');
+      img.className = 'aw-media-fg';
+      img.src = url;
+      img.alt = '';
+      img.onerror = () => {
+        bg.remove();
+        img.replaceWith(Object.assign(document.createElement('div'), {
+          className: 'aw-media-placeholder',
+          textContent: 'IMAGEM INDISPONÍVEL'
+        }));
+      };
+      frag.appendChild(bg);
+      frag.appendChild(img);
+      return frag;
+    }
+
+    function stopCurrentMedia() {
+      const inner = document.getElementById('aw-media-inner');
+      const v = inner.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      inner.innerHTML = '<div class="aw-media-placeholder">FOTO OU VÍDEO</div>';
+      lastMediaKey = '';
+    }
+
+    function computeCenterSlice(nominees) {
+      const total = nominees.length;
+      if (total <= 6) return nominees;
+      const centerCount = (total % 2 === 0) ? 6 : 5;
+      const sideCount = (total - centerCount) / 2;
+      return nominees.slice(sideCount, sideCount + centerCount);
+    }
+
+    function renderAllGrid(nominees) {
+      const grid = document.getElementById('aw-all-grid');
+      const slice = computeCenterSlice(nominees);
+      const n = slice.length;
+      const cardW = n <= 1 ? '56%' : n === 2 ? '44%' : n === 3 ? '30%' : n === 4 ? '40%' : '30%';
+      grid.innerHTML = '';
+      slice.forEach((nom, i) => {
+        const card = document.createElement('div');
+        card.className = 'aw-grid-card';
+        card.style.setProperty('--card-w', cardW);
+        card.style.animationDelay = `${i * 90}ms`;
+
+        const frame = document.createElement('div');
+        frame.className = 'aw-grid-frame';
+        const inner = document.createElement('div');
+        inner.className = 'aw-grid-inner';
+        const type = detectMediaType(nom.mediaUrl, nom.mediaType);
+        if (type === 'image') {
+          const bg = document.createElement('img'); bg.className = 'aw-media-bg'; bg.src = nom.mediaUrl; bg.alt = '';
+          const fg = document.createElement('img'); fg.className = 'aw-media-fg'; fg.src = nom.mediaUrl; fg.alt = '';
+          inner.append(bg, fg);
+        } else if (type === 'video') {
+          const v = document.createElement('video');
+          v.src = nom.mediaUrl; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+          v.play().catch(() => {});
+          inner.appendChild(v);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'aw-media-placeholder';
+          ph.style.fontSize = '0.8rem';
+          ph.textContent = type === 'youtube' ? 'VÍDEO YOUTUBE' : 'NOMEADO';
+          inner.appendChild(ph);
+        }
+        frame.appendChild(inner);
+
+        const label = document.createElement('div');
+        label.className = 'aw-grid-name';
+        label.textContent = nom.name || '—';
+
+        card.append(frame, label);
+        grid.appendChild(card);
+      });
+    }
+
+    function applyAwardsState() {
+      const overlay = document.getElementById('awards-overlay');
+      const titleStage = document.getElementById('aw-title-stage');
+      const nomineeStage = document.getElementById('aw-nominee-stage');
+      const allStage = document.getElementById('aw-all-stage');
+      const catTitleEl = document.getElementById('aw-cat-title');
+      const nomCatEl = document.getElementById('aw-nom-cat');
+      const allCatEl = document.getElementById('aw-all-cat');
+      const nomNameEl = document.getElementById('aw-nom-name');
+      const mediaShell = document.getElementById('aw-media-shell');
+      const mediaInner = document.getElementById('aw-media-inner');
+      const nomFooter = document.getElementById('aw-nom-footer');
+      const dotsEl = document.getElementById('aw-nom-dots');
+
+      const active = isAwardsActive();
+      overlay.classList.toggle('visible', active);
+      if (active && window._wakeAwardsDust) window._wakeAwardsDust();
+
+      if (!active) {
+        overlay.classList.remove('is-winner');
+        titleStage.classList.remove('show', 'is-outro');
+        nomineeStage.classList.remove('show');
+        allStage.classList.remove('show');
+        lastAllKey = '';
+        clearTimeout(switchTimer);
+        setTimeout(() => { if (!isAwardsActive()) stopCurrentMedia(); }, 950);
+        return;
+      }
+
+      const phase = awardsLive.phase;
+      const catName = awardsLive.categoryName || 'CATEGORIA';
+      const isWin = phase === 'winner';
+      overlay.classList.toggle('is-winner', isWin);
+
+      catTitleEl.textContent = catName;
+      nomCatEl.textContent = catName;
+      allCatEl.textContent = catName;
+
+      if (phase === 'all') {
+        titleStage.classList.remove('show');
+        nomineeStage.classList.remove('show');
+        allStage.classList.add('show');
+        clearTimeout(switchTimer);
+        setTimeout(() => { if (awardsLive.phase === 'all') stopCurrentMedia(); }, 600);
+
+        const allKey = `${awardsLive.categoryId}|${awardsLive.totalNominees}|${awardsLive.updatedAt}`;
+        if (awardsLive.categoryId && allKey !== lastAllKey) {
+          lastAllKey = allKey;
+          get(ref(db, `awards/categories/${awardsLive.categoryId}`)).then(snap => {
+            if (awardsLive.phase !== 'all') return;
+            const c = snap.val() || {};
+            const noms = Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {});
+            renderAllGrid(noms);
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      allStage.classList.remove('show');
+      lastAllKey = '';
+
+      if (phase === 'intro' || phase === 'outro') {
+        nomineeStage.classList.remove('show');
+        titleStage.classList.toggle('is-outro', phase === 'outro');
+        titleStage.classList.add('show');
+        clearTimeout(switchTimer);
+        setTimeout(() => {
+          if (awardsLive.phase === 'intro' || awardsLive.phase === 'outro') stopCurrentMedia();
+        }, 700);
+        return;
+      }
+
+      if (phase === 'nominee' || phase === 'winner') {
+        titleStage.classList.remove('show');
+        const wasVisible = nomineeStage.classList.contains('show');
+        nomineeStage.classList.add('show');
+
+        const idx = Number(awardsLive.nomineeIndex) || 0;
+        const total = Number(awardsLive.totalNominees) || 0;
+        const name = awardsLive.nomineeName || '—';
+        const url = awardsLive.mediaUrl || '';
+        const mType = awardsLive.mediaType || 'auto';
+        const key = `${idx}|${name}|${url}|${mType}`;
+
+        // Render dots
+        if (total > 1 && !isWin) {
+          dotsEl.style.display = 'flex';
+          dotsEl.innerHTML = Array.from({ length: total }, (_, i) =>
+            `<span class="aw-dot${i === idx ? ' active' : ''}"></span>`
+          ).join('');
+        } else {
+          dotsEl.style.display = 'none';
+        }
+
+        if (key !== lastMediaKey) {
+          lastMediaKey = key;
+          clearTimeout(switchTimer);
+          const swap = () => {
+            nomNameEl.textContent = name;
+            const prevV = mediaInner.querySelector('video');
+            if (prevV) { prevV.pause(); prevV.removeAttribute('src'); prevV.load(); }
+            mediaInner.innerHTML = '';
+            mediaInner.appendChild(buildMediaElement(url, mType));
+            requestAnimationFrame(() => {
+              mediaShell.classList.remove('switching');
+              nomFooter.classList.remove('switching');
+            });
+          };
+          if (wasVisible) {
+            mediaShell.classList.add('switching');
+            nomFooter.classList.add('switching');
+            switchTimer = setTimeout(swap, 340);
+          } else {
+            swap();
+          }
+        }
+      }
+    }
+
+    /* ─── PARTÍCULAS DOURADAS SUAVES (Canvas 0.5x, 30fps, dorme quando inativo) ─── */
+    (function initDust() {
+      const canvas = document.getElementById('awards-dust');
+      const ctx = canvas.getContext('2d');
+      const SCALE = 0.5;
+      let w = 0, h = 0, rafId = 0, lastAt = 0;
+      const particles = Array.from({ length: 34 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: 0.7 + Math.random() * 1.9,
+        vy: 0.00012 + Math.random() * 0.00025,
+        vx: (Math.random() - 0.5) * 0.00008,
+        a: 0.15 + Math.random() * 0.55,
+        p: Math.random() * Math.PI * 2
+      }));
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.max(1, Math.round(w * SCALE));
+        canvas.height = Math.max(1, Math.round(h * SCALE));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function tick(t) {
+        rafId = 0;
+        if (!isAwardsActive()) {
+          ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
+        if (t - lastAt < 32) {
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        lastAt = t;
+        ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        for (const pt of particles) {
+          pt.y -= pt.vy;
+          pt.x += pt.vx + Math.sin(t * 0.0004 + pt.p) * 0.00004;
+          if (pt.y < -0.02) { pt.y = 1.02; pt.x = Math.random(); }
+          if (pt.x < -0.02) pt.x = 1.02;
+          if (pt.x > 1.02) pt.x = -0.02;
+          const alpha = pt.a * (0.6 + 0.4 * Math.sin(t * 0.0012 + pt.p));
+          ctx.fillStyle = `rgba(240, 206, 118, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(pt.x * w, pt.y * h, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+      window._wakeAwardsDust = function () {
+        if (!rafId && isAwardsActive()) rafId = requestAnimationFrame(tick);
+      };
+      if (isAwardsActive()) rafId = requestAnimationFrame(tick);
+    })();
+
+    const SCREENS = ['board-wrap', 'q-overlay', 'scores-overlay', 'dd-overlay', 'fj-overlay', 'htp-overlay'];
+
+    function showScreen(id) {
+      SCREENS.forEach(s => {
+        const el = document.getElementById(s);
+        if (!el) return;
+        if (s === id) el.classList.add('show');
+        else el.classList.remove('show');
+      });
+    }
+
+    function handleScreens(state) {
+      if (customMode === 'board') { renderBoard(currentConfig, state); showScreen('board-wrap'); return; }
+      if (customMode === 'question') { renderQuestion(state); showScreen('q-overlay'); return; }
+      if (customMode === 'scores') { renderScores(state); showScreen('scores-overlay'); return; }
+      if (customMode === 'finaljeoparty') { renderFJ(state); showScreen('fj-overlay'); return; }
+
+      switch (state.currentScreen) {
+        case 'question':
+          renderQuestion(state);
+          showScreen('q-overlay');
+          break;
+        case 'dailydouble':
+          renderDD(state);
+          showScreen('dd-overlay');
+          break;
+        case 'finaljeopardy':
+          renderFJ(state);
+          showScreen('fj-overlay');
+          break;
+        case 'scores':
+          renderScores(state);
+          showScreen('scores-overlay');
+          break;
+        case 'howtoplay':
+          renderHTP(state);
+          showScreen('htp-overlay');
+          break;
+        default:
+          renderBoard(currentConfig, state);
+          showScreen('board-wrap');
+          break;
+      }
+    }
+
+    function renderBoard(config, state) {
+      const grid = document.getElementById('board-wrap');
+      grid.innerHTML = '';
+      const cats = config.categories || [];
+      if (!cats.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-size:1.5rem;color:rgba(255,255,255,0.3);">Aguardando categorias...</div>`;
+        return;
+      }
+
+      cats.forEach((cat, ci) => {
+        const col = document.createElement('div');
+        col.className = 'cat-col';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'cat-header';
+        hdr.textContent = cat.name || `Categoria ${ci + 1}`;
+        col.appendChild(hdr);
+
+        for (let qi = 0; qi < 5; qi++) {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          const val = cat.questions?.[qi]?.value || (qi + 1) * 200;
+          card.textContent = `${val}€`;
+          const key = `${ci}_${qi}`;
+          if (state.played?.[key]) card.classList.add('played');
+          else if (state.activeQuestion?.categoryIndex === ci && state.activeQuestion?.questionIndex === qi && state.currentScreen === 'question') {
+            card.classList.add('active');
+          }
+          col.appendChild(card);
+        }
+        grid.appendChild(col);
+      });
+      grid.classList.add('show');
+    }
+
+    function renderQuestion(state) {
+      const qi = state.activeQuestion || {};
+      const cat = currentConfig.categories?.[qi.categoryIndex];
+      const q = cat?.questions?.[qi.questionIndex];
+      if (!q) return;
+
+      document.getElementById('q-cat').textContent = cat.name;
+      document.getElementById('q-pts').textContent = `${q.value || (qi.questionIndex + 1) * 200}€`;
+      document.getElementById('q-text').textContent = q.q;
+      document.getElementById('q-ans-text').textContent = q.a;
+
+      const ansBox = document.getElementById('q-ans-box');
+      qi.state === 'answer' ? ansBox.classList.add('show') : ansBox.classList.remove('show');
+    }
+
+    function renderDD(state) {
+      const teams = state.teams || [];
+      const ddTeamId = state.dailyDouble?.teamId;
+      const team = teams.find(t => t.id === ddTeamId);
+      document.getElementById('dd-team').textContent = team ? team.name : 'Equipa...';
+      document.getElementById('dd-wager').textContent = state.dailyDouble?.wager ? `${state.dailyDouble.wager}€` : '???';
+    }
+
+    function renderFJ(state) {
+      const fj = state.finalJeopardy || {};
+      const config = currentConfig.finalJeopardy || {};
+      document.getElementById('fj-cat').textContent = config.category || 'Final Jeoparty';
+      document.getElementById('fj-text').textContent = fj.state === 'clue' || fj.state === 'answer' ? (config.q || 'Aguardando pergunta...') : 'Aguardando...';
+      document.getElementById('fj-ans-text').textContent = config.a || '';
+
+      const fjAns = document.getElementById('fj-ans-box');
+      fj.state === 'answer' ? fjAns.classList.add('show') : fjAns.classList.remove('show');
+    }
+
+    function renderScores(state) {
+      const teams = [...(state.teams || [])].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const list = document.getElementById('scores-list');
+      const ranks = ['first', 'second', 'third'];
+
+      list.innerHTML = teams.map((t, i) => `
+        <div class="score-row">
+          <div class="score-rank ${ranks[i] || ''}">${i + 1}</div>
+          <div class="score-swatch" style="background:${t.color || '#ccc'}"></div>
+          <div class="score-name">${t.name}</div>
+          <div class="score-pts">${(t.score || 0).toLocaleString('pt-PT')}€</div>
+        </div>`).join('');
+    }
+
+    const HTP_RULES = [
+      { title: 'Categorias', desc: 'O tabuleiro tem 5 colunas temáticas. Cada coluna contém 5 perguntas com valores de 200€ a 1000€.' },
+      { title: 'Escolha', desc: 'A equipa com a vez escolhe uma categoria e um valor. O anfitrião lê a pista.' },
+      { title: 'Resposta', desc: 'A equipa tem 15 segundos para responder. A resposta correta vale os pontos; a errada desconta.' },
+      { title: 'Daily Double', desc: 'Algumas perguntas escondem o Daily Double! Podes apostar até ao teu saldo atual.' },
+      { title: 'Final Jeoparty', desc: 'No final, todas as equipas apostam secretamente e respondem à pergunta final. Quem tiver mais pontos vence!' },
+    ];
+
+    function renderHTP(state) {
+      const step = (state.howToPlayStep || 1) - 1;
+      const rule = HTP_RULES[Math.min(step, HTP_RULES.length - 1)];
+      document.getElementById('htp-num').textContent = `${step + 1} / ${HTP_RULES.length}`;
+      document.getElementById('htp-slide-title').textContent = rule.title;
+      document.getElementById('htp-slide-desc').textContent = rule.desc;
+    }
+
+    window.initStageFX?.({ db, ref, onValue, screen: 'central' });
+  </script>
+  <script src="stage-fx.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,3661 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controlo — Armindo Awards '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@200;300;400;600;700&family=Nunito:wght@700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #07060a;
+      --surface:   #121017;
+      --surface-2: #1a1723;
+      --border:    rgba(229, 184, 75, 0.22);
+      --border-hi: rgba(229, 184, 75, 0.6);
+      --gold:      #e5b84b;
+      --gold-hi:   #ffe799;
+      --gold-dim:  rgba(229, 184, 75, 0.14);
+      --text:      #f6f4ef;
+      --muted:     rgba(246, 244, 239, 0.58);
+      --green:     #34d399;
+      --red:       #f87171;
+      --cyan:      #38bdf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 55% 32% at 50% -8%, rgba(212, 165, 55, 0.15), transparent 72%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, sans-serif;
+      padding: 18px 22px 48px;
+      line-height: 1.4;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* ─── TOP BAR ─── */
+    header {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .brand-logo {
+      height: 40px; width: auto; display: block;
+      filter: drop-shadow(0 2px 12px rgba(229, 184, 75, 0.2));
+    }
+    .brand-tag {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold);
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--gold-dim); border: 1px solid var(--border);
+    }
+
+    .top-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+    .pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Botões rápidos de Câmara no topo */
+    #cam-btn, #winner-cam-btn, #players-cam-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.86rem; font-weight: 700;
+      transition: all 0.25s ease;
+    }
+    #cam-btn:hover:not(:disabled), #winner-cam-btn:hover:not(:disabled), #players-cam-btn:hover:not(:disabled) { border-color: var(--border-hi); }
+    #cam-btn.on, #winner-cam-btn.on {
+      background: rgba(229, 184, 75, 0.18);
+      border-color: var(--gold-hi);
+      color: var(--gold-hi);
+      box-shadow: 0 0 20px rgba(229, 184, 75, 0.22);
+    }
+    #players-cam-btn.on {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
+    }
+    #winner-cam-btn.on {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #f87171;
+      color: #fecaca;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.28);
+    }
+    #cam-btn:disabled, #winner-cam-btn:disabled, #players-cam-btn:disabled { opacity: 0.45; cursor: wait; }
+    .cam-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      transition: all 0.25s ease;
+    }
+    #cam-btn.on .cam-dot, #winner-cam-btn.on .cam-dot, #players-cam-btn.on .cam-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulse 1.3s infinite;
+    }
+    #players-cam-btn.on .cam-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Lista de 4 câmaras dos jogadores (modal) */
+    .pcam-modal-list { display: flex; flex-direction: column; gap: 10px; }
+    .pcam-row {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 4px solid var(--pc, var(--gold));
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .pcam-row-info { min-width: 180px; flex: 1; }
+    .pcam-row-title { font-weight: 800; font-size: 0.96rem; color: #fff; }
+    .pcam-row-sub { font-size: 0.78rem; color: var(--muted); }
+    .pcam-row-url { font-size: 0.74rem; color: var(--cyan); word-break: break-all; margin-top: 3px; }
+    .pcam-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cam-dest-tag {
+      font-size: 0.74rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); color: var(--cyan);
+    }
+    .cam-dest-tag.sub { color: var(--gold-hi); background: rgba(229, 184, 75, 0.2); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* ─── MAIN GRID ─── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--surface-2);
+      color: var(--text); font-size: 0.92rem; font-weight: 700;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hi); background: #242031; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c68f22, #f5d576);
+      border-color: transparent;
+      color: #161004;
+      box-shadow: 0 8px 24px rgba(229, 184, 75, 0.25);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d89f2c, #ffe594);
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); border-color: var(--red); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 0.88rem; border-radius: 9px; }
+
+    /* ─── MINI PREVIEW DA TELA CENTRAL (16:9) ─── */
+    .monitor-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #040302;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    }
+    .monitor-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 5;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .monitor-badge.live {
+      background: rgba(185, 28, 28, 0.85); border-color: rgba(254, 202, 202, 0.5); color: #fff;
+    }
+
+    .mon-idle {
+      width: 100%; height: 100%;
+      background: #000 url('fundos/Central.png') center center / cover no-repeat;
+    }
+    .mon-awards {
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 50% 55% at 50% -5%, rgba(218, 165, 65, 0.35), transparent 72%),
+        #050403;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 24px; text-align: center; gap: 8px;
+    }
+    .mon-logo { width: 32%; max-width: 170px; height: auto; }
+    .mon-div  { width: 42%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 4px 0; }
+    .mon-lbl  { font-family: 'Montserrat', sans-serif; font-size: 0.62rem; letter-spacing: 3.5px; color: rgba(214,185,116,0.75); text-transform: uppercase; }
+    .mon-cat  { font-family: 'Montserrat', sans-serif; font-size: clamp(1rem, 2.2vw, 1.55rem); font-weight: 300; letter-spacing: 3px; color: var(--gold-hi); text-transform: uppercase; }
+    .mon-sub  { font-family: 'Montserrat', sans-serif; font-size: 0.62rem; letter-spacing: 3.5px; color: rgba(214,185,116,0.7); text-transform: uppercase; margin-top: 6px; }
+
+    .mon-nom-frame {
+      width: 66%; aspect-ratio: 16 / 9;
+      border-radius: 10px; padding: 2px;
+      background: linear-gradient(135deg, #7c5616, #f5d87e, #8f6319);
+      overflow: hidden;
+    }
+    .mon-nom-inner {
+      width: 100%; height: 100%; border-radius: 8px; background: #0c0907;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 2px;
+    }
+    .mon-nom-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .mon-nom-name {
+      font-family: 'Montserrat', sans-serif; font-size: 0.9rem; font-weight: 300;
+      letter-spacing: 3px; text-transform: uppercase; color: #fff;
+    }
+    .mon-win-pill {
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 3px;
+      padding: 2px 12px; border-radius: 999px;
+      background: linear-gradient(90deg, #b88424, #ffe79a, #d4a030);
+      color: #140e04;
+    }
+
+    /* ─── BIG PRIMARY CONTROLS ─── */
+    .big-next-btn {
+      width: 100%;
+      padding: 18px 20px;
+      font-size: 1.12rem;
+      border-radius: 14px;
+      letter-spacing: 0.3px;
+    }
+    .secondary-controls {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .secondary-controls { grid-template-columns: 1fr 1fr; }
+    }
+    .mon-all-grid {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; width: 100%; max-height: 76%; overflow: hidden;
+    }
+    .mon-all-card {
+      width: 28%; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .mon-all-thumb {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden;
+      border: 1px solid rgba(229,184,75,0.65); background: #0c0907;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.52rem; color: rgba(255,255,255,0.4);
+    }
+    .mon-all-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .mon-all-name {
+      font-size: 0.56rem; color: rgba(255,255,255,0.88); text-transform: uppercase;
+      letter-spacing: 0.8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* ─── NOMINEE CHIPS (CLIQUE DIRETO) ─── */
+    .nom-grid {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .nom-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255,255,255,0.07);
+      transition: all 0.2s ease;
+    }
+    .nom-row:hover { border-color: var(--border-hi); }
+    .nom-row.active { background: var(--gold-dim); border-color: var(--gold); }
+    .nom-row.winner { background: rgba(255, 215, 90, 0.2); border-color: var(--gold-hi); }
+
+    .nom-click-area {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .nom-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; color: var(--muted); flex-shrink: 0;
+    }
+    .nom-row.active .nom-num, .nom-row.winner .nom-num { background: var(--gold); color: #161004; }
+    .nom-thumb {
+      width: 52px; height: 32px; border-radius: 6px;
+      background: #0a090d; border: 1px solid rgba(255,255,255,0.1);
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--muted); font-weight: 700;
+    }
+    .nom-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .nom-title {
+      font-weight: 700; font-size: 0.94rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .nom-win-btn {
+      padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; flex-shrink: 0;
+    }
+
+    /* ─── CATEGORY QUEUE (DIREITA) ─── */
+    .cat-list {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .cat-card {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .cat-card:hover { border-color: var(--border-hi); }
+    .cat-card.is-live {
+      border-color: var(--gold);
+      background: rgba(229, 184, 75, 0.12);
+    }
+    .cat-launch {
+      flex: 1; min-width: 0; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cat-play-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #c68f22, #f5d576);
+      color: #161004; font-size: 0.95rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cat-card.is-live .cat-play-icon {
+      background: #ef4444; color: #fff;
+    }
+    .cat-info { min-width: 0; }
+    .cat-name {
+      font-weight: 800; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 0.5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-meta { font-size: 0.78rem; color: var(--muted); }
+
+    /* Opções extra (link câmara + auto-cam) compactas */
+    .quick-settings {
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .check-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.84rem; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .check-label input { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+    .vdo-link {
+      font-size: 0.8rem; color: var(--cyan); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .vdo-link:hover { text-decoration: underline; }
+
+    .shortcuts {
+      font-size: 0.76rem; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 10px;
+      padding-top: 4px;
+    }
+    kbd {
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 5px; padding: 1px 6px; font-size: 0.72rem; color: var(--text);
+    }
+
+    /* ─── MODAL EDITOR ─── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 3, 8, 0.8);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 760px; max-height: 90vh;
+      background: #14121b; border: 1px solid var(--border-hi);
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h2 {
+      font-family: 'Montserrat', sans-serif; font-size: 0.98rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-hi);
+    }
+    .modal-body {
+      padding: 18px 20px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: var(--muted);
+    }
+    .field input {
+      background: #0b0a10; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; padding: 11px 13px; font-size: 0.98rem; outline: none;
+    }
+    .field input:focus { border-color: var(--gold); }
+
+    .ed-nom-list { display: flex; flex-direction: column; gap: 10px; }
+    .ed-nom-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px; padding: 10px;
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center;
+    }
+    @media (max-width: 620px) {
+      .ed-nom-card { grid-template-columns: 1fr; }
+    }
+    .ed-thumb {
+      width: 64px; height: 42px; border-radius: 8px;
+      background: #09080c; border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--muted); font-weight: 700;
+    }
+    .ed-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ed-inputs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ed-inputs input {
+      background: #0b0a10; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; outline: none; width: 100%;
+    }
+    .ed-inputs input:focus { border-color: var(--gold); }
+    .ed-url-row { display: flex; gap: 6px; }
+    .ed-url-row input { flex: 1; }
+    .ed-actions { display: flex; gap: 4px; }
+
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: #1c1826; border: 1px solid var(--gold);
+      color: var(--gold-hi); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-box {
+      padding: 28px 16px; text-align: center;
+      border: 1px dashed rgba(229, 184, 75, 0.25); border-radius: 12px;
+      color: var(--muted); font-size: 0.9rem;
+    }
+
+    /* ─── MODO 1-2-3 (BOTÃO + CONSOLA INTEGRADA) ─── */
+    .mode123-group {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    #mode123-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 12px;
+      background: linear-gradient(135deg, #2347d8, #e0399f);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff; font-size: 0.88rem; font-weight: 800;
+      box-shadow: 0 4px 18px rgba(224, 57, 159, 0.35);
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.25s ease;
+    }
+    #mode123-btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    #mode123-btn:active:not(:disabled) { transform: scale(0.97); }
+    #mode123-btn.active {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #fecaca;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+      animation: pulse123Btn 1.8s infinite;
+    }
+    @keyframes pulse123Btn {
+      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.4); }
+      50%      { box-shadow: 0 0 28px rgba(255, 217, 59, 0.65); }
+    }
+    #prep123-btn {
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.85rem; color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    #prep123-btn:hover { border-color: #35e0ff; color: #fff; }
+
+    body.mode-123-open { padding-bottom: 14px; }
+    body.mode-123-open main { display: none; }
+
+    #workspace-123 {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto;
+      height: calc(100vh - 108px);
+      min-height: 540px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #workspace-123.open { display: flex; }
+
+    .ws123-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(27,63,214,0.88), rgba(140,16,98,0.85));
+      border: 1.5px solid rgba(255,255,255,0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 40, 0.55);
+    }
+    .ws123-bar.prep {
+      background: linear-gradient(90deg, rgba(20,24,48,0.95), rgba(38,24,58,0.95));
+      border-color: var(--border-hi);
+    }
+    .ws123-status {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 1.4px; text-transform: uppercase;
+      color: #fff;
+    }
+    .ws123-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #ffd93b; box-shadow: 0 0 10px #ffd93b;
+      animation: pulse 1.2s infinite;
+    }
+    .ws123-bar.prep .ws123-dot {
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: none;
+    }
+    .ws123-tabs {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.28); padding: 4px; border-radius: 11px;
+    }
+    .ws123-tab {
+      padding: 7px 14px; border-radius: 8px; border: 0;
+      background: transparent; color: rgba(255,255,255,0.72);
+      font-size: 0.85rem; font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .ws123-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .ws123-tab.active {
+      background: #fff; color: #1b3fd6;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .ws123-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ws123-frames {
+      position: relative;
+      flex: 1; min-height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #070d52;
+      box-shadow: 0 16px 46px rgba(0,0,0,0.65);
+    }
+    .ws123-frames iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: 0; display: none;
+    }
+    .ws123-frames iframe.active { display: block; }
+
+    /* ═══════════════════════════════════════════════
+       MULTIVIEW DO PALCO COMPLETO (5 TELAS 1:1)
+    ═══════════════════════════════════════════════ */
+    #stage-deck {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #13111a, #0b0a10);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 18px 15px;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.5);
+      transition: padding 0.25s ease, margin 0.25s ease, max-width 0.25s ease;
+    }
+    body.mode-123-open #stage-deck {
+      max-width: 1400px;
+      margin-bottom: 12px;
+      padding: 9px 14px 11px;
+    }
+    body.mode-123-open #workspace-123 {
+      height: calc(100vh - 300px);
+      min-height: 400px;
+    }
+    body.mode-123-open.stage-collapsed #workspace-123 {
+      height: calc(100vh - 165px);
+    }
+
+    .stage-deck-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .stage-deck-left {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .stage-deck-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .stage-mode-pill {
+      padding: 3px 11px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+    }
+    .stage-mode-pill.awards { background: rgba(229,184,75,0.16); border-color: var(--gold); color: var(--gold-hi); }
+    .stage-mode-pill.winner { background: linear-gradient(90deg,#a67824,#ffe799,#c68f22); border-color: transparent; color: #161004; }
+    .stage-mode-pill.speech { background: rgba(239,68,68,0.22); border-color: #f87171; color: #fecaca; }
+    .stage-mode-pill.m123   { background: linear-gradient(135deg,#2347d8,#e0399f); border-color: rgba(255,255,255,0.4); color: #fff; }
+
+    .stage-deck-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    #stage-cams-summary {
+      font-size: 0.74rem; font-weight: 600; color: var(--muted);
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    #stage-cams-summary b { color: var(--text); font-weight: 700; }
+
+    .stage-bay {
+      margin-top: 12px;
+      padding: 10px 10px 12px;
+      border-radius: 13px;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(229,184,75,0.08), transparent 72%),
+        #050408;
+      border: 1px solid rgba(255,255,255,0.06);
+      overflow-x: auto;
+    }
+    #stage-deck.collapsed .stage-bay { display: none; }
+    #stage-deck.is-123-bay .stage-bay {
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(53,224,255,0.12), transparent 72%),
+        #040724;
+    }
+    .stage-bay-inner {
+      max-width: 920px;
+      min-width: 580px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.432fr 0.432fr 1.7778fr 0.432fr 0.432fr;
+      gap: 10px;
+      align-items: stretch;
+      transition: max-width 0.25s ease;
+    }
+    body.mode-123-open .stage-bay-inner {
+      max-width: 620px;
+      gap: 8px;
+    }
+
+    .st-col {
+      display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .st-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 0 2px;
+      min-height: 18px;
+    }
+    .st-label {
+      font-size: 0.58rem; font-weight: 800; letter-spacing: 0.7px;
+      text-transform: uppercase; color: rgba(246,244,239,0.68);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-head-right {
+      display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+    }
+    .st-badge {
+      font-size: 0.5rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+      padding: 1px 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+    .st-badge.live   { background: rgba(229,184,75,0.22); color: var(--gold-hi); }
+    .st-badge.win    { background: #f5d576; color: #161004; }
+    .st-badge.speech { background: #ef4444; color: #fff; }
+    .st-badge.b123   { background: #e0399f; color: #fff; }
+    .st-open {
+      color: rgba(255,255,255,0.45); text-decoration: none;
+      font-size: 0.68rem; line-height: 1; padding: 1px 3px; border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .st-open:hover { color: #fff; background: rgba(255,255,255,0.12); }
+
+    .st-screen {
+      position: relative;
+      width: 100%;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.72), 0 0 14px rgba(229,184,75,0.06);
+      container-type: inline-size;
+    }
+    .st-screen.vert { aspect-ratio: 1080 / 2500; }
+    .st-screen.wide { aspect-ratio: 16 / 9; }
+    .st-col.is-win .st-screen { border-color: rgba(245,213,118,0.65); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(245,213,118,0.28); }
+    .st-col.is-123 .st-screen { border-color: rgba(53,224,255,0.55); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(53,224,255,0.2); }
+    .st-col.is-sp .st-screen  { border-color: rgba(229,184,75,0.72); box-shadow: 0 8px 22px rgba(0,0,0,0.85), 0 0 18px rgba(229,184,75,0.22); }
+    .st-col.is-off .st-screen { border-color: rgba(255,255,255,0.06); box-shadow: none; }
+
+    .st-bg {
+      position: absolute; inset: 0;
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+    }
+    .st-bg.mirror { transform: scaleX(-1); }
+    .st-layer {
+      position: absolute; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Awards mini views */
+    .mv-aw {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 58% at 50% -6%, rgba(218,165,65,0.36), transparent 72%),
+        radial-gradient(ellipse 80% 24% at 50% 102%, rgba(196,145,55,0.22), transparent 72%),
+        #040302;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6% 7%; text-align: center; gap: 3%;
+    }
+    .mv-aw.win {
+      background:
+        repeating-conic-gradient(from 0deg at 50% 48%, rgba(255,215,102,0.11) 0 10deg, transparent 10deg 26deg),
+        radial-gradient(ellipse 68% 66% at 50% -4%, rgba(255,215,102,0.55), transparent 76%),
+        #050301;
+    }
+    .mv-aw-logo { width: 32%; max-width: 140px; height: auto; filter: drop-shadow(0 2px 8px rgba(235,190,80,0.25)); }
+    .mv-aw-logo.v { width: 72%; }
+    .mv-aw-div { width: 44%; height: 1px; background: linear-gradient(90deg, transparent, #e5b84b, transparent); flex-shrink: 0; }
+    .mv-aw-lbl { font-family: 'Montserrat', sans-serif; font-size: clamp(0.32rem, 2.2cqw, 0.56rem); letter-spacing: 0.28em; color: rgba(214,185,116,0.75); text-transform: uppercase; }
+    .mv-aw-cat { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: clamp(0.45rem, 4.6cqw, 1.05rem); letter-spacing: 0.16em; color: #ffe799; text-transform: uppercase; line-height: 1.15; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+    .mv-aw-cat.v { font-size: clamp(0.38rem, 8.5cqw, 0.62rem); }
+    .mv-aw-sub { font-family: 'Montserrat', sans-serif; font-size: clamp(0.3rem, 2.1cqw, 0.52rem); letter-spacing: 0.28em; color: rgba(214,185,116,0.72); text-transform: uppercase; }
+    .mv-win-badge {
+      font-family: 'Montserrat', sans-serif; font-weight: 800;
+      font-size: clamp(0.32rem, 2.3cqw, 0.52rem);
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: #161004; background: linear-gradient(90deg,#b88424,#ffe89e,#d4a030);
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .mv-win-badge.v { font-size: clamp(0.3rem, 7cqw, 0.48rem); padding: 2px 5px; }
+    .mv-nom-frame {
+      width: 66%; aspect-ratio: 16 / 9; padding: 2px; border-radius: 6px;
+      background: linear-gradient(135deg,#6e4e18,#f5d87e,#a67824,#ffe799);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .mv-nom-frame.v { width: 92%; }
+    .mv-nom-inner {
+      width: 100%; height: 100%; border-radius: 4px; background: #0c0907;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 0.42rem; color: rgba(255,255,255,0.4); letter-spacing: 0.14em; font-weight: 700;
+    }
+    .mv-nom-inner img { width: 100%; height: 100%; object-fit: contain; }
+    .mv-nom-name {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.42rem, 3.6cqw, 0.85rem);
+      letter-spacing: 0.14em; text-transform: uppercase; color: #fff;
+      max-width: 96%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-nom-name.win { color: #ffe799; font-weight: 600; }
+    .mv-dots { display: flex; gap: 3px; }
+    .mv-dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(229,184,75,0.28); display: block; }
+    .mv-dots i.on { width: 10px; border-radius: 99px; background: #f5d576; }
+
+    .mv-grid {
+      width: 100%; flex: 1; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; align-content: center; gap: 3% 2.5%;
+    }
+    .mv-gcard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .mv-gcard .mv-nom-frame { width: 100%; border-radius: 4px; padding: 1.5px; }
+    .mv-gname {
+      font-family: 'Montserrat', sans-serif; font-size: clamp(0.28rem, 2cqw, 0.48rem);
+      color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 0.08em;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-side-list {
+      width: 100%; flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4%;
+    }
+    .mv-scard { width: 92%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .mv-sname {
+      font-family: 'Montserrat', sans-serif; font-size: clamp(0.28rem, 7.5cqw, 0.46rem);
+      color: rgba(255,255,255,0.9); text-transform: uppercase; text-align: center;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* 1-2-3 mini views */
+    .mv-123 {
+      position: absolute; inset: 0;
+      background:
+        repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,0.08) 0 6deg, transparent 6deg 18deg),
+        radial-gradient(ellipse at 50% 35%, #4a74ff 0%, #1b3fd6 38%, #070d52 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6% 6%; text-align: center; gap: 4%; overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+    }
+    .mv-123.curtains {
+      background: repeating-linear-gradient(90deg, #4a0410 0%, #9c1128 8%, #d93b52 12%, #9c1128 16%, #4a0410 22%);
+      border-top: 6px solid #6e0b1d;
+    }
+    .mv-123.dim-bg > * { opacity: 0.22; }
+    .mv-123.push-bot { justify-content: flex-end; padding-bottom: 10%; }
+    .mv-123-logo { width: 52%; max-width: 120px; height: auto; filter: drop-shadow(0 2px 6px rgba(0,10,90,0.6)); }
+    .mv-123-logo.v { width: 78%; }
+    .mv-123-digits {
+      display: flex; flex-direction: column; align-items: center; line-height: 0.88;
+      font-family: 'Lilita One', sans-serif; font-size: clamp(1rem, 36cqw, 2.5rem);
+      text-shadow: 0 2px 0 #0a1c86;
+    }
+    .mv-123-digits .d1 { color: #ff6fc0; }
+    .mv-123-digits .d2 { color: #ffd93b; }
+    .mv-123-digits .d3 { color: #35e0ff; }
+    .mv-123-bot { max-height: 36%; max-width: 78%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,10,90,0.6)); }
+    .mv-123-ph {
+      transform: skewX(-10deg);
+      background: linear-gradient(#ffa6df,#e0399f);
+      border: 1.5px solid #fff; border-radius: 5px;
+      padding: 2px 7px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.32rem, 8.5cqw, 0.56rem); color: #fff; line-height: 1.1;
+      max-width: 94%;
+    }
+    .mv-123-ph span { display: block; transform: skewX(10deg); }
+    .mv-123-st {
+      background: linear-gradient(#ffe86a,#f0a800); border: 1px solid #fff; border-radius: 6px;
+      padding: 2px 6px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.28rem, 7cqw, 0.48rem); color: #4a3000; max-width: 94%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-123-plates { width: 100%; display: flex; flex-direction: column; gap: 3px; }
+    .mv-123-plate {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 2px 4px; border-radius: 4px;
+      background: var(--tc, #35c8ff); border: 1px solid #fff;
+      font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.28rem, 6.8cqw, 0.48rem);
+    }
+    .mv-123-plate.hot { box-shadow: 0 0 0 1.5px #ffd93b, 0 0 8px #ffd93b; }
+    .mv-123-plate.out { opacity: 0.42; filter: grayscale(1); }
+    .mv-123-plate .sc { background: #0a0a14; color: #ffb000; padding: 0 3px; border-radius: 2px; }
+    .mv-123-plate .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mv-123-solo {
+      position: relative; width: 92%;
+      padding: 14% 7% 10%;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fff 0 24%, color-mix(in srgb, var(--tc, #35c8ff) 64%, #fff) 24%, var(--tc, #35c8ff));
+      border: 2px solid #fff;
+      box-shadow: 0 4px 0 rgba(0,0,60,0.55), 0 0 14px color-mix(in srgb, var(--tc, #35c8ff) 50%, transparent);
+      display: flex; flex-direction: column; align-items: center; gap: 6%;
+      text-align: center;
+    }
+    .mv-123-solo.hot { box-shadow: 0 4px 0 rgba(0,0,60,0.55), 0 0 0 2px #ffd93b, 0 0 18px var(--tc, #35c8ff); }
+    .mv-123-solo.out { filter: grayscale(1) brightness(0.68); opacity: 0.58; }
+    .mv-123-solo .cr {
+      position: absolute; left: 50%; top: -12px; transform: translateX(-50%);
+      font-size: clamp(0.62rem, 18cqw, 0.95rem); line-height: 1;
+      filter: drop-shadow(0 0 6px #ffb400);
+    }
+    .mv-123-solo .nm {
+      font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.32rem, 11cqw, 0.62rem); line-height: 1.08;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mv-123-solo .sc {
+      width: 92%; padding: 6% 4%; border-radius: 6px;
+      background: #0a0a14; border: 1.5px solid #555;
+      font-family: 'Lilita One', sans-serif; color: #ffb000;
+      font-size: clamp(0.9rem, 32cqw, 1.85rem); line-height: 1;
+      text-shadow: 0 0 10px #ff8a00;
+    }
+    .mv-123-solo .st {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.24rem, 7cqw, 0.42rem);
+      color: #4a3000; background: #ffe86a; border: 1px solid #fff;
+      border-radius: 99px; padding: 1px 5px;
+    }
+    .mv-123-qcard {
+      background: linear-gradient(#fff,#e2ebff); color: #10198a;
+      border: 2px solid #ff8fd0; border-radius: 8px;
+      padding: 4px 8px; width: 88%;
+      font-family: 'Lilita One', sans-serif; font-size: clamp(0.36rem, 3.1cqw, 0.72rem);
+      line-height: 1.15; max-height: 46%; overflow: hidden;
+    }
+    .mv-123-qcard.t { border-color: #ffd93b; }
+    .mv-123-ans {
+      background: linear-gradient(#78f08f,#16a043); color: #073d12;
+      border: 1.5px solid #fff; border-radius: 5px;
+      padding: 1px 8px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.32rem, 2.6cqw, 0.62rem); max-width: 84%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-123-mini-board {
+      width: 92%; display: flex; gap: 4px; justify-content: center;
+      margin-top: auto;
+    }
+    .mv-123-mp {
+      flex: 1; max-width: 90px; border-radius: 4px;
+      background: var(--tc,#35c8ff); border: 1px solid #fff;
+      padding: 1px 3px; font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.26rem, 2cqw, 0.44rem);
+      display: flex; align-items: center; justify-content: space-between; gap: 2px;
+      overflow: hidden;
+    }
+    .mv-123-mp.hot { box-shadow: 0 0 0 1.5px #ffd93b; }
+    .mv-123-mp.out { opacity: 0.4; filter: grayscale(1); }
+    .mv-123-mp span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mv-123-mp .sc { background: #0a0a14; color: #ffb000; padding: 0 3px; border-radius: 2px; }
+
+    /* Camera PIP overlays inside multiview */
+    .st-cams-stack {
+      position: absolute; inset: 0; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4%; padding: 6% 6%;
+      pointer-events: none;
+    }
+    .st-cam-chip {
+      pointer-events: auto;
+      cursor: pointer;
+      width: 90%; aspect-ratio: 16 / 9;
+      border-radius: 5px;
+      background: rgba(10, 12, 22, 0.92);
+      border: 1.5px solid var(--pc, #e5b84b);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--pc, #e5b84b) 45%, transparent), 0 4px 10px rgba(0,0,0,0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2px 3px; text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .st-cam-chip:hover { transform: scale(1.06); }
+    .st-cam-chip.hot { border-color: #ffd93b; box-shadow: 0 0 0 2px #ffd93b, 0 0 14px #ffd93b; }
+    .st-cam-chip .dot-live {
+      font-size: clamp(0.28rem, 6.2cqw, 0.44rem); font-weight: 900; color: #f87171;
+      letter-spacing: 0.08em; line-height: 1;
+    }
+    .st-cam-chip .cam-nm {
+      font-size: clamp(0.28rem, 6.8cqw, 0.48rem); font-weight: 800; color: #fff;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      line-height: 1.15; margin-top: 1px;
+    }
+    .st-cam-center-pip {
+      position: absolute; left: 58%; top: 28%; width: 34%; aspect-ratio: 16 / 9;
+      z-index: 6; pointer-events: auto; cursor: pointer;
+      border-radius: 5px;
+      background: rgba(10, 12, 22, 0.92);
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 12px rgba(255,215,0,0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .st-cam-center-pip .dot-live { font-size: clamp(0.28rem, 2cqw, 0.46rem); font-weight: 900; color: #f87171; }
+    .st-cam-center-pip .cam-nm   { font-size: clamp(0.28rem, 2.2cqw, 0.5rem); font-weight: 800; color: #fff; }
+    .st-cam-full {
+      position: absolute; inset: 0; z-index: 8;
+      pointer-events: auto; cursor: pointer;
+      background: radial-gradient(circle at 50% 42%, rgba(239,68,68,0.28), #070507 76%);
+      border: 2px solid rgba(245,213,118,0.65);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3%;
+      text-align: center;
+    }
+    .st-cam-full .lt {
+      position: absolute; left: 4%; bottom: 6%;
+      text-align: left; padding: 3px 8px;
+      border-left: 2.5px solid #f0c95c;
+      background: rgba(10,8,5,0.85);
+      border-radius: 0 4px 4px 0;
+    }
+    .st-cam-full .lt small { display: block; font-size: clamp(0.25rem, 1.8cqw, 0.44rem); color: #f0c95c; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+    .st-cam-full .lt b { display: block; font-size: clamp(0.32rem, 2.6cqw, 0.62rem); color: #fff; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* Faixa de Coreografia (Palco Vivo) no Multiview */
+    .stage-fx-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .stage-fx-lbl {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--muted); margin-right: 4px;
+    }
+    .fx-btn {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(229,184,75,0.3);
+      background: rgba(255,255,255,0.04);
+      color: var(--text); font-size: 0.72rem; font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .fx-btn:hover { border-color: var(--gold-hi); background: rgba(229,184,75,0.16); color: var(--gold-hi); transform: translateY(-1px); }
+    .fx-btn:active { transform: scale(0.96); }
+    .fx-btn.neon { border-color: rgba(53,224,255,0.38); }
+    .fx-btn.neon:hover { border-color: #ff6fc0; background: linear-gradient(135deg, rgba(35,71,216,0.35), rgba(224,57,159,0.35)); color: #fff; }
+    #stage-deck.collapsed .stage-fx-bar { display: none; }
+
+    /* Feixe visual sincronizado sobre as 5 mini-telas do Multiview */
+    .stage-bay-inner { position: relative; }
+    .stage-bay-wave {
+      position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; border-radius: 8px;
+    }
+    .mv-sweep {
+      position: absolute; top: 0; bottom: 0; width: 16%;
+      background: linear-gradient(90deg, transparent, rgba(245,210,115,0.35) 35%, rgba(255,250,224,0.85) 50%, rgba(245,210,115,0.35) 65%, transparent);
+      mix-blend-mode: screen;
+      animation: mvSweepLR 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .mv-sweep.rl { animation-name: mvSweepRL; }
+    .mv-sweep.neon {
+      background: linear-gradient(90deg, transparent, rgba(255,61,168,0.65) 28%, rgba(255,217,59,0.82) 50%, rgba(53,224,255,0.72) 72%, transparent);
+    }
+    .mv-sweep.half-l { animation: mvConvL 1.2s ease-out forwards; }
+    .mv-sweep.half-r { animation: mvConvR 1.2s ease-out forwards; }
+    .mv-sweep.burst-l { animation: mvBurstL 1.1s ease-out forwards; }
+    .mv-sweep.burst-r { animation: mvBurstR 1.1s ease-out forwards; }
+    @keyframes mvSweepLR { from { left: -18%; opacity: 0.9; } to { left: 102%; opacity: 0.1; } }
+    @keyframes mvSweepRL { from { left: 102%; opacity: 0.9; } to { left: -18%; opacity: 0.1; } }
+    @keyframes mvConvL { from { left: -12%; opacity: 0.85; } to { left: 42%; opacity: 0; } }
+    @keyframes mvConvR { from { left: 96%; opacity: 0.85; } to { left: 42%; opacity: 0; } }
+    @keyframes mvBurstL { from { left: 42%; opacity: 0.95; } to { left: -16%; opacity: 0; } }
+    @keyframes mvBurstR { from { left: 42%; opacity: 0.95; } to { left: 102%; opacity: 0; } }
+    .mv-dim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: rgba(2, 1, 1, 0.56);
+    }
+    .mv-dim.deep {
+      background: rgba(2, 1, 1, 0.78);
+      animation: mvHeartbeat 2.2s ease-in-out infinite;
+    }
+    @keyframes mvHeartbeat {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(255,214,102,0); }
+      10%      { box-shadow: inset 0 0 24px rgba(255,214,102,0.52); }
+      22%      { box-shadow: inset 0 0 18px rgba(255,214,102,0.38); }
+      40%      { box-shadow: inset 0 0 0 rgba(255,214,102,0); }
+    }
+    .mv-halo {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 95% 65% at 50% -4%, rgba(255,218,108,0.62) 0%, rgba(205,145,38,0.26) 46%, transparent 80%),
+        radial-gradient(ellipse 100% 42% at 50% 104%, rgba(242,185,68,0.54) 0%, transparent 74%);
+      mix-blend-mode: screen;
+    }
+    .mv-spark-jet {
+      position: absolute; bottom: 0; width: 4px; height: 0;
+      border-radius: 99px 99px 0 0;
+      background: linear-gradient(0deg, #fffbe6 0%, #ffd059 42%, rgba(229,164,40,0.4) 80%, transparent 100%);
+      box-shadow: 0 0 10px rgba(255,212,96,0.9);
+      transform: translateX(-50%);
+      animation: mvSparkRise 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes mvSparkRise {
+      0%   { height: 0; opacity: 0; }
+      18%  { height: 58%; opacity: 1; }
+      55%  { height: 48%; opacity: 0.9; }
+      100% { height: 12%; opacity: 0; }
+    }
+
+    /* ─── SPONSORS & INTERVALO (BOTÃO + MODAL + MULTIVIEW) ─── */
+    .sponsors-group { display: inline-flex; align-items: center; gap: 6px; }
+    #sponsors-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid rgba(229,184,75,0.42);
+      color: var(--gold-hi); font-size: 0.86rem; font-weight: 800;
+      transition: all 0.2s ease;
+    }
+    #sponsors-btn:hover:not(:disabled) { border-color: var(--gold-hi); background: rgba(229,184,75,0.14); transform: translateY(-1px); }
+    #sponsors-btn.active {
+      background: linear-gradient(135deg, #b88424, #e5b84b);
+      border-color: #fff3c7; color: #161004;
+      box-shadow: 0 0 22px rgba(229,184,75,0.42);
+    }
+    #sponsors-cfg-btn {
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.85rem; color: var(--muted); transition: all 0.2s ease;
+    }
+    #sponsors-cfg-btn:hover { border-color: var(--gold-hi); color: var(--gold-hi); }
+
+    .sp-live-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(229,184,75,0.08); border: 1px solid rgba(229,184,75,0.32);
+    }
+    .sp-live-state {
+      display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: var(--gold-hi);
+    }
+    .sp-phase-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sp-grid-2 { display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+    @media (max-width: 600px) { .sp-grid-2 { grid-template-columns: 1fr; } }
+    .sp-pl-list { display: flex; flex-direction: column; gap: 8px; }
+    .sp-pl-row {
+      display: grid; grid-template-columns: 28px 1fr 1.35fr auto; gap: 8px; align-items: center;
+      padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .sp-pl-row.playing { border-color: var(--gold); background: rgba(229,184,75,0.14); }
+    @media (max-width: 720px) { .sp-pl-row { grid-template-columns: 28px 1fr; } }
+    .sp-pl-num {
+      width: 26px; height: 26px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08); font-size: 0.78rem; font-weight: 800; color: var(--muted);
+    }
+    .sp-pl-row.playing .sp-pl-num { background: var(--gold); color: #140e04; }
+    .sp-pl-row input {
+      width: 100%; padding: 7px 10px; border-radius: 8px;
+      background: #0c0b10; border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.84rem;
+    }
+    .sp-pl-row input:focus { outline: none; border-color: var(--gold); }
+    .sp-hint { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+
+    .mv-off {
+      position: absolute; inset: 0; background: #000000;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(0.24rem, 6cqw, 0.44rem); font-weight: 800;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.26);
+    }
+    .mv-sp-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; background: #000; display: block;
+    }
+    .mv-sp-loop {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 46% 42% at 50% -6%, rgba(218,165,65,0.32) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 20% at 50% 102%, rgba(196,145,55,0.18) 0%, transparent 72%),
+        #020201;
+      display: flex; align-items: center; justify-content: center;
+      padding: 5% 6.5%;
+    }
+    .mv-sp-loop.plain { background: #000; padding: 0; }
+    .mv-sp-rail {
+      position: absolute; top: 5%; bottom: 5%; width: 1px;
+      background: linear-gradient(180deg, rgba(212,175,55,0.15), rgba(212,175,55,0.72) 50%, rgba(212,175,55,0.15));
+      pointer-events: none;
+    }
+    .mv-sp-rail.l { left: 2.6%; }
+    .mv-sp-rail.r { right: 2.6%; }
+    .mv-sp-rail::before, .mv-sp-rail::after {
+      content: '✦'; position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: clamp(0.24rem, 1.5cqw, 0.45rem); color: #e8c76a; line-height: 1;
+    }
+    .mv-sp-rail.l::before { top: -3px; }
+    .mv-sp-rail.l::after  { content: '•'; bottom: -2px; }
+    .mv-sp-rail.r::before { content: '•'; top: -2px; }
+    .mv-sp-rail.r::after  { bottom: -3px; }
+    .mv-sp-loop-box {
+      position: relative; width: 100%; height: 100%;
+      border-radius: 5px; overflow: hidden;
+      border: 1.5px solid rgba(218,175,65,0.48); background: #0a0908;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(212,165,55,0.16), 0 8px 22px rgba(0,0,0,0.85);
+    }
+    .mv-sp-loop.plain .mv-sp-loop-box { border: 0; border-radius: 0; box-shadow: none; background: #000; }
+    .mv-sp-loop-box video,
+    .mv-sp-loop-box img.mv-sp-thumb {
+      width: 100%; height: 100%; object-fit: cover; display: block; background: #000;
+    }
+    .mv-sp-loop.plain .mv-sp-loop-box video { object-fit: contain; }
+    .mv-sp-vid-fb {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; text-align: center; padding: 6px;
+      background: #141312;
+      color: rgba(229,184,75,0.86);
+    }
+    .mv-sp-vid-fb b {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.46rem, 4.6cqw, 1.05rem); letter-spacing: 0.24em; text-transform: uppercase;
+    }
+    .mv-sp-vid-fb small {
+      font-size: clamp(0.26rem, 1.8cqw, 0.44rem); color: rgba(255,255,255,0.48);
+      max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mv-sp-tag {
+      position: absolute; right: 4px; bottom: 4px; z-index: 3;
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(5,4,3,0.78); border: 1px solid rgba(229,184,75,0.45);
+      font-size: clamp(0.24rem, 1.7cqw, 0.42rem); font-weight: 800;
+      color: #ffe799; letter-spacing: 0.08em; text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    /* Mini preview 5 ecrãs dentro do modal de Sponsors */
+    .sp-pv-card {
+      background: #060508;
+      border: 1px solid rgba(229,184,75,0.28);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sp-pv-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sp-pv-title {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .sp-pv-tabs {
+      display: inline-flex; gap: 4px; background: rgba(255,255,255,0.05);
+      padding: 3px; border-radius: 9px;
+    }
+    .sp-pv-tab {
+      padding: 4px 10px; border-radius: 7px; border: 0;
+      background: transparent; color: var(--muted);
+      font-size: 0.72rem; font-weight: 800; transition: all 0.16s ease;
+    }
+    .sp-pv-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .sp-pv-tab.active { background: var(--gold); color: #161004; }
+    .sp-pv-bay {
+      display: grid;
+      grid-template-columns: 0.432fr 0.432fr 1.778fr 0.432fr 0.432fr;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(229,184,75,0.08), #020203 75%);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .sp-pv-scr {
+      position: relative; width: 100%; overflow: hidden; border-radius: 5px;
+      background: #000; border: 1px solid rgba(255,255,255,0.14);
+      container-type: inline-size;
+    }
+    .sp-pv-scr.vert { aspect-ratio: 1080 / 2500; }
+    .sp-pv-scr.wide { aspect-ratio: 16 / 9; }
+    .sp-pv-scr.sp-on { border-color: rgba(229,184,75,0.72); box-shadow: 0 0 12px rgba(229,184,75,0.22); }
+    .sp-pv-scr.sp-off { border-color: rgba(255,255,255,0.05); }
+    #btn-preview-sponsors.active {
+      border-color: var(--gold-hi); background: rgba(229,184,75,0.2); color: var(--gold-hi);
+    }
+    .sp-pl-row {
+      grid-template-columns: 28px 1fr 1.25fr auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+      <span class="brand-tag">Controlo</span>
+    </div>
+    <div class="top-right">
+      <div class="mode123-group">
+        <button id="mode123-btn" title="Transformar todo o palco e jogar 1-2-3">
+          <span>🎲 Jogar 1-2-3</span>
+        </button>
+        <button id="prep123-btn" title="Preparar / Configurar o 1-2-3 antes de ir para o ar">⚙</button>
+      </div>
+      <div class="sponsors-group">
+        <button id="sponsors-btn" title="Ativar ou sair do modo Sponsors &amp; Intervalo">
+          <span>📺 Sponsors</span>
+        </button>
+        <button id="sponsors-cfg-btn" title="Gerir playlist de vídeos, sponsors e intervalo.mp4">⚙</button>
+      </div>
+      <button id="cam-btn" disabled title="Atalho: tecla C">
+        <span class="cam-dot"></span>
+        <span id="cam-btn-text">Câmara: A ligar…</span>
+        <span class="cam-dest-tag" id="cam-dest">Central</span>
+      </button>
+      <button id="players-cam-btn" disabled title="Câmaras dos 4 Jogadores nas Sub-Laterais (Atalho: tecla J)">
+        <span class="cam-dot"></span>
+        <span id="players-cam-text">🎮 Jogadores: Off</span>
+      </button>
+      <button id="winner-cam-btn" disabled title="Discurso do Vencedor em Tela Cheia (Atalho: tecla V)">
+        <span class="cam-dot"></span>
+        <span id="winner-cam-text">🎤 Vencedor: Off</span>
+      </button>
+      <div class="pill" id="conn-pill"><span class="dot"></span><span id="ligacao">A ligar…</span></div>
+    </div>
+  </header>
+
+  <!-- MULTIVIEW SINCRONIZADO DO PALCO COMPLETO (5 TELAS) -->
+  <section id="stage-deck" aria-label="Vista Geral do Palco">
+    <div class="stage-deck-head">
+      <div class="stage-deck-left">
+        <span class="stage-deck-title">🎭 Palco ao Vivo · 5 Telas</span>
+        <span class="stage-mode-pill" id="stage-global-mode">Fundo Base</span>
+      </div>
+      <div class="stage-deck-right">
+        <div id="stage-cams-summary"></div>
+        <button type="button" class="btn btn-sm" id="btn-preview-sponsors" title="Pré-visualizar os Sponsors nas 5 telas sem pôr no ar" style="padding:4px 10px; font-size:0.74rem;">👁 Ver Sponsors</button>
+        <button type="button" class="btn btn-sm" id="btn-toggle-stage" style="padding:4px 10px; font-size:0.74rem;">▾ Minimizar</button>
+      </div>
+    </div>
+
+    <div class="stage-bay">
+      <div class="stage-bay-inner">
+        <!-- Sub-Lateral Esquerda -->
+        <div class="st-col" id="st-col-sub-esq">
+          <div class="st-head">
+            <span class="st-label">Sub-Esq</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-sub-esq">Idle</span>
+              <a class="st-open" href="tela-sublateral-esq.html" target="_blank" title="Abrir Tela Sub-Lateral Esquerda">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Sub%20lateral.png');"></div>
+            <div class="st-layer" id="st-body-sub-esq"></div>
+          </div>
+        </div>
+
+        <!-- Lateral Esquerda -->
+        <div class="st-col" id="st-col-lat-esq">
+          <div class="st-head">
+            <span class="st-label">Lat-Esq</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-lat-esq">Idle</span>
+              <a class="st-open" href="tela-lateral-esq.html" target="_blank" title="Abrir Tela Lateral Esquerda">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Lateral%20Esquerdo.png');"></div>
+            <div class="st-layer" id="st-body-lat-esq"></div>
+          </div>
+        </div>
+
+        <!-- Tela Central -->
+        <div class="st-col" id="st-col-central">
+          <div class="st-head">
+            <span class="st-label">Tela Central (16:9)</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-central">Idle</span>
+              <a class="st-open" href="tela-central.html" target="_blank" title="Abrir Tela Central">↗</a>
+            </span>
+          </div>
+          <div class="st-screen wide">
+            <div class="st-bg" style="background-image:url('fundos/Central.png');"></div>
+            <div class="st-layer" id="st-body-central"></div>
+          </div>
+        </div>
+
+        <!-- Lateral Direita -->
+        <div class="st-col" id="st-col-lat-dir">
+          <div class="st-head">
+            <span class="st-label">Lat-Dir</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-lat-dir">Idle</span>
+              <a class="st-open" href="tela-lateral-dir.html" target="_blank" title="Abrir Tela Lateral Direita">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Lateral%20Direito.png');"></div>
+            <div class="st-layer" id="st-body-lat-dir"></div>
+          </div>
+        </div>
+
+        <!-- Sub-Lateral Direita -->
+        <div class="st-col" id="st-col-sub-dir">
+          <div class="st-head">
+            <span class="st-label">Sub-Dir</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-sub-dir">Idle</span>
+              <a class="st-open" href="tela-sublateral-dir.html" target="_blank" title="Abrir Tela Sub-Lateral Direita">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg mirror" style="background-image:url('fundos/Sub%20lateral.png');"></div>
+            <div class="st-layer" id="st-body-sub-dir"></div>
+          </div>
+        </div>
+
+        <div class="stage-bay-wave" id="stage-bay-wave"></div>
+      </div>
+    </div>
+
+    <div class="stage-fx-bar">
+      <span class="stage-fx-lbl">✨ Coreografia do Palco (5 Telas):</span>
+      <button type="button" class="fx-btn" data-palco-fx="wave_gold">🌊 Vaga de Luz</button>
+      <button type="button" class="fx-btn" data-palco-fx="converge_gold">✨ Convergência</button>
+      <button type="button" class="fx-btn" data-palco-fx="sparks_gold">🔥 Fontes de Faíscas</button>
+      <button type="button" class="fx-btn" data-palco-fx="burst_center">💥 Supernova</button>
+      <button type="button" class="fx-btn" data-palco-fx="confetti_gold">🎊 Chuva de Ouro</button>
+      <button type="button" class="fx-btn neon" data-palco-fx="wave_neon">⚡ Onda Néon</button>
+    </div>
+  </section>
+
+  <main>
+    <!-- ESQUERDA: BOTÃO GIGANTE AO VIVO -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Controlo da Categoria</div>
+        <button class="btn btn-danger btn-sm" id="btn-stop-live" disabled>⏹ Voltar ao Fundo (Esc)</button>
+      </div>
+
+      <!-- Controlos principais -->
+      <div id="live-controls"></div>
+
+      <div class="shortcuts">
+        <span><kbd>Espaço</kbd> / <kbd>→</kbd> Avançar</span>
+        <span><kbd>←</kbd> Recuar</span>
+        <span><kbd>1</kbd>–<kbd>9</kbd> Nomeado</span>
+        <span><kbd>C</kbd> Câmara</span>
+        <span><kbd>J</kbd> Câm. Jogadores</span>
+        <span><kbd>V</kbd> Discurso Vencedor</span>
+        <span><kbd>Esc</kbd> Fundo Base</span>
+      </div>
+    </section>
+
+    <!-- DIREITA: CATEGORIAS (CLIQUE PARA IR PARA O AR) -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Categorias</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="btn-sample">+ Exemplo</button>
+          <button class="btn btn-gold btn-sm" id="btn-new-cat">+ Nova</button>
+        </div>
+      </div>
+
+      <div class="cat-list" id="cat-list">
+        <div class="empty-box">A carregar categorias…</div>
+      </div>
+
+      <div class="quick-settings">
+        <label class="check-label">
+          <input type="checkbox" id="auto-cam" checked>
+          Ligar câmara automaticamente na Sub-Lateral ao iniciar categoria
+        </label>
+        <a class="vdo-link" href="https://vdo.ninja/?push=armindo_cam_x7k29&webcam" target="_blank">
+          📹 Link Câmara Apresentador (VDO.Ninja) ↗
+        </a>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <a class="vdo-link" style="color:var(--gold-hi);" href="https://vdo.ninja/?push=armindo_winner_w9m42&webcam" target="_blank">
+            🎤 Link Câmara Vencedor — Tela Cheia (VDO.Ninja) ↗
+          </a>
+          <button class="btn btn-sm" id="btn-copy-winner-link" style="padding:3px 9px; font-size:0.74rem;">Copiar link</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btn-open-pcams-main" style="align-self:flex-start;">
+          🎮 4 Links VDO.Ninja dos Jogadores (Sub-Laterais)
+        </button>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <a class="vdo-link" style="color:var(--green);" href="audio.html" target="_blank">
+            🔊 Áudio Evento — OBS (1-2-3, Sponsors &amp; Vídeos) ↗
+          </a>
+          <a class="vdo-link" style="color:var(--cyan);" href="audio-vdo.html" target="_blank">
+            🎙 Áudio Vozes — OBS (VDO.Ninja: Apres., Venc. &amp; Jogadores) ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONSOLA INTEGRADA DO JOGO 1-2-3 -->
+  <section id="workspace-123" aria-label="Controlo do Jogo 1-2-3">
+    <div class="ws123-bar" id="ws123-bar">
+      <div class="ws123-status">
+        <span class="ws123-dot"></span>
+        <span id="ws123-status-text">🎲 Palco Transformado · Jogo 1-2-3 em Direto</span>
+      </div>
+      <div class="ws123-tabs">
+        <button type="button" class="ws123-tab active" data-tab123="cmd">🎮 Comando do Jogo (Ao Vivo)</button>
+        <button type="button" class="ws123-tab" data-tab123="setup">⚙ Configurar Duplas, Perguntas &amp; Clips</button>
+      </div>
+      <div class="ws123-actions">
+        <button type="button" class="btn btn-sm" id="btn-open-pcams-123">📹 Câmaras Jogadores (4 Links)</button>
+        <button type="button" class="btn btn-gold btn-sm" id="btn-launch123-from-prep" style="display:none;">▶ Transformar Palco e Jogar Agora</button>
+        <button type="button" class="btn btn-sm" id="btn-close-prep123" style="display:none;">↩ Voltar aos Awards</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-exit123">⏹ Encerrar 1-2-3 e Restaurar Palco</button>
+      </div>
+    </div>
+    <div class="ws123-frames">
+      <iframe id="frame123-cmd" class="active" src="about:blank" allow="autoplay; clipboard-write"></iframe>
+      <iframe id="frame123-setup" src="about:blank" allow="autoplay; clipboard-write"></iframe>
+    </div>
+  </section>
+
+  <!-- MODAL CRIAR / EDITAR CATEGORIA -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modal-title">Nova Categoria</h2>
+        <button class="btn btn-icon" id="btn-modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modal-sync-warn" style="display:none; padding:10px 12px; border-radius:10px; background:rgba(255,215,90,0.14); border:1px solid var(--gold); color:var(--gold-hi); font-size:0.84rem; font-weight:600;">
+          ⚠ Categoria atualizada noutro dispositivo. Guarda para aplicar as tuas alterações ou fecha e volta a abrir para ver a versão mais recente.
+        </div>
+        <div class="field">
+          <label for="input-cat-name">Nome da Categoria</label>
+          <input type="text" id="input-cat-name" placeholder="Ex: JOGO DO ANO">
+        </div>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <label>Nomeados (cola um link ou escolhe uma foto do PC)</label>
+            <button class="btn btn-sm" type="button" id="btn-add-nominee">+ Adicionar Nomeado</button>
+          </div>
+          <div class="ed-nom-list" id="editor-nominees"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm" type="button" id="btn-modal-delete" style="display:none;">Apagar Categoria</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn" type="button" id="btn-modal-cancel">Cancelar</button>
+          <button class="btn btn-gold" type="button" id="btn-modal-save">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CÂMARAS DOS 4 JOGADORES (SUB-LATERAIS) -->
+  <div class="modal-backdrop" id="pcams-modal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:680px;">
+      <div class="modal-head">
+        <h2>🎮 4 Câmaras VDO.Ninja dos Jogadores</h2>
+        <button class="btn btn-icon" id="btn-pcams-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="padding:10px 12px; border-radius:10px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.4); color:#d1fae5; font-size:0.82rem; line-height:1.45;">
+          💡 A câmara já está integrada automaticamente no link de jogo de cada jogador (<code>jogador.html</code>) — os jogadores só precisam de <strong>1 página aberta</strong>! Usa os links VDO.Ninja isolados abaixo apenas se alguém preferir enviar câmara a partir de outro dispositivo.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <button type="button" class="btn btn-gold" id="btn-pcams-master">Ligar as 4 Câmaras nas Sub-Laterais</button>
+          <button type="button" class="btn btn-sm" id="btn-pcams-copy-all">📋 Copiar os 4 links de uma vez</button>
+        </div>
+        <div class="pcam-modal-list" id="pcams-list"></div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.78rem; color:var(--muted);">J1 &amp; J2 → Sub-Lateral Esquerda · J3 &amp; J4 → Sub-Lateral Direita</span>
+        <button class="btn btn-sm" type="button" id="btn-pcams-done">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SPONSORS & INTERVALO -->
+  <div class="modal-backdrop" id="sponsors-modal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:780px;">
+      <div class="modal-head">
+        <h2>📺 Sponsors &amp; Intervalo</h2>
+        <button class="btn btn-icon" id="btn-sp-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <!-- Preview em tempo real dos 5 ecrãs (não interfere com o palco ao vivo) -->
+        <div class="sp-pv-card">
+          <div class="sp-pv-head">
+            <span class="sp-pv-title" id="sp-pv-label">👁 Pré-Visualização do Palco (Local · Não está no ar)</span>
+            <div class="sp-pv-tabs">
+              <button type="button" class="sp-pv-tab" data-sp-pv="intro">Intro</button>
+              <button type="button" class="sp-pv-tab" data-sp-pv="playlist">Playlist</button>
+              <button type="button" class="sp-pv-tab active" data-sp-pv="interval">Intervalo</button>
+            </div>
+          </div>
+          <div class="sp-pv-bay">
+            <div class="sp-pv-scr vert" id="sp-pv-sub-esq"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-lat-esq"></div>
+            <div class="sp-pv-scr wide" id="sp-pv-central"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-lat-dir"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-sub-dir"></div>
+          </div>
+        </div>
+
+        <div class="sp-live-bar">
+          <div class="sp-live-state" id="sp-status-text">Estado: Desligado</div>
+          <div class="sp-phase-btns">
+            <button type="button" class="btn btn-gold btn-sm" id="btn-sp-start">▶ Iniciar Sequência</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-intro">Intro</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-play">Playlist</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-int">Intervalo</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-sp-stop">⏹ Sair</button>
+          </div>
+        </div>
+
+        <div class="sp-phase-btns" style="align-items:center; justify-content:space-between;">
+          <div class="sp-phase-btns">
+            <button type="button" class="btn btn-sm" id="btn-sp-prev">⏮ Anterior</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-pause">⏸ Pausa</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-next">⏭ Próximo</button>
+          </div>
+          <div class="sp-phase-btns">
+            <label class="check-label" style="font-size:0.8rem;">
+              <input type="checkbox" id="sp-chk-muted"> Mutar playlist
+            </label>
+            <label class="check-label" style="font-size:0.8rem;">
+              <input type="checkbox" id="sp-chk-loop-muted" checked> Mutar intervalo.mp4
+            </label>
+          </div>
+        </div>
+
+        <div class="sp-grid-2">
+          <div class="field">
+            <label>Duração Intro (seg.)</label>
+            <input type="number" id="sp-intro-sec" min="1" max="60" value="5">
+          </div>
+          <div class="field">
+            <label>Vídeo de Intervalo em Loop</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="sp-loop-url" placeholder="intervalo.mp4" style="flex:1;">
+              <button type="button" class="btn btn-sm" id="btn-sp-pick-loop" title="Escolher ficheiro de vídeo">📁</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label style="margin:0;">Playlist de Vídeos dos Patrocinadores (ordem automática)</label>
+            <button type="button" class="btn btn-sm" id="btn-sp-add">+ Adicionar vídeo</button>
+          </div>
+          <div class="sp-pl-list" id="sp-playlist-editor"></div>
+          <div class="sp-hint" style="margin-top:8px;">
+            Fluxo automático: <b>Intro</b> (<code>sponsors/7.png</code>, laterais desligadas) → <b>Playlist</b> (vídeos um a seguir ao outro, laterais desligadas) → <b>Intervalo</b> (loop de <code>intervalo.mp4</code> + Joca News, Ovelhas Coloridas, Verdade Jovem e Servidor das Andorinhas nas 4 laterais).<br>
+            Coloca os MP4 na pasta <code>Telas/sponsors/</code> (ex.: <code>sponsors/video1.mp4</code>) e o <code>intervalo.mp4</code> em <code>Telas/</code> (ou <code>Telas/sponsors/</code>), ou cola um link direto / YouTube.
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.78rem; color:var(--muted);">Alterações sincronizadas em tempo real</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" type="button" id="btn-sp-cancel">Fechar</button>
+          <button class="btn btn-gold btn-sm" type="button" id="btn-sp-save">💾 Guardar Playlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input oculto para escolher foto do PC -->
+  <input type="file" id="photo-picker" accept="image/*" style="display:none;">
+  <input type="file" id="sp-file-picker" accept="video/*" style="display:none;">
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove, update, runTransaction, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const FB_CFG = {
+      apiKey:            "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
+      authDomain:        "armindo-news.firebaseapp.com",
+      databaseURL:       "https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId:         "armindo-news",
+      storageBucket:     "armindo-news.firebasestorage.app",
+      messagingSenderId: "907903605545",
+      appId:             "1:907903605545:web:8d71781fb9a364efee7538",
+    };
+
+    const db           = getDatabase(initializeApp(FB_CFG));
+    const camRef       = ref(db, 'telas/camera');
+    const winnerCamRef = ref(db, 'telas/camera_winner');
+    const pCamsRef     = ref(db, 'telas/cameras_jogadores');
+    const autoCamRef   = ref(db, 'telas/auto_cam');
+    const opsRef       = ref(db, 'telas/operadores');
+    const palcoFxRef   = ref(db, 'telas/palco_fx');
+    const modo123Ref   = ref(db, 'telas/modo123');
+    const sponsorsRef  = ref(db, 'telas/sponsors');
+    const catsRef      = ref(db, 'awards/categories');
+    const liveRef      = ref(db, 'awards/live');
+    const OP_ID        = 'op_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    const myOpRef      = ref(db, `telas/operadores/${OP_ID}`);
+    let serverOffset   = 0;
+    let isConnected    = false;
+    let onlineOpsCount = 1;
+    let modalDirty     = false;
+    const nowServer    = () => Date.now() + serverOffset;
+
+    const PLAYER_STREAMS = [
+      { key: 'p1', label: 'Jogador 1', side: 'Sub-Lateral Esq.', id: 'armindo_jog1_p1k26', color: '#35c8ff' },
+      { key: 'p2', label: 'Jogador 2', side: 'Sub-Lateral Esq.', id: 'armindo_jog2_p2k26', color: '#35c8ff' },
+      { key: 'p3', label: 'Jogador 3', side: 'Sub-Lateral Dir.', id: 'armindo_jog3_p3k26', color: '#ff4fb0' },
+      { key: 'p4', label: 'Jogador 4', side: 'Sub-Lateral Dir.', id: 'armindo_jog4_p4k26', color: '#ff4fb0' },
+    ];
+
+    let camOn           = false;
+    let winnerCamOn     = false;
+    let pCams           = { ativo: false, p1: true, p2: true, p3: true, p4: true };
+    let s123Cfg         = {};
+    let s123Game        = {};
+    let modo123         = false;
+    let sponsorsState   = { active: false, phase: 'idle', introDuration: 5, videoIndex: 0, playing: true, loopUrl: 'intervalo.mp4', muted: false, loopMuted: true, playlist: [] };
+    let spDraftPlaylist = [];
+    let spIntroTimer    = null;
+    let spPickTarget    = null; // 'loop' | number
+    let spModalDirty    = false;
+    let spPreviewPhase  = null; // null | 'intro' | 'playlist' | 'interval' (preview local no stage-deck)
+    let spModalPvPhase  = 'interval'; // fase selecionada na mini-preview do modal
+    let spModalPvIdx    = 0;
+    let mvSpCentralKey  = '';
+    let modalSpCenKey   = '';
+    let prep123Open     = false;
+    let activeTab123    = 'cmd';
+    let categories      = [];
+    let liveState       = { active: false, phase: 'idle' };
+    let editingId       = null;
+    let draftNoms       = [];
+    let photoTargetIdx  = -1;
+
+    const mode123Btn    = document.getElementById('mode123-btn');
+    const prep123Btn    = document.getElementById('prep123-btn');
+    const sponsorsBtn   = document.getElementById('sponsors-btn');
+    const sponsorsCfgB  = document.getElementById('sponsors-cfg-btn');
+    const spModal       = document.getElementById('sponsors-modal');
+    const spStatusText  = document.getElementById('sp-status-text');
+    const spIntroInput  = document.getElementById('sp-intro-sec');
+    const spLoopInput   = document.getElementById('sp-loop-url');
+    const spChkMuted    = document.getElementById('sp-chk-muted');
+    const spChkLoopMut  = document.getElementById('sp-chk-loop-muted');
+    const spPlEditor    = document.getElementById('sp-playlist-editor');
+    const spFilePicker  = document.getElementById('sp-file-picker');
+    const btnPvSponsors = document.getElementById('btn-preview-sponsors');
+    const workspace123  = document.getElementById('workspace-123');
+    const ws123Bar      = document.getElementById('ws123-bar');
+    const ws123Text     = document.getElementById('ws123-status-text');
+    const btnLaunchPrep = document.getElementById('btn-launch123-from-prep');
+    const btnClosePrep  = document.getElementById('btn-close-prep123');
+    const btnExit123    = document.getElementById('btn-exit123');
+    const frame123Cmd   = document.getElementById('frame123-cmd');
+    const frame123Setup = document.getElementById('frame123-setup');
+    const camBtn        = document.getElementById('cam-btn');
+    const camBtnText    = document.getElementById('cam-btn-text');
+    const camDest       = document.getElementById('cam-dest');
+    const winnerCamBtn  = document.getElementById('winner-cam-btn');
+    const winnerCamText = document.getElementById('winner-cam-text');
+    const playersCamBtn = document.getElementById('players-cam-btn');
+    const playersCamTxt = document.getElementById('players-cam-text');
+    const pCamsModal    = document.getElementById('pcams-modal');
+    const pCamsList     = document.getElementById('pcams-list');
+    const btnPCamsMst   = document.getElementById('btn-pcams-master');
+    const autoCamChk    = document.getElementById('auto-cam');
+    const connPill      = document.getElementById('conn-pill');
+    const ligacaoEl     = document.getElementById('ligacao');
+    const btnStopLive   = document.getElementById('btn-stop-live');
+    const stageDeck     = document.getElementById('stage-deck');
+    const stageModePill = document.getElementById('stage-global-mode');
+    const stageCamsSum  = document.getElementById('stage-cams-summary');
+    const btnToggleStg  = document.getElementById('btn-toggle-stage');
+    const liveControls  = document.getElementById('live-controls');
+    const catListEl     = document.getElementById('cat-list');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalTitle    = document.getElementById('modal-title');
+    const modalSyncWarn = document.getElementById('modal-sync-warn');
+    const inputCatName  = document.getElementById('input-cat-name');
+    const editorNomEl   = document.getElementById('editor-nominees');
+    const btnModalDel   = document.getElementById('btn-modal-delete');
+    const photoPicker   = document.getElementById('photo-picker');
+    const toastEl       = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function isLive() {
+      return liveState.active === true && liveState.phase && liveState.phase !== 'idle';
+    }
+
+    function getActiveCat() {
+      return categories.find(c => c.id === liveState.categoryId) || null;
+    }
+
+    function mediaKind(url) {
+      if (!url || !url.trim()) return 'none';
+      if (url.startsWith('data:image/')) return 'image';
+      if (/(?:youtube\.com|youtu\.be)/i.test(url)) return 'youtube';
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim())) return 'video';
+      return 'image';
+    }
+
+    function thumbHtml(url) {
+      const k = mediaKind(url);
+      if (k === 'image') return `<img src="${esc(url)}" alt="">`;
+      if (k === 'video') return '<span>VÍDEO</span>';
+      if (k === 'youtube') return '<span>YT</span>';
+      return '<span>—</span>';
+    }
+
+    /* ─── FIREBASE LISTENERS ─── */
+    function updateConnUI() {
+      connPill.classList.toggle('ok', isConnected);
+      if (!isConnected) {
+        ligacaoEl.textContent = 'Sem ligação';
+      } else {
+        ligacaoEl.textContent = onlineOpsCount >= 2 ? `Ligado · 👥 ${onlineOpsCount} ativos` : 'Ligado';
+      }
+    }
+
+    onValue(ref(db, '.info/serverTimeOffset'), snap => {
+      serverOffset = snap.val() || 0;
+    });
+
+    onValue(ref(db, '.info/connected'), snap => {
+      isConnected = snap.val() === true;
+      if (isConnected) {
+        onDisconnect(myOpRef).remove();
+        set(myOpRef, { online: true, at: serverTimestamp() }).catch(() => {});
+      }
+      updateConnUI();
+    });
+
+    onValue(opsRef, snap => {
+      const data = snap.val() || {};
+      onlineOpsCount = Object.values(data).filter(v => v && v.online === true).length || 1;
+      updateConnUI();
+    });
+
+    onValue(autoCamRef, snap => {
+      if (snap.exists()) autoCamChk.checked = snap.val() === true;
+    });
+    autoCamChk.addEventListener('change', () => {
+      set(autoCamRef, autoCamChk.checked).catch(() => {});
+    });
+
+    onValue(camRef, snap => {
+      camOn = snap.val() === true;
+      camBtn.disabled = false;
+      updateCamUI();
+      renderStagePreview();
+    });
+
+    onValue(winnerCamRef, snap => {
+      winnerCamOn = snap.val() === true;
+      winnerCamBtn.disabled = false;
+      updateCamUI();
+      renderLiveArea();
+      renderStagePreview();
+    });
+
+    onValue(pCamsRef, snap => {
+      const val = snap.val() || {};
+      pCams = {
+        ativo: val.ativo === true,
+        p1: val.p1 !== false,
+        p2: val.p2 !== false,
+        p3: val.p3 !== false,
+        p4: val.p4 !== false,
+      };
+      playersCamBtn.disabled = false;
+      updatePlayerCamsUI();
+      renderStagePreview();
+    });
+
+    onValue(ref(db, 'rooms/sala1/config'), snap => {
+      s123Cfg = snap.val() || {};
+      renderPlayerCamsModal();
+      renderStagePreview();
+    });
+
+    onValue(ref(db, 'rooms/sala1/game'), snap => {
+      s123Game = snap.val() || {};
+      renderStagePreview();
+    });
+
+    onValue(modo123Ref, snap => {
+      modo123 = snap.val() === true;
+      if (modo123) prep123Open = false;
+      update123UI();
+      updateCamUI();
+      renderStagePreview();
+    });
+
+    function normalizeSpList(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw);
+      return arr.map((item, i) => ({
+        id: item.id || ('sp_' + i),
+        name: String(item.name || ''),
+        url: String(item.url || '')
+      }));
+    }
+
+    function isSponsorsActive() {
+      return sponsorsState.active === true && sponsorsState.phase && sponsorsState.phase !== 'idle';
+    }
+
+    onValue(sponsorsRef, snap => {
+      const val = snap.val() || {};
+      sponsorsState = {
+        active: val.active === true,
+        phase: val.phase || 'idle',
+        introDuration: Math.max(1, Math.min(60, Number(val.introDuration) || 5)),
+        videoIndex: Number(val.videoIndex) || 0,
+        playing: val.playing !== false,
+        loopUrl: (val.loopUrl != null && String(val.loopUrl).trim()) ? String(val.loopUrl).trim() : 'intervalo.mp4',
+        muted: val.muted === true,
+        loopMuted: val.loopMuted !== false,
+        playlist: normalizeSpList(val.playlist),
+        startedAt: val.startedAt || 0,
+        updatedAt: val.updatedAt || 0
+      };
+      if (!spModal.classList.contains('open') || !spModalDirty) {
+        spIntroInput.value = sponsorsState.introDuration;
+        spLoopInput.value  = sponsorsState.loopUrl;
+        spChkMuted.checked = sponsorsState.muted;
+        spChkLoopMut.checked = sponsorsState.loopMuted;
+        spDraftPlaylist = sponsorsState.playlist.map(x => ({ ...x }));
+        if (spModal.classList.contains('open')) renderSpPlaylistEditor();
+      }
+      if (isSponsorsActive()) spPreviewPhase = null;
+      scheduleSpIntroAdvance();
+      updateSponsorsUI();
+      renderSpModalPreview();
+      renderStagePreview();
+    });
+
+    function scheduleSpIntroAdvance() {
+      clearTimeout(spIntroTimer);
+      spIntroTimer = null;
+      if (!(sponsorsState.active === true && sponsorsState.phase === 'intro')) return;
+      const durMs = (sponsorsState.introDuration || 5) * 1000;
+      const started = sponsorsState.startedAt || nowServer();
+      const remaining = Math.max(120, (started + durMs) - nowServer());
+      spIntroTimer = setTimeout(() => {
+        runTransaction(sponsorsRef, cur => {
+          if (!cur || !cur.active || cur.phase !== 'intro') return;
+          if ((cur.startedAt || 0) !== (sponsorsState.startedAt || 0)) return;
+          const list = normalizeSpList(cur.playlist).filter(x => x.url.trim());
+          if (list.length > 0) {
+            return { ...cur, phase: 'playlist', videoIndex: 0, playing: true, updatedAt: nowServer() };
+          }
+          return { ...cur, phase: 'interval', playing: true, updatedAt: nowServer() };
+        }).catch(() => {});
+      }, remaining);
+    }
+
+    function updateSponsorsUI() {
+      const act = isSponsorsActive();
+      const p = sponsorsState.phase;
+      sponsorsBtn.classList.toggle('active', act);
+      if (!act) {
+        sponsorsBtn.innerHTML = '<span>📺 Sponsors</span>';
+        spStatusText.textContent = 'Estado: Desligado';
+      } else if (p === 'intro') {
+        sponsorsBtn.innerHTML = '<span>📺 Sponsors: Intro</span>';
+        spStatusText.textContent = `No ar: Intro ("Patrocinado por…") · ${sponsorsState.introDuration}s`;
+      } else if (p === 'playlist') {
+        const total = sponsorsState.playlist.filter(x => x.url.trim()).length;
+        const curIdx = (sponsorsState.videoIndex || 0) + 1;
+        sponsorsBtn.innerHTML = `<span>📺 Vídeo ${curIdx}/${total || 1}</span>`;
+        spStatusText.textContent = `No ar: Playlist · Vídeo ${curIdx} de ${total || 1}${sponsorsState.playing ? '' : ' (Pausa)'}`;
+      } else if (p === 'interval') {
+        sponsorsBtn.innerHTML = '<span>📺 Intervalo (Loop)</span>';
+        spStatusText.textContent = `No ar: Intervalo em loop (${sponsorsState.loopUrl})${sponsorsState.playing ? '' : ' (Pausa)'}`;
+      }
+      document.getElementById('btn-sp-pause').textContent = sponsorsState.playing ? '⏸ Pausa' : '▶ Retomar';
+      document.getElementById('btn-sp-stop').disabled = !act;
+      document.getElementById('btn-sp-prev').disabled = !(act && p === 'playlist');
+      document.getElementById('btn-sp-next').disabled = !(act && p === 'playlist');
+      btnPvSponsors.classList.toggle('active', !act && Boolean(spPreviewPhase));
+      btnPvSponsors.style.display = act ? 'none' : 'inline-flex';
+      btnPvSponsors.textContent = spPreviewPhase ? '✕ Sair da Preview' : '👁 Ver Sponsors';
+    }
+
+    function extractYtId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function buildSpCentralHtml(phase, item, loopUrl, opts = {}) {
+      const isLiveMode = !!opts.isLive;
+      const isPaused = !!opts.paused;
+      if (phase === 'intro') {
+        return { key: 'intro', html: `<img class="mv-sp-img" src="sponsors/7.png" alt="Este evento é patrocinado por">` };
+      }
+      if (phase === 'playlist') {
+        const url = String((item && item.url) || '').trim();
+        const name = String((item && item.name) || url || 'VÍDEO').trim();
+        const tag = `${opts.idxLabel || '1/1'}${isLiveMode && isPaused ? ' · PAUSA' : ''}`;
+        const ytId = extractYtId(url);
+        if (ytId) {
+          return {
+            key: `pl-yt|${ytId}|${tag}`,
+            html: `<div class="mv-sp-loop plain"><div class="mv-sp-loop-box">
+              <img class="mv-sp-thumb" src="https://img.youtube.com/vi/${esc(ytId)}/hqdefault.jpg" alt="">
+              <span class="mv-sp-tag">YT · ${esc(tag)}</span>
+            </div></div>`
+          };
+        }
+        return {
+          key: `pl-v|${url}`,
+          isVideo: true,
+          url,
+          fallbackUrl: '',
+          label: name,
+          tag: `🎬 ${tag}`,
+          html: `<div class="mv-sp-loop plain"><div class="mv-sp-loop-box">
+            ${url ? `<video autoplay muted loop playsinline src="${esc(url)}"></video>` : ''}
+            <div class="mv-sp-vid-fb" style="display:${url ? 'none' : 'flex'};">
+              <b>${esc(name)}</b>
+              <small>${esc(url || 'Sem ficheiro selecionado')}</small>
+            </div>
+            <span class="mv-sp-tag">${esc(tag)}</span>
+          </div></div>`
+        };
+      }
+      // interval
+      const lUrl = String(loopUrl || 'intervalo.mp4').trim() || 'intervalo.mp4';
+      const tag = `LOOP${isLiveMode && isPaused ? ' · PAUSA' : ''}`;
+      return {
+        key: `int-v|${lUrl}`,
+        isVideo: true,
+        url: lUrl,
+        fallbackUrl: lUrl === 'intervalo.mp4' ? 'sponsors/intervalo.mp4' : '',
+        label: 'VIDEO',
+        tag,
+        html: `<div class="mv-sp-loop">
+          <div class="mv-sp-rail l"></div>
+          <div class="mv-sp-rail r"></div>
+          <div class="mv-sp-loop-box">
+            <video autoplay muted loop playsinline src="${esc(lUrl)}"></video>
+            <div class="mv-sp-vid-fb" style="display:none;">
+              <b>VIDEO</b>
+              <small>${esc(lUrl)} (coloca em Telas/ ou Telas/sponsors/)</small>
+            </div>
+            <span class="mv-sp-tag">${esc(tag)}</span>
+          </div>
+        </div>`
+      };
+    }
+
+    function wireSpPreviewVideo(container, spec, paused) {
+      if (!spec.isVideo) return;
+      const v = container.querySelector('video');
+      const fb = container.querySelector('.mv-sp-vid-fb');
+      if (!v) return;
+      let triedFb = false;
+      v.addEventListener('error', () => {
+        if (!triedFb && spec.fallbackUrl) {
+          triedFb = true;
+          v.src = spec.fallbackUrl;
+          v.load();
+          if (!paused) v.play().catch(() => {});
+        } else {
+          v.style.display = 'none';
+          if (fb) fb.style.display = 'flex';
+        }
+      });
+      v.addEventListener('loadeddata', () => {
+        v.style.display = 'block';
+        if (fb) fb.style.display = 'none';
+        if (!paused) v.play().catch(() => {});
+      });
+      if (paused) v.pause();
+      else v.play().catch(() => {});
+    }
+
+    function renderSpModalPreview() {
+      if (!spModal.classList.contains('open')) return;
+      const act = isSponsorsActive();
+      const phase = act ? sponsorsState.phase : spModalPvPhase;
+      document.querySelectorAll('[data-sp-pv]').forEach(b => {
+        b.classList.toggle('active', b.dataset.spPv === phase);
+      });
+      const lbl = document.getElementById('sp-pv-label');
+      lbl.textContent = act
+        ? `🔴 NO AR · ${phase === 'intro' ? 'Intro' : phase === 'playlist' ? 'Playlist' : 'Intervalo'}`
+        : `👁 Pré-Visualização Local (${phase === 'intro' ? 'Intro' : phase === 'playlist' ? 'Playlist' : 'Intervalo'} · Não está no ar)`;
+
+      const sE = document.getElementById('sp-pv-sub-esq');
+      const lE = document.getElementById('sp-pv-lat-esq');
+      const cE = document.getElementById('sp-pv-central');
+      const lD = document.getElementById('sp-pv-lat-dir');
+      const sD = document.getElementById('sp-pv-sub-dir');
+
+      const offHtml = '<div class="mv-off">OFF</div>';
+      if (phase === 'interval') {
+        sE.innerHTML = '<img class="mv-sp-img" src="sponsors/10.png" alt="Joca News">';
+        lE.innerHTML = '<img class="mv-sp-img" src="sponsors/8.png" alt="Ovelhas Coloridas">';
+        lD.innerHTML = '<img class="mv-sp-img" src="sponsors/9.png" alt="Verdade Jovem">';
+        sD.innerHTML = '<img class="mv-sp-img" src="sponsors/11.png" alt="Servidor das Andorinhas">';
+        [sE, lE, lD, sD].forEach(el => { el.classList.add('sp-on'); el.classList.remove('sp-off'); });
+      } else {
+        [sE, lE, lD, sD].forEach(el => { el.innerHTML = offHtml; el.classList.remove('sp-on'); el.classList.add('sp-off'); });
+      }
+
+      const list = (spModalDirty ? spDraftPlaylist : (act ? sponsorsState.playlist : spDraftPlaylist)).filter(x => (x.url || '').trim());
+      const idx = act ? Math.max(0, Math.min(sponsorsState.videoIndex || 0, Math.max(0, list.length - 1)))
+                      : Math.max(0, Math.min(spModalPvIdx, Math.max(0, list.length - 1)));
+      const loopUrl = (spLoopInput.value || sponsorsState.loopUrl || 'intervalo.mp4').trim();
+      const spec = buildSpCentralHtml(phase, list[idx] || null, loopUrl, {
+        isLive: act,
+        paused: act && !sponsorsState.playing,
+        idxLabel: list.length ? `${idx + 1}/${list.length}` : '0/0'
+      });
+
+      if (spec.key !== modalSpCenKey) {
+        modalSpCenKey = spec.key;
+        cE.innerHTML = spec.html;
+        wireSpPreviewVideo(cE, spec, act && !sponsorsState.playing);
+      } else if (spec.isVideo) {
+        const v = cE.querySelector('video');
+        if (v) { if (act && !sponsorsState.playing) v.pause(); else if (v.paused && v.style.display !== 'none') v.play().catch(() => {}); }
+        const t = cE.querySelector('.mv-sp-tag');
+        if (t && spec.tag) t.textContent = spec.tag;
+      }
+      cE.classList.toggle('sp-on', phase === 'interval' || phase === 'intro');
+    }
+
+    function syncSpDraftFromDOM() {
+      spPlEditor.querySelectorAll('[data-sp-name]').forEach(inp => {
+        const i = Number(inp.dataset.spName);
+        if (spDraftPlaylist[i]) spDraftPlaylist[i].name = inp.value;
+      });
+      spPlEditor.querySelectorAll('[data-sp-url]').forEach(inp => {
+        const i = Number(inp.dataset.spUrl);
+        if (spDraftPlaylist[i]) spDraftPlaylist[i].url = inp.value;
+      });
+    }
+
+    function renderSpPlaylistEditor() {
+      if (!spDraftPlaylist.length) {
+        spPlEditor.innerHTML = '<div class="empty-box" style="padding:14px;">Sem vídeos na playlist — ao terminar a Intro salta direto para o loop de <b>intervalo.mp4</b>.</div>';
+        return;
+      }
+      const isPlay = isSponsorsActive() && sponsorsState.phase === 'playlist';
+      spPlEditor.innerHTML = spDraftPlaylist.map((item, i) => `
+        <div class="sp-pl-row ${isPlay && sponsorsState.videoIndex === i ? 'playing' : ''}">
+          <div class="sp-pl-num">${i + 1}</div>
+          <input type="text" data-sp-name="${i}" value="${esc(item.name)}" placeholder="Nome do sponsor">
+          <input type="text" data-sp-url="${i}" value="${esc(item.url)}" placeholder="sponsors/video.mp4 ou link YouTube">
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-icon" data-sp-peek="${i}" title="Pré-visualizar este vídeo">👁</button>
+            <button type="button" class="btn btn-icon" data-sp-pick="${i}" title="Escolher ficheiro MP4 (coloca em sponsors/)">📁</button>
+            <button type="button" class="btn btn-icon" data-sp-up="${i}" ${i === 0 ? 'disabled' : ''} title="Subir">↑</button>
+            <button type="button" class="btn btn-icon" data-sp-dn="${i}" ${i === spDraftPlaylist.length - 1 ? 'disabled' : ''} title="Descer">↓</button>
+            <button type="button" class="btn btn-icon btn-danger" data-sp-del="${i}" title="Remover">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      spPlEditor.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => { spModalDirty = true; });
+      });
+      spPlEditor.querySelectorAll('[data-sp-peek]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM();
+          spModalPvIdx = Number(b.dataset.spPeek);
+          spModalPvPhase = 'playlist';
+          if (!isSponsorsActive()) { spPreviewPhase = 'playlist'; updateSponsorsUI(); renderStagePreview(); }
+          renderSpModalPreview();
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-pick]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM();
+          spPickTarget = Number(b.dataset.spPick);
+          spFilePicker.value = '';
+          spFilePicker.click();
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-up]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          const i = Number(b.dataset.spUp);
+          if (i > 0) { [spDraftPlaylist[i - 1], spDraftPlaylist[i]] = [spDraftPlaylist[i], spDraftPlaylist[i - 1]]; renderSpPlaylistEditor(); }
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-dn]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          const i = Number(b.dataset.spDn);
+          if (i < spDraftPlaylist.length - 1) { [spDraftPlaylist[i + 1], spDraftPlaylist[i]] = [spDraftPlaylist[i], spDraftPlaylist[i + 1]]; renderSpPlaylistEditor(); }
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          spDraftPlaylist.splice(Number(b.dataset.spDel), 1);
+          renderSpPlaylistEditor();
+        });
+      });
+    }
+
+    function openSponsorsModal() {
+      spModalDirty = false;
+      modalSpCenKey = '';
+      spIntroInput.value = sponsorsState.introDuration;
+      spLoopInput.value  = sponsorsState.loopUrl;
+      spChkMuted.checked = sponsorsState.muted;
+      spChkLoopMut.checked = sponsorsState.loopMuted;
+      spDraftPlaylist = sponsorsState.playlist.map(x => ({ ...x }));
+      spModalPvPhase = isSponsorsActive() ? sponsorsState.phase : (spPreviewPhase || 'interval');
+      renderSpPlaylistEditor();
+      updateSponsorsUI();
+      spModal.classList.add('open');
+      renderSpModalPreview();
+    }
+
+    function closeSponsorsModal() {
+      const cE = document.getElementById('sp-pv-central');
+      const v = cE && cE.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      modalSpCenKey = '';
+      spModal.classList.remove('open');
+      spModalDirty = false;
+    }
+
+    async function saveSponsorsConfig(silent = false) {
+      syncSpDraftFromDOM();
+      const cleaned = spDraftPlaylist
+        .map((it, idx) => ({ id: it.id || ('sp_' + Date.now().toString(36) + '_' + idx), name: it.name.trim(), url: it.url.trim() }))
+        .filter(it => it.url || it.name);
+      const introDuration = Math.max(1, Math.min(60, Number(spIntroInput.value) || 5));
+      const loopUrl = spLoopInput.value.trim() || 'intervalo.mp4';
+      await update(sponsorsRef, {
+        introDuration,
+        loopUrl,
+        muted: spChkMuted.checked,
+        loopMuted: spChkLoopMut.checked,
+        playlist: cleaned,
+        updatedAt: nowServer()
+      });
+      spModalDirty = false;
+      if (!silent) showToast('Playlist de sponsors guardada!');
+    }
+
+    async function startSponsorsSequence(targetPhase = 'intro') {
+      try {
+        if (spModal.classList.contains('open')) await saveSponsorsConfig(true);
+        // Desliga outros modos ativos para um palco limpo
+        if (modo123) await set(modo123Ref, false);
+        if (winnerCamOn) await set(winnerCamRef, false);
+        if (isLive()) await stopLive();
+        if (pCams.ativo) await update(pCamsRef, { ativo: false });
+
+        const list = (spModal.classList.contains('open') ? spDraftPlaylist : sponsorsState.playlist).filter(x => (x.url || '').trim());
+        let phase = targetPhase;
+        if (phase === 'playlist' && !list.length) phase = 'interval';
+
+        const ts = nowServer();
+        await update(sponsorsRef, {
+          active: true,
+          phase,
+          videoIndex: 0,
+          playing: true,
+          introDuration: sponsorsState.introDuration || 5,
+          loopUrl: sponsorsState.loopUrl || 'intervalo.mp4',
+          muted: sponsorsState.muted === true,
+          loopMuted: sponsorsState.loopMuted !== false,
+          startedAt: ts,
+          updatedAt: ts
+        });
+        showToast(phase === 'intro' ? '📺 Sponsors iniciados!' : phase === 'playlist' ? '▶ Playlist iniciada!' : '🔁 Intervalo em loop!');
+      } catch (err) {
+        showToast('Erro Sponsors: ' + err.message);
+      }
+    }
+
+    async function stopSponsors() {
+      await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
+      showToast('Sponsors encerrados — palco restaurado');
+    }
+
+    sponsorsBtn.addEventListener('click', () => {
+      if (isSponsorsActive()) stopSponsors();
+      else openSponsorsModal();
+    });
+    sponsorsCfgB.addEventListener('click', openSponsorsModal);
+    document.getElementById('btn-sp-close').addEventListener('click', closeSponsorsModal);
+    document.getElementById('btn-sp-cancel').addEventListener('click', closeSponsorsModal);
+    spModal.addEventListener('click', e => { if (e.target === spModal) closeSponsorsModal(); });
+    document.getElementById('btn-sp-save').addEventListener('click', () => saveSponsorsConfig(false).catch(err => showToast('Erro: ' + err.message)));
+    document.getElementById('btn-sp-start').addEventListener('click', () => startSponsorsSequence('intro'));
+    document.getElementById('btn-sp-phase-intro').addEventListener('click', () => startSponsorsSequence('intro'));
+    document.getElementById('btn-sp-phase-play').addEventListener('click', () => startSponsorsSequence('playlist'));
+    document.getElementById('btn-sp-phase-int').addEventListener('click', () => startSponsorsSequence('interval'));
+    document.getElementById('btn-sp-stop').addEventListener('click', stopSponsors);
+    document.getElementById('btn-sp-pause').addEventListener('click', () => {
+      if (!isSponsorsActive()) return;
+      update(sponsorsRef, { playing: !sponsorsState.playing, updatedAt: nowServer() });
+    });
+    document.getElementById('btn-sp-prev').addEventListener('click', () => {
+      runTransaction(sponsorsRef, cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const idx = Math.max(0, (Number(cur.videoIndex) || 0) - 1);
+        return { ...cur, videoIndex: idx, playing: true, updatedAt: nowServer() };
+      });
+    });
+    document.getElementById('btn-sp-next').addEventListener('click', () => {
+      runTransaction(sponsorsRef, cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const list = normalizeSpList(cur.playlist).filter(x => x.url.trim());
+        const nextIdx = (Number(cur.videoIndex) || 0) + 1;
+        if (nextIdx < list.length) return { ...cur, videoIndex: nextIdx, playing: true, updatedAt: nowServer() };
+        return { ...cur, phase: 'interval', playing: true, updatedAt: nowServer() };
+      });
+    });
+    spChkMuted.addEventListener('change', () => {
+      if (!isSponsorsActive()) { spModalDirty = true; return; }
+      update(sponsorsRef, { muted: spChkMuted.checked, updatedAt: nowServer() });
+    });
+    spChkLoopMut.addEventListener('change', () => {
+      if (!isSponsorsActive()) { spModalDirty = true; return; }
+      update(sponsorsRef, { loopMuted: spChkLoopMut.checked, updatedAt: nowServer() });
+    });
+    spIntroInput.addEventListener('input', () => { spModalDirty = true; });
+    spLoopInput.addEventListener('input', () => { spModalDirty = true; renderSpModalPreview(); if (!isSponsorsActive() && spPreviewPhase === 'interval') renderStagePreview(); });
+    document.querySelectorAll('[data-sp-pv]').forEach(b => {
+      b.addEventListener('click', () => {
+        spModalPvPhase = b.dataset.spPv;
+        if (!isSponsorsActive()) {
+          spPreviewPhase = spModalPvPhase;
+          updateSponsorsUI();
+          renderStagePreview();
+        }
+        renderSpModalPreview();
+      });
+    });
+    btnPvSponsors.addEventListener('click', () => {
+      if (isSponsorsActive()) return;
+      spPreviewPhase = spPreviewPhase ? null : 'interval';
+      mvSpCentralKey = '';
+      updateSponsorsUI();
+      renderStagePreview();
+      if (spPreviewPhase) showToast('👁 Pré-visualização dos Sponsors (não está no ar)');
+    });
+    document.getElementById('btn-sp-add').addEventListener('click', () => {
+      syncSpDraftFromDOM(); spModalDirty = true;
+      spDraftPlaylist.push({ id: 'sp_' + Date.now().toString(36), name: '', url: '' });
+      renderSpPlaylistEditor();
+    });
+    document.getElementById('btn-sp-pick-loop').addEventListener('click', () => {
+      spPickTarget = 'loop';
+      spFilePicker.value = '';
+      spFilePicker.click();
+    });
+    spFilePicker.addEventListener('change', () => {
+      const file = spFilePicker.files?.[0];
+      if (!file || spPickTarget == null) return;
+      spModalDirty = true;
+      if (spPickTarget === 'loop') {
+        spLoopInput.value = file.name;
+        showToast(`Usa "${file.name}" na pasta Telas/`);
+      } else if (spDraftPlaylist[spPickTarget]) {
+        spDraftPlaylist[spPickTarget].url = `sponsors/${file.name}`;
+        if (!spDraftPlaylist[spPickTarget].name) {
+          spDraftPlaylist[spPickTarget].name = file.name.replace(/\.[^.]+$/, '');
+        }
+        renderSpPlaylistEditor();
+        showToast(`Adicionado: sponsors/${file.name}`);
+      }
+      spPickTarget = null;
+    });
+
+    onValue(catsRef, snap => {
+      const data = snap.val() || {};
+      categories = Object.entries(data)
+        .map(([id, c]) => ({
+          id,
+          name: c.name || 'Sem nome',
+          order: typeof c.order === 'number' ? c.order : 999,
+          nominees: Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {})
+        }))
+        .sort((a, b) => a.order - b.order);
+      if (modalBackdrop.classList.contains('open') && editingId) {
+        const remote = categories.find(c => c.id === editingId);
+        if (remote) {
+          if (!modalDirty) {
+            inputCatName.value = remote.name || '';
+            draftNoms = remote.nominees.length
+              ? remote.nominees.map(n => ({ name: n.name || '', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' }))
+              : [{ name: '', mediaUrl: '', mediaType: 'auto' }];
+            renderDraftNominees();
+          } else {
+            modalSyncWarn.style.display = 'block';
+          }
+        }
+      }
+      renderCategories();
+      renderLiveArea();
+      renderStagePreview();
+    });
+
+    function firePalcoFx(type, color) {
+      set(palcoFxRef, {
+        type,
+        color: color || null,
+        at: nowServer(),
+        nonce: `${OP_ID}_${Date.now()}`,
+      }).catch(err => showToast('Erro FX: ' + err.message));
+    }
+
+    function playPreviewWave(type) {
+      const box = document.getElementById('stage-bay-wave');
+      if (!box) return;
+      const add = cls => {
+        const d = document.createElement('div');
+        d.className = 'mv-sweep ' + cls;
+        box.appendChild(d);
+        setTimeout(() => d.remove(), 1700);
+      };
+      if (type === 'wave_gold') add('');
+      else if (type === 'wave_neon') add('neon');
+      else if (type === 'converge_gold') { add('half-l'); add('half-r'); }
+      else if (type === 'burst_center' || type === 'confetti_gold') { add('burst-l'); add('burst-r'); }
+      else if (type === 'sparks_gold') {
+        for (let i = 0; i < 16; i++) {
+          const nx = 3 + (i / 15) * 94;
+          const delay = Math.abs(nx - 50) * 14;
+          const jet = document.createElement('div');
+          jet.className = 'mv-spark-jet';
+          jet.style.left = nx + '%';
+          jet.style.animationDelay = delay + 'ms';
+          box.appendChild(jet);
+          setTimeout(() => jet.remove(), 1800 + delay);
+        }
+      }
+    }
+
+    let lastMvFxNonce = null;
+    onValue(palcoFxRef, snap => {
+      const v = snap.val();
+      if (!v || !v.type) return;
+      const n = v.nonce || `${v.type}_${v.at}`;
+      if (n === lastMvFxNonce) return;
+      lastMvFxNonce = n;
+      if (Math.abs(nowServer() - (v.at || 0)) < 5000) playPreviewWave(v.type);
+    });
+
+    document.querySelectorAll('[data-palco-fx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.palcoFx;
+        firePalcoFx(t);
+        playPreviewWave(t);
+        showToast('✨ Efeito enviado às 5 telas!');
+      });
+    });
+
+    onValue(liveRef, snap => {
+      liveState = snap.val() || { active: false, phase: 'idle' };
+      updateCamUI();
+      renderCategories();
+      renderLiveArea();
+      renderStagePreview();
+    });
+
+    function updateCamUI() {
+      const subDest = isLive() || modo123;
+      camBtn.classList.toggle('on', camOn);
+      camBtnText.textContent = camOn ? 'Câmara: NO AR' : 'Câmara: Off';
+      camDest.textContent = subDest ? 'Sub-Lateral Dir.' : 'Central';
+      camDest.classList.toggle('sub', subDest);
+
+      winnerCamBtn.classList.toggle('on', winnerCamOn);
+      winnerCamText.textContent = winnerCamOn ? '🎤 Vencedor: TELA CHEIA' : '🎤 Vencedor: Off';
+    }
+
+    /* ─── MODO 1-2-3 (CONTROLADO 100% AQUI) ─── */
+    function ensure123Frames() {
+      if (activeTab123 === 'cmd' && frame123Cmd.dataset.loaded !== '1') {
+        frame123Cmd.src = '1-2-3%20-%20Armindo%20Awards%20Edition/comando.html?room=sala1';
+        frame123Cmd.dataset.loaded = '1';
+      }
+      if (activeTab123 === 'setup' && frame123Setup.dataset.loaded !== '1') {
+        frame123Setup.src = '1-2-3%20-%20Armindo%20Awards%20Edition/setup.html?room=sala1';
+        frame123Setup.dataset.loaded = '1';
+      }
+    }
+
+    function setTab123(tab) {
+      activeTab123 = tab;
+      document.querySelectorAll('[data-tab123]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab123 === tab);
+      });
+      frame123Cmd.classList.toggle('active', tab === 'cmd');
+      frame123Setup.classList.toggle('active', tab === 'setup');
+      ensure123Frames();
+    }
+
+    function update123UI() {
+      const showWs = modo123 || prep123Open;
+      document.body.classList.toggle('mode-123-open', showWs);
+      workspace123.classList.toggle('open', showWs);
+      mode123Btn.classList.toggle('active', modo123);
+      mode123Btn.innerHTML = modo123
+        ? '<span>🎲 1-2-3 NO PALCO · Sair</span>'
+        : '<span>🎲 Jogar 1-2-3</span>';
+
+      ws123Bar.classList.toggle('prep', !modo123);
+      ws123Text.textContent = modo123
+        ? '🎲 Palco Transformado · Jogo 1-2-3 em Direto'
+        : 'Modo Preparação — Palco ainda nos Awards';
+      btnLaunchPrep.style.display = modo123 ? 'none' : 'inline-flex';
+      btnClosePrep.style.display  = modo123 ? 'none' : 'inline-flex';
+      btnExit123.style.display    = modo123 ? 'inline-flex' : 'none';
+
+      if (showWs) ensure123Frames();
+    }
+
+    async function startMode123() {
+      try {
+        if (isSponsorsActive()) await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
+        if (winnerCamOn) await set(winnerCamRef, false);
+        if (autoCamChk.checked && !camOn) await set(camRef, true);
+        if (autoCamChk.checked) {
+          await update(pCamsRef, { ativo: true });
+        }
+        activeTab123 = 'cmd';
+        setTab123('cmd');
+        // Garante que o 1-2-3 entra sempre com as cortinas fechadas no lobby (sem apagar pontuações)
+        await update(ref(db, 'rooms/sala1/game'), { screen: 'lobby', curtain: null });
+        await set(modo123Ref, true);
+        showToast('🎲 1-2-3 pronto — cortinas fechadas! Carrega em Abrir Cortinas para revelar a intro.');
+      } catch (err) {
+        showToast('Erro ao ativar 1-2-3: ' + err.message);
+      }
+    }
+
+    async function stopMode123() {
+      try {
+        await set(modo123Ref, false);
+        await update(pCamsRef, { ativo: false });
+        prep123Open = false;
+        update123UI();
+        showToast('Palco restaurado para os Armindo Awards');
+      } catch (err) {
+        showToast('Erro ao sair do 1-2-3: ' + err.message);
+      }
+    }
+
+    /* ─── 4 CÂMARAS VDO.NINJA DOS JOGADORES (SUB-LATERAIS) ─── */
+    function getPlayerDisplayInfo(idx) {
+      const def = PLAYER_STREAMS[idx];
+      const raw = s123Cfg.teams;
+      const teams = !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+      const singleMode = teams.length >= 3 && teams.every(t => !String(t.p2 || '').trim());
+      const t = singleMode ? teams[idx] : teams[Math.floor(idx / 2)];
+      const pIdx = singleMode ? 0 : (idx % 2);
+      const pField = pIdx === 0 ? 'p1' : 'p2';
+      const kField = pIdx === 0 ? 'k1' : 'k2';
+      const name = (t && t[pField]) ? `${t[pField]} (${t.name || def.label})` : ((t && singleMode && t.name) ? t.name : def.label);
+      const color = (t && t.color) ? t.color : def.color;
+      const baseDir = location.href.replace(/[^/]*$/, '').split('?')[0];
+      const gameUrl = (t && t[kField]) ? `${baseDir}1-2-3%20-%20Armindo%20Awards%20Edition/jogador.html?room=sala1&k=${encodeURIComponent(t[kField])}` : '';
+      return { ...def, name, color, url: `https://vdo.ninja/?push=${def.id}&webcam`, gameUrl };
+    }
+
+    function updatePlayerCamsUI() {
+      const countOn = PLAYER_STREAMS.filter(s => pCams[s.key] !== false).length;
+      playersCamBtn.classList.toggle('on', pCams.ativo);
+      playersCamTxt.textContent = pCams.ativo ? `🎮 Jogadores: ${countOn}/4 NO AR` : '🎮 Jogadores: Off';
+      btnPCamsMst.textContent = pCams.ativo
+        ? '⏹ Esconder Câmaras dos Jogadores nas Sub-Laterais'
+        : '▶ Mostrar Câmaras dos Jogadores nas Sub-Laterais';
+      btnPCamsMst.className = pCams.ativo ? 'btn btn-danger' : 'btn btn-gold';
+      renderPlayerCamsModal();
+    }
+
+    function renderPlayerCamsModal() {
+      pCamsList.innerHTML = PLAYER_STREAMS.map((s, idx) => {
+        const info = getPlayerDisplayInfo(idx);
+        const enabled = pCams[s.key] !== false;
+        return `
+          <div class="pcam-row" style="--pc:${esc(info.color)}">
+            <div class="pcam-row-info">
+              <div class="pcam-row-title">${esc(info.name)}</div>
+              <div class="pcam-row-sub">${esc(info.side)} · ${enabled ? 'Ativa no ecrã' : 'Escondida'}</div>
+              <div class="pcam-row-url" title="Link VDO.Ninja isolado (reserva)">VDO.Ninja isolado: ${esc(info.url)}</div>
+            </div>
+            <div class="pcam-row-actions">
+              <button type="button" class="btn btn-sm ${enabled ? 'btn-gold' : ''}" data-ptog="${s.key}">
+                ${enabled ? '👁 Visível' : '🙈 Oculta'}
+              </button>
+              ${info.gameUrl ? `<button type="button" class="btn btn-gold btn-sm" data-pcopy="${esc(info.gameUrl)}" title="Link único: Jogo + Câmara integrada">🎮 Copiar Link Único</button>` : ''}
+              <button type="button" class="btn btn-sm" data-pcopy="${esc(info.url)}" title="Copiar apenas o link VDO.Ninja isolado">📋 Só Câm.</button>
+              <a class="btn btn-sm" href="${esc(info.url)}" target="_blank" style="text-decoration:none;">↗ Abrir</a>
+            </div>
+          </div>`;
+      }).join('');
+
+      pCamsList.querySelectorAll('[data-ptog]').forEach(b => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.ptog;
+          runTransaction(ref(db, `telas/cameras_jogadores/${k}`), cur => !(cur !== false))
+            .catch(err => showToast('Erro: ' + err.message));
+        });
+      });
+      pCamsList.querySelectorAll('[data-pcopy]').forEach(b => {
+        b.addEventListener('click', () => {
+          const u = b.dataset.pcopy;
+          navigator.clipboard?.writeText(u).then(() => showToast('Link copiado!')).catch(() => showToast(u));
+        });
+      });
+    }
+
+    function togglePlayersCams() {
+      if (playersCamBtn.disabled) return;
+      runTransaction(ref(db, 'telas/cameras_jogadores/ativo'), cur => !(cur === true))
+        .catch(err => showToast('Erro: ' + err.message));
+    }
+
+    function openPCamsModal() { renderPlayerCamsModal(); pCamsModal.classList.add('open'); }
+    function closePCamsModal() { pCamsModal.classList.remove('open'); }
+
+    playersCamBtn.addEventListener('click', togglePlayersCams);
+    btnPCamsMst.addEventListener('click', togglePlayersCams);
+    document.getElementById('btn-open-pcams-main').addEventListener('click', openPCamsModal);
+    document.getElementById('btn-open-pcams-123').addEventListener('click', openPCamsModal);
+    document.getElementById('btn-pcams-close').addEventListener('click', closePCamsModal);
+    document.getElementById('btn-pcams-done').addEventListener('click', closePCamsModal);
+    pCamsModal.addEventListener('click', e => { if (e.target === pCamsModal) closePCamsModal(); });
+    document.getElementById('btn-pcams-copy-all').addEventListener('click', () => {
+      const text = PLAYER_STREAMS.map((_, i) => {
+        const info = getPlayerDisplayInfo(i);
+        return `${info.name} (${info.side}): ${info.url}`;
+      }).join('\n');
+      navigator.clipboard?.writeText(text)
+        .then(() => showToast('Os 4 links foram copiados!'))
+        .catch(() => prompt('Copia os 4 links:', text));
+    });
+
+    mode123Btn.addEventListener('click', () => {
+      if (modo123) stopMode123();
+      else startMode123();
+    });
+    prep123Btn.addEventListener('click', () => {
+      if (modo123) return;
+      prep123Open = !prep123Open;
+      if (prep123Open) setTab123('setup');
+      update123UI();
+    });
+    btnLaunchPrep.addEventListener('click', startMode123);
+    btnClosePrep.addEventListener('click', () => { prep123Open = false; update123UI(); });
+    btnExit123.addEventListener('click', stopMode123);
+    document.querySelectorAll('[data-tab123]').forEach(b => {
+      b.addEventListener('click', () => setTab123(b.dataset.tab123));
+    });
+
+    function toggleCam() {
+      if (camBtn.disabled) return;
+      runTransaction(camRef, cur => !(cur === true)).catch(err => showToast('Erro câmara: ' + err.message));
+    }
+    function toggleWinnerCam() {
+      if (winnerCamBtn.disabled) return;
+      runTransaction(winnerCamRef, cur => !(cur === true)).catch(err => showToast('Erro câmara vencedor: ' + err.message));
+    }
+    camBtn.addEventListener('click', toggleCam);
+    winnerCamBtn.addEventListener('click', toggleWinnerCam);
+
+    document.getElementById('btn-copy-winner-link').addEventListener('click', () => {
+      const link = 'https://vdo.ninja/?push=armindo_winner_w9m42&webcam';
+      navigator.clipboard?.writeText(link).then(() => showToast('Link do vencedor copiado!')).catch(() => showToast(link));
+    });
+
+    /* ─── AÇÕES LIVE ─── */
+    async function pushLive(payload) {
+      try {
+        await set(liveRef, { ...payload, updatedAt: nowServer() });
+      } catch (err) {
+        showToast('Erro Firebase: ' + err.message);
+      }
+    }
+
+    async function startCategory(cat) {
+      if (isSponsorsActive()) await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
+      if (autoCamChk.checked && !camOn) set(camRef, true).catch(() => {});
+      await pushLive({
+        active: true,
+        categoryId: cat.id,
+        categoryName: cat.name,
+        phase: 'intro',
+        nomineeIndex: 0,
+        nomineeName: '',
+        mediaUrl: '',
+        mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+      showToast(`No ar: ${cat.name}`);
+    }
+
+    async function showIntro(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showNominee(cat, idx, winner = false) {
+      const n = cat.nominees[idx];
+      if (!n) return;
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: winner ? 'winner' : 'nominee',
+        nomineeIndex: idx,
+        nomineeName: n.name || `Nomeado ${idx + 1}`,
+        mediaUrl: n.mediaUrl || '',
+        mediaType: n.mediaType || 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showAll(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'all', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showOutro(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function stopLive() {
+      await pushLive({
+        active: false, categoryId: null, categoryName: '',
+        phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: 0
+      });
+      showToast('Fundo base restaurado');
+    }
+
+    function stepNext() {
+      if (!isLive()) return;
+      runTransaction(liveRef, cur => {
+        if (!cur || cur.active !== true || !cur.phase || cur.phase === 'idle') return;
+        const ts = nowServer();
+        if (ts - (cur.updatedAt || 0) < 350) return; // evita duplo avanço simultâneo de 2 operadores
+        const cat = categories.find(c => c.id === cur.categoryId);
+        if (!cat) {
+          return { active: false, categoryId: null, categoryName: '', phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto', totalNominees: 0, updatedAt: ts };
+        }
+        const total = cat.nominees.length;
+        const p = cur.phase;
+        const i = Number(cur.nomineeIndex) || 0;
+        const base = { active: true, categoryId: cat.id, categoryName: cat.name, totalNominees: total, updatedAt: ts };
+        if (p === 'intro') {
+          if (total > 0) {
+            const n = cat.nominees[0];
+            return { ...base, phase: 'nominee', nomineeIndex: 0, nomineeName: n.name || 'Nomeado 1', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'nominee') {
+          if (i + 1 < total) {
+            const n = cat.nominees[i + 1];
+            return { ...base, phase: 'nominee', nomineeIndex: i + 1, nomineeName: n.name || `Nomeado ${i + 2}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: total > 1 ? 'all' : 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'all') {
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        return { active: false, categoryId: null, categoryName: '', phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto', totalNominees: 0, updatedAt: ts };
+      }).catch(err => showToast('Erro Firebase: ' + err.message));
+    }
+
+    function stepPrev() {
+      if (!isLive()) return;
+      runTransaction(liveRef, cur => {
+        if (!cur || cur.active !== true || !cur.phase || cur.phase === 'idle') return;
+        const ts = nowServer();
+        if (ts - (cur.updatedAt || 0) < 350) return; // evita duplo recuo simultâneo de 2 operadores
+        const cat = categories.find(c => c.id === cur.categoryId);
+        if (!cat) return;
+        const total = cat.nominees.length;
+        const p = cur.phase;
+        const i = Number(cur.nomineeIndex) || 0;
+        const base = { active: true, categoryId: cat.id, categoryName: cat.name, totalNominees: total, updatedAt: ts };
+        if (p === 'nominee') {
+          if (i > 0) {
+            const n = cat.nominees[i - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: i - 1, nomineeName: n.name || `Nomeado ${i}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'all') {
+          if (total > 0) {
+            const n = cat.nominees[total - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: total - 1, nomineeName: n.name || `Nomeado ${total}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'outro') {
+          if (total > 1) return { ...base, phase: 'all', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+          if (total > 0) {
+            const n = cat.nominees[total - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: total - 1, nomineeName: n.name || `Nomeado ${total}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'winner') {
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        return;
+      }).catch(err => showToast('Erro Firebase: ' + err.message));
+    }
+
+    btnStopLive.addEventListener('click', stopLive);
+
+    /* ─── RENDER MULTIVIEW COMPLETO DO PALCO (5 TELAS) ─── */
+    let stageCollapsed = false;
+    try { stageCollapsed = localStorage.getItem('stageDeckCollapsed') === '1'; } catch (e) {}
+    function applyStageCollapse() {
+      stageDeck.classList.toggle('collapsed', stageCollapsed);
+      document.body.classList.toggle('stage-collapsed', stageCollapsed);
+      btnToggleStg.textContent = stageCollapsed ? '▸ Mostrar Palco' : '▾ Minimizar';
+    }
+    btnToggleStg.addEventListener('click', () => {
+      stageCollapsed = !stageCollapsed;
+      try { localStorage.setItem('stageDeckCollapsed', stageCollapsed ? '1' : '0'); } catch (e) {}
+      applyStageCollapse();
+    });
+    applyStageCollapse();
+    renderStagePreview();
+
+    function setStBadge(id, text, cls = '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'st-badge' + (cls ? ' ' + cls : '');
+    }
+
+    function mvMiniMedia(url) {
+      const k = mediaKind(url);
+      if (k === 'image') return `<img src="${esc(url)}" alt="">`;
+      if (k === 'video') return 'VÍDEO';
+      if (k === 'youtube') return 'YT';
+      return '—';
+    }
+
+    function get123Teams() {
+      const raw = s123Cfg.teams;
+      return !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+    }
+
+    function renderStagePreview() {
+      const active = isLive();
+      const p = liveState.phase;
+      const isWin = active && p === 'winner';
+      const cat = getActiveCat();
+      const noms = cat ? cat.nominees : [];
+      const idx = Number(liveState.nomineeIndex) || 0;
+
+      const s123Teams = get123Teams();
+      const s123Scores = s123Game.scores || {};
+      const s123Out = s123Game.out || {};
+      const s123Sc = s123Game.screen || 'lobby';
+      const s123BuzzTid =
+        (s123Sc === 'quiz' && s123Game.quiz && s123Game.quiz.buzz) ||
+        (s123Sc === 'clips' && s123Game.clip && s123Game.clip.buzz) ||
+        null;
+      const s123Who = (s123Sc === 'whoami' && s123Game.who && !s123Game.who.result) ? s123Game.who : null;
+
+      // Global mode pill + summary
+      const spAct = isSponsorsActive();
+      const spShowPv = !spAct && Boolean(spPreviewPhase);
+      const spRender = spAct || spShowPv;
+      const spPh = spAct ? sponsorsState.phase : spPreviewPhase;
+      stageDeck.classList.toggle('is-123-bay', modo123 && !spRender);
+      if (spAct) {
+        stageModePill.className = 'stage-mode-pill winner';
+        stageModePill.textContent = spPh === 'intro' ? '📺 Sponsors · Intro' : spPh === 'playlist' ? '📺 Sponsors · Playlist' : '🔁 Intervalo & Sponsors';
+      } else if (spShowPv) {
+        stageModePill.className = 'stage-mode-pill awards';
+        stageModePill.textContent = `👁 PREVIEW · ${spPh === 'intro' ? 'Intro' : spPh === 'playlist' ? 'Playlist' : 'Intervalo'} (Fora do ar)`;
+      } else if (winnerCamOn) {
+        stageModePill.className = 'stage-mode-pill speech';
+        stageModePill.textContent = '🎤 Discurso do Vencedor (Tela Cheia)';
+      } else if (modo123) {
+        stageModePill.className = 'stage-mode-pill m123';
+        stageModePill.textContent = '🎲 Estúdio 1-2-3';
+      } else if (isWin) {
+        stageModePill.className = 'stage-mode-pill winner';
+        stageModePill.textContent = `🏆 Vencedor · ${liveState.categoryName || ''}`;
+      } else if (active) {
+        stageModePill.className = 'stage-mode-pill awards';
+        stageModePill.textContent = `Awards · ${liveState.categoryName || ''}`;
+      } else {
+        stageModePill.className = 'stage-mode-pill';
+        stageModePill.textContent = 'Fundo Base';
+      }
+
+      const pCount = PLAYER_STREAMS.filter(s => pCams[s.key] !== false).length;
+      const hostDest = !camOn ? 'Off' : ((active || modo123) ? 'Sub-Dir' : (winnerCamOn ? 'Oculta' : 'Central'));
+      stageCamsSum.innerHTML = spRender
+        ? (spAct
+            ? `<span>📺 Sponsors no ar · <b>Câmaras ocultas</b></span>`
+            : `<span>👁 Pré-visualização local · <b>Palco real inalterado</b></span>`)
+        : (`<span>📹 Apres.: <b>${hostDest}</b></span>` +
+           `<span>· 🎮 Jogadores: <b>${pCams.ativo ? pCount + '/4' : 'Off'}</b></span>` +
+           `<span>· 🎤 Venc.: <b>${winnerCamOn ? 'TELA CHEIA' : 'Off'}</b></span>`);
+
+      // Reset column highlight classes
+      ['sub-esq','lat-esq','central','lat-dir','sub-dir'].forEach(k => {
+        const col = document.getElementById('st-col-' + k);
+        col.classList.toggle('is-win', isWin && !modo123 && !spRender);
+        col.classList.toggle('is-123', modo123 && !spRender);
+        col.classList.remove('is-sp', 'is-off');
+      });
+
+      const bodySubEsq  = document.getElementById('st-body-sub-esq');
+      const bodyLatEsq  = document.getElementById('st-body-lat-esq');
+      const bodyCentral = document.getElementById('st-body-central');
+      const bodyLatDir  = document.getElementById('st-body-lat-dir');
+      const bodySubDir  = document.getElementById('st-body-sub-dir');
+
+      // ─── MODO SPONSORS & INTERVALO (NO AR OU PREVIEW LOCAL) ───
+      if (spRender) {
+        const periphCols = ['sub-esq','lat-esq','lat-dir','sub-dir'];
+        if (spPh === 'intro' || spPh === 'playlist') {
+          const offH = '<div class="mv-off">OFF</div>';
+          bodySubEsq.innerHTML = offH;
+          bodyLatEsq.innerHTML = offH;
+          bodyLatDir.innerHTML = offH;
+          bodySubDir.innerHTML = offH;
+          periphCols.forEach(k => {
+            document.getElementById('st-col-' + k).classList.add('is-off');
+            setStBadge('st-badge-' + k, 'Off', '');
+          });
+          document.getElementById('st-col-central').classList.add('is-sp');
+          setStBadge('st-badge-central', spPh === 'intro' ? (spAct ? 'Intro' : 'Pv Intro') : (spAct ? 'Vídeo' : 'Pv Vídeo'), spPh === 'intro' ? 'win' : 'live');
+        } else {
+          // Intervalo: réplica fiel da print com os 4 PNGs reais + vídeo em loop
+          bodySubEsq.innerHTML = `<img class="mv-sp-img" src="sponsors/10.png" alt="Joca News">`;
+          bodyLatEsq.innerHTML = `<img class="mv-sp-img" src="sponsors/8.png" alt="Ovelhas Coloridas">`;
+          bodyLatDir.innerHTML = `<img class="mv-sp-img" src="sponsors/9.png" alt="Verdade Jovem">`;
+          bodySubDir.innerHTML = `<img class="mv-sp-img" src="sponsors/11.png" alt="Servidor das Andorinhas">`;
+          ['sub-esq','lat-esq','central','lat-dir','sub-dir'].forEach(k => {
+            document.getElementById('st-col-' + k).classList.add('is-sp');
+          });
+          periphCols.forEach(k => setStBadge('st-badge-' + k, 'Sponsor', 'win'));
+          setStBadge('st-badge-central', spAct ? 'Loop' : 'Pv Loop', 'win');
+        }
+
+        const list = (spAct ? sponsorsState.playlist : (spModalDirty ? spDraftPlaylist : sponsorsState.playlist)).filter(x => (x.url || '').trim());
+        const idx = spAct
+          ? Math.max(0, Math.min(sponsorsState.videoIndex || 0, Math.max(0, list.length - 1)))
+          : Math.max(0, Math.min(spModalPvIdx, Math.max(0, list.length - 1)));
+        const loopUrl = (spShowPv && spModal.classList.contains('open') ? spLoopInput.value : sponsorsState.loopUrl) || 'intervalo.mp4';
+        const spec = buildSpCentralHtml(spPh, list[idx] || null, loopUrl, {
+          isLive: spAct,
+          paused: spAct && !sponsorsState.playing,
+          idxLabel: list.length ? `${idx + 1}/${list.length}` : '0/0'
+        });
+        if (spec.key !== mvSpCentralKey) {
+          mvSpCentralKey = spec.key;
+          bodyCentral.innerHTML = spec.html;
+          wireSpPreviewVideo(bodyCentral, spec, spAct && !sponsorsState.playing);
+        } else if (spec.isVideo) {
+          const v = bodyCentral.querySelector('video');
+          if (v) { if (spAct && !sponsorsState.playing) v.pause(); else if (v.paused && v.style.display !== 'none') v.play().catch(() => {}); }
+          const t = bodyCentral.querySelector('.mv-sp-tag');
+          if (t && spec.tag) t.textContent = spec.tag;
+        }
+        return;
+      }
+      if (mvSpCentralKey) {
+        const oldV = bodyCentral.querySelector('video');
+        if (oldV) { oldV.pause(); oldV.removeAttribute('src'); oldV.load(); }
+        mvSpCentralKey = '';
+      }
+
+      const showJ1 = pCams.ativo && pCams.p1;
+      const showJ2 = pCams.ativo && pCams.p2;
+      const showJ3 = pCams.ativo && pCams.p3;
+      const showJ4 = pCams.ativo && pCams.p4;
+      const showHostOnSub = camOn && (active || modo123);
+      const showHostOnCenter = camOn && !active && !modo123 && !winnerCamOn;
+
+      // Helper for player camera chip
+      const singleMode = s123Teams.length >= 3 && s123Teams.every(t => !String(t.p2 || '').trim());
+      const playerChip = (slotIdx, defaultLbl, defaultColor) => {
+        const team = (singleMode ? s123Teams[slotIdx] : s123Teams[Math.floor(slotIdx / 2)]) || null;
+        const pIdx = singleMode ? 0 : (slotIdx % 2);
+        const use123 = modo123 && team;
+        const name = (use123 && team[pIdx === 0 ? 'p1' : 'p2']) || (use123 && singleMode && team.name) || defaultLbl;
+        const color = use123 ? (team.color || defaultColor) : '#e5b84b';
+        const hot = Boolean(use123 && (s123BuzzTid === team.id || (s123Who && s123Who.tid === team.id && (s123Who.p === pIdx || s123Who.p == null))));
+        return `<div class="st-cam-chip ${hot ? 'hot' : ''}" data-mv-action="pcams" style="--pc:${esc(color)}" title="Abrir controlo das 4 câmaras">
+          <div class="dot-live">● J${slotIdx + 1}</div>
+          <div class="cam-nm">${esc(name)}</div>
+        </div>`;
+      };
+
+      const winnerScreenHtml = (isVertical) => `
+        <div class="mv-aw win">
+          <img class="mv-aw-logo ${isVertical ? 'v' : ''}" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+          <div class="mv-aw-div"></div>
+          <div class="mv-win-badge ${isVertical ? 'v' : ''}">✦ VENCEDOR ✦</div>
+          <div class="mv-aw-cat ${isVertical ? 'v' : ''}">${esc(liveState.categoryName || 'CATEGORIA')}</div>
+          <div class="mv-nom-name win" style="white-space:normal; line-height:1.15;">${esc(liveState.nomineeName || '—')}</div>
+        </div>`;
+
+      // ─── SUB-LATERAL ESQUERDA ───
+      let subEsqHtml = '';
+      if (modo123) {
+        subEsqHtml += `<div class="mv-123"></div>`;
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? '123+Cam' : 'Estúdio', 'b123');
+      } else if (isWin) {
+        subEsqHtml += `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-sub-esq', 'Halo', 'win');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        subEsqHtml += `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? 'Câmaras' : (p === 'outro' ? 'Suspense' : 'Foco'), (showJ1 || showJ2) ? 'live' : '');
+      } else {
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? 'Câmaras' : 'Idle', (showJ1 || showJ2) ? 'live' : '');
+      }
+      if (showJ1 || showJ2) {
+        subEsqHtml += `<div class="st-cams-stack">${showJ1 ? playerChip(0, 'Jogador 1', '#35c8ff') : ''}${showJ2 ? playerChip(1, 'Jogador 2', '#35c8ff') : ''}</div>`;
+      }
+      bodySubEsq.innerHTML = subEsqHtml;
+
+      // ─── SUB-LATERAL DIREITA ───
+      let subDirHtml = '';
+      const subDirCamCount = (showHostOnSub ? 1 : 0) + (showJ3 ? 1 : 0) + (showJ4 ? 1 : 0);
+      if (modo123) {
+        subDirHtml += `<div class="mv-123"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `123+${subDirCamCount}C` : 'Estúdio', 'b123');
+      } else if (isWin) {
+        subDirHtml += `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount}C+Halo` : 'Halo', 'win');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        subDirHtml += `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount} Cam` : (p === 'outro' ? 'Suspense' : 'Foco'), subDirCamCount ? 'live' : '');
+      } else {
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount} Cam` : 'Idle', subDirCamCount ? 'live' : '');
+      }
+      if (subDirCamCount > 0) {
+        subDirHtml += `<div class="st-cams-stack">
+          ${showHostOnSub ? `<div class="st-cam-chip" data-mv-action="hostcam" style="--pc:${modo123 ? '#ffd93b' : '#e5b84b'}" title="Alternar câmara do apresentador"><div class="dot-live">● LIVE</div><div class="cam-nm">Apresentador</div></div>` : ''}
+          ${showJ3 ? playerChip(2, 'Jogador 3', '#ff4fb0') : ''}
+          ${showJ4 ? playerChip(3, 'Jogador 4', '#ff4fb0') : ''}
+        </div>`;
+      }
+      bodySubDir.innerHTML = subDirHtml;
+
+      const sideScore123Html = (slotIdx) => {
+        const t = s123Teams[slotIdx];
+        if (!t) return `<div style="font-size:clamp(0.3rem,9cqw,0.52rem);color:#ffe3f4;font-family:'Lilita One',sans-serif;">Dupla ${slotIdx + 1}</div>`;
+        const other = s123Teams[slotIdx === 0 ? 1 : 0];
+        const mySc = Number(s123Scores[t.id] || 0);
+        const otSc = other ? Number(s123Scores[other.id] || 0) : -Infinity;
+        const isOut = !!s123Out[t.id];
+        const otOut = other ? !!s123Out[other.id] : true;
+        const isLead = !isOut && mySc > 0 && (otOut || mySc > otSc);
+        const isHot = Boolean(s123BuzzTid === t.id || (s123Who && s123Who.tid === t.id));
+        return `<div class="mv-123-solo ${isHot ? 'hot' : ''} ${isOut ? 'out' : ''}" style="--tc:${esc(t.color || (slotIdx === 0 ? '#35c8ff' : '#ff4fb0'))}">
+          ${isLead ? '<span class="cr">👑</span>' : ''}
+          <div class="nm">${esc(t.name || `Dupla ${slotIdx + 1}`)}</div>
+          <div class="sc">${mySc}</div>
+          ${isOut ? '<div class="st" style="background:#333;color:#fff;">☠ OUT</div>' : isHot ? '<div class="st">🔔 VEZ</div>' : ''}
+        </div>`;
+      };
+
+      // ─── LATERAL ESQUERDA ───
+      if (modo123) {
+        const t0 = s123Teams[0];
+        bodyLatEsq.innerHTML = `<div class="mv-123">${sideScore123Html(0)}</div>`;
+        setStBadge('st-badge-lat-esq', t0 ? `${s123Scores[t0.id] || 0} pts` : 'Dupla 1', 'b123');
+      } else if (isWin) {
+        bodyLatEsq.innerHTML = `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-lat-esq', 'Halo', 'win');
+      } else if (active && p === 'all' && noms.length > 6) {
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        const leftSlice = noms.slice(0, sideCount);
+        bodyLatEsq.innerHTML = `<div class="mv-aw" style="justify-content:space-between; padding:10% 6%;">
+          <div class="mv-aw-cat v">${esc(liveState.categoryName)}</div>
+          <div class="mv-side-list">
+            ${leftSlice.map(n => `<div class="mv-scard"><div class="mv-nom-frame v"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-sname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-lat-esq', `+${leftSlice.length}`, 'live');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        bodyLatEsq.innerHTML = `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-lat-esq', p === 'outro' ? 'Suspense' : 'Foco', '');
+      } else {
+        bodyLatEsq.innerHTML = '';
+        setStBadge('st-badge-lat-esq', 'Idle', '');
+      }
+
+      // ─── LATERAL DIREITA ───
+      if (modo123) {
+        const t1 = s123Teams[1];
+        bodyLatDir.innerHTML = `<div class="mv-123">${sideScore123Html(1)}</div>`;
+        setStBadge('st-badge-lat-dir', t1 ? `${s123Scores[t1.id] || 0} pts` : 'Dupla 2', 'b123');
+      } else if (isWin) {
+        bodyLatDir.innerHTML = `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-lat-dir', 'Halo', 'win');
+      } else if (active && p === 'all' && noms.length > 6) {
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        const rightSlice = noms.slice(sideCount + centerCount);
+        bodyLatDir.innerHTML = `<div class="mv-aw" style="justify-content:space-between; padding:10% 6%;">
+          <div class="mv-aw-cat v">${esc(liveState.categoryName)}</div>
+          <div class="mv-side-list">
+            ${rightSlice.map(n => `<div class="mv-scard"><div class="mv-nom-frame v"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-sname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-lat-dir', `+${rightSlice.length}`, 'live');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        bodyLatDir.innerHTML = `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-lat-dir', p === 'outro' ? 'Suspense' : 'Foco', '');
+      } else {
+        bodyLatDir.innerHTML = '';
+        setStBadge('st-badge-lat-dir', 'Idle', '');
+      }
+
+      // ─── TELA CENTRAL ───
+      let centralHtml = '';
+      if (winnerCamOn) {
+        centralHtml = `<div class="st-cam-full" data-mv-action="winnercam" title="Desligar câmara do vencedor">
+          <div style="font-size:1.3rem;">🎤</div>
+          <div class="mv-aw-cat" style="color:#fecaca;">2.º VDO.NINJA · TELA CHEIA</div>
+          <div style="font-size:0.46rem;color:rgba(255,255,255,0.6);font-weight:700;">Clica para desligar</div>
+          ${isWin && liveState.nomineeName ? `<div class="lt"><small>✦ Vencedor · ${esc(liveState.categoryName)}</small><b>${esc(liveState.nomineeName)}</b></div>` : ''}
+        </div>`;
+        setStBadge('st-badge-central', 'Vencedor Cam', 'speech');
+      } else if (modo123) {
+        const curtainsClosed = !s123Game.curtain && s123Sc === 'lobby';
+        const qList = !s123Cfg.quiz ? [] : (Array.isArray(s123Cfg.quiz) ? s123Cfg.quiz.filter(Boolean) : Object.values(s123Cfg.quiz));
+        const sdList = !s123Cfg.sudden ? [] : (Array.isArray(s123Cfg.sudden) ? s123Cfg.sudden.filter(Boolean) : Object.values(s123Cfg.sudden));
+        const clList = !s123Cfg.clips ? [] : (Array.isArray(s123Cfg.clips) ? s123Cfg.clips.filter(Boolean) : Object.values(s123Cfg.clips));
+        const miniBoard = '';
+
+        if (curtainsClosed) {
+          centralHtml = `<div class="mv-123 curtains">
+            <div style="font-family:'Lilita One',sans-serif;color:#ffd93b;font-size:clamp(0.55rem,5cqw,1.1rem);text-shadow:0 2px 6px #000;">🎭 CORTINAS FECHADAS</div>
+            <div style="font-size:0.46rem;color:#ffe6ea;font-weight:800;">Abre as cortinas no Comando do 1-2-3</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Cortinas', 'b123');
+        } else if (s123Sc === 'lobby') {
+          centralHtml = `<div class="mv-123" style="flex-direction:row; gap:8%;">
+            <img class="mv-123-logo" style="width:42%;" src="1-2-3%20-%20Armindo%20Awards%20Edition/assets/Logo%201-2-3.png" alt="1-2-3">
+            <img class="mv-123-bot" style="max-height:62%;" src="1-2-3%20-%20Armindo%20Awards%20Edition/assets/bota-botilda/1.png" alt="">
+          </div>`;
+          setStBadge('st-badge-central', 'Lobby 123', 'b123');
+        } else if (s123Sc === 'quiz') {
+          const q = s123Game.quiz || {};
+          const Q = qList[q.i];
+          let mid = '';
+          if (!Q) {
+            mid = `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">⚡ A RAPIDINHA</div>`;
+          } else if (!q.shown) {
+            mid = q.t123
+              ? `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.85rem,9cqw,1.9rem);"><span style="color:#ff6fc0">1</span> <span style="color:#ffd93b">2</span> <span style="color:#35e0ff">3</span></div>`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.7rem,6cqw,1.4rem);color:#fff;">#${(q.i || 0) + 1} · ${esc(Q.cat || '')}</div>`;
+          } else {
+            mid = `<div class="mv-123-qcard ${q.t123 ? 't' : ''}">${esc(Q.q || '')}</div>` +
+              (q.reveal ? `<div class="mv-123-ans">✔ ${esc(Q.a || '')}</div>`
+                : q.t123 ? `<div class="mv-123-st">${q.phase === 'show' ? 'MOSTREM!' : '✍ ESCREVAM'}</div>`
+                : q.buzz ? `<div class="mv-123-st">🔔 ${esc((s123Teams.find(x => x.id === q.buzz) || {}).name || 'Buzzer')}</div>`
+                : `<div class="mv-123-st">Buzzers ativos</div>`);
+          }
+          centralHtml = `<div class="mv-123" style="justify-content:center; padding:5% 5% 4%;">${mid}${miniBoard}</div>`;
+          setStBadge('st-badge-central', Q ? `Q${q.i + 1}` : 'Fase 1', 'b123');
+        } else if (s123Sc === 'sd') {
+          const s = s123Game.sd || {};
+          const S = sdList[s.qi] || {};
+          centralHtml = `<div class="mv-123">
+            <div class="mv-123-ph"><span>☠ MORTE SÚBITA</span></div>
+            <div class="mv-123-qcard t">${esc(S.q || 'Duelo numérico')}</div>
+            ${s.reveal ? `<div class="mv-123-ans">${esc(S.a ?? '')}</div>` : `<div class="mv-123-st">A aguardar palpites</div>`}
+          </div>`;
+          setStBadge('st-badge-central', 'Morte Súbita', 'b123');
+        } else if (s123Sc === 'whoami') {
+          const w = s123Game.who || {};
+          const wt = s123Teams.find(x => x.id === w.tid);
+          centralHtml = `<div class="mv-123" style="padding:5% 5% 4%;">
+            ${w.tid ? `<div class="mv-123-ph"><span>${esc(wt ? wt.name : '')} · ${esc(w.pname || '')}</span></div>
+              <div class="mv-123-qcard t" style="font-size:clamp(0.46rem,4.5cqw,1rem);">${(w.showId || w.result) ? esc(w.ident || '') : '??? · ' + esc(w.cat || '')}</div>
+              <div class="mv-123-st">${w.used || 0}/${w.max || 12} perguntas${w.result ? (w.result === 'win' ? ' · ✔ ACERTOU' : ' · ✘ PERDEU') : ''}</div>`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">❓ QUEM SOU EU?</div>`}
+            ${miniBoard}
+          </div>`;
+          setStBadge('st-badge-central', 'Quem sou eu', 'b123');
+        } else if (s123Sc === 'clips') {
+          const c = s123Game.clip || {};
+          const cl = clList[c.i];
+          centralHtml = `<div class="mv-123" style="padding:5% 5% 4%;">
+            ${cl ? `<div class="mv-123-ph"><span>${cl.type === 'musica' ? '🎵 MÚSICA' : '🔊 SOM'} · Pista ${c.level || 0}/3</span></div>
+              <div style="font-size:1.25rem;line-height:1;">💿</div>
+              ${c.reveal ? `<div class="mv-123-ans">${esc(cl.answer || '')}</div>` : (c.buzz ? `<div class="mv-123-st">🔔 ${esc((s123Teams.find(x => x.id === c.buzz) || {}).name || 'Buzzer')}</div>` : '')}`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">🔊 CLIPS</div>`}
+            ${miniBoard}
+          </div>`;
+          setStBadge('st-badge-central', 'Clips', 'b123');
+        } else if (s123Sc === 'scores') {
+          const sorted = s123Teams.slice().sort((a, b) => (s123Scores[b.id] || 0) - (s123Scores[a.id] || 0));
+          centralHtml = `<div class="mv-123">
+            <div class="mv-123-ph"><span>🏆 CLASSIFICAÇÃO</span></div>
+            <div class="mv-123-plates" style="width:74%;">
+              ${sorted.map((t, i) => `<div class="mv-123-plate ${s123Out[t.id] ? 'out' : ''}" style="--tc:${esc(t.color || '#35c8ff')}"><span class="nm">${i + 1}º ${esc(t.name)}</span><span class="sc">${s123Scores[t.id] || 0}</span></div>`).join('')}
+            </div>
+          </div>`;
+          setStBadge('st-badge-central', 'Placar', 'b123');
+        } else if (s123Sc === 'final') {
+          const sorted = s123Teams.slice().sort((a, b) => (s123Scores[b.id] || 0) - (s123Scores[a.id] || 0));
+          const win = sorted[0];
+          centralHtml = `<div class="mv-123">
+            <div style="font-size:1.3rem;">👑</div>
+            <div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6.5cqw,1.5rem);color:${esc(win ? win.color : '#ffd93b')};text-shadow:0 2px 6px #000;">${esc(win ? win.name : 'VENCEDORES')}</div>
+            <div class="mv-123-st">GRANDE FINAL</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Final', 'win');
+        }
+      } else if (!active) {
+        if (showHostOnCenter) {
+          centralHtml = `<div class="st-cam-center-pip" data-mv-action="hostcam" title="Alternar câmara do apresentador">
+            <div class="dot-live">● LIVE</div>
+            <div class="cam-nm">Apresentador</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Base + Cam', 'live');
+        } else {
+          setStBadge('st-badge-central', 'Fundo Base', '');
+        }
+      } else if (p === 'intro' || p === 'outro') {
+        centralHtml = `<div class="mv-aw">
+          <img class="mv-aw-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+          <div class="mv-aw-div"></div>
+          <div class="mv-aw-lbl">CATEGORIA</div>
+          <div class="mv-aw-cat">${esc(liveState.categoryName)}</div>
+          ${p === 'intro' ? '<div class="mv-aw-sub">OS NOMEADOS SÃO</div>' : ''}
+        </div>`;
+        setStBadge('st-badge-central', p === 'intro' ? 'Intro' : 'Encerr.', 'live');
+      } else if (p === 'all') {
+        const centerSlice = noms.length <= 6
+          ? noms
+          : (() => {
+              const cc = (noms.length % 2 === 0) ? 6 : 5;
+              const sc = (noms.length - cc) / 2;
+              return noms.slice(sc, sc + cc);
+            })();
+        const cw = centerSlice.length <= 1 ? '54%' : centerSlice.length === 2 ? '44%' : centerSlice.length === 4 ? '38%' : '29%';
+        centralHtml = `<div class="mv-aw" style="justify-content:space-between; padding:5% 6%;">
+          <div class="mv-aw-cat" style="font-size:clamp(0.4rem,3.2cqw,0.72rem);">${esc(liveState.categoryName)} · OS NOMEADOS</div>
+          <div class="mv-grid">
+            ${centerSlice.map(n => `<div class="mv-gcard" style="width:${cw};"><div class="mv-nom-frame"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-gname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-central', noms.length > 6 ? `Todos (${noms.length})` : `Todos`, 'live');
+      } else {
+        centralHtml = `<div class="mv-aw ${isWin ? 'win' : ''}" style="justify-content:space-between; padding:5% 6%;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <div class="mv-aw-lbl" style="color:${isWin ? '#ffe799' : '#e4bd62'};">${esc(liveState.categoryName)}</div>
+            ${isWin ? '<div class="mv-win-badge">✦ VENCEDOR ✦</div>' : ''}
+          </div>
+          <div class="mv-nom-frame"><div class="mv-nom-inner">${liveState.mediaUrl ? mvMiniMedia(liveState.mediaUrl) : 'FOTO / VÍDEO'}</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;">
+            <div class="mv-nom-name ${isWin ? 'win' : ''}">${esc(liveState.nomineeName || '—')}</div>
+            ${!isWin && noms.length > 1 ? `<div class="mv-dots">${noms.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+          </div>
+        </div>`;
+        setStBadge('st-badge-central', isWin ? 'Vencedor' : `${idx + 1}/${noms.length}`, isWin ? 'win' : 'live');
+      }
+      bodyCentral.innerHTML = centralHtml;
+    }
+
+    // Cliques diretos nas câmaras dentro da preview do palco
+    stageDeck.addEventListener('click', e => {
+      const chip = e.target.closest('[data-mv-action]');
+      if (!chip) return;
+      const action = chip.dataset.mvAction;
+      if (action === 'hostcam') toggleCam();
+      else if (action === 'winnercam') toggleWinnerCam();
+      else if (action === 'pcams') openPCamsModal();
+    });
+
+    /* ─── RENDER CONTROLOS DA CATEGORIA ─── */
+    function renderLiveArea() {
+      const active = isLive();
+      btnStopLive.disabled = !active;
+
+      if (!active) {
+        liveControls.innerHTML = `
+          ${winnerCamOn ? `<button class="btn btn-danger" id="btn-inline-wcam-idle" style="width:100%; padding:13px; margin-bottom:10px;">⏹ Desligar Câmara do Vencedor (Tela Cheia)</button>` : ''}
+          <div class="empty-box">
+            Clica numa categoria à direita (<strong>▶</strong>) para começar.<br>
+            A câmara passa automaticamente para a <strong>Sub-Lateral Direita</strong>.
+          </div>`;
+        document.getElementById('btn-inline-wcam-idle')?.addEventListener('click', toggleWinnerCam);
+        return;
+      }
+
+      const cat   = getActiveCat();
+      const noms  = cat ? cat.nominees : [];
+      const p     = liveState.phase;
+      const idx   = Number(liveState.nomineeIndex) || 0;
+
+      // Rótulo claro do botão gigante de avançar
+      let nextText = 'Avançar →';
+      if (p === 'intro') {
+        nextText = noms.length
+          ? `▶ Mostrar 1.º Nomeado: ${noms[0].name || 'Nomeado 1'}`
+          : '▶ Ir para Encerramento';
+      } else if (p === 'nominee') {
+        nextText = (idx + 1 < noms.length)
+          ? `▶ Próximo (${idx + 2}/${noms.length}): ${noms[idx + 1].name || `Nomeado ${idx + 2}`}`
+          : (noms.length > 1 ? '▶ Mostrar Todos os Candidatos' : '▶ Encerramento (Só Categoria)');
+      } else if (p === 'all') {
+        nextText = '▶ Encerramento (Só Categoria)';
+      } else {
+        nextText = '▶ Terminar e Voltar ao Fundo Base';
+      }
+
+      liveControls.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <button class="btn btn-gold big-next-btn" id="btn-next">${esc(nextText)}</button>
+
+          ${p === 'winner' || winnerCamOn ? `
+            <button class="btn ${winnerCamOn ? 'btn-danger' : 'btn-gold'}" id="btn-inline-wcam" style="width:100%; padding:13px;">
+              ${winnerCamOn ? '⏹ Desligar Câmara do Vencedor (Tela Cheia)' : '🎤 Ligar Câmara do Vencedor em Tela Cheia (Tecla V)'}
+            </button>` : ''}
+
+          <div class="secondary-controls">
+            <button class="btn btn-sm" id="btn-prev" ${p === 'intro' ? 'disabled' : ''}>← Recuar</button>
+            <button class="btn btn-sm" id="btn-intro">Intro</button>
+            <button class="btn btn-sm ${p === 'all' ? 'btn-gold' : ''}" id="btn-all">Todos (${noms.length})</button>
+            <button class="btn btn-sm" id="btn-outro">Encerramento</button>
+          </div>
+
+          ${noms.length ? `
+            <div class="nom-grid">
+              ${noms.map((n, i) => {
+                const isA = p === 'nominee' && idx === i;
+                const isW = p === 'winner'  && idx === i;
+                return `
+                  <div class="nom-row ${isA ? 'active' : ''} ${isW ? 'winner' : ''}">
+                    <div class="nom-click-area" data-go-nom="${i}">
+                      <div class="nom-num">${i + 1}</div>
+                      <div class="nom-thumb">${thumbHtml(n.mediaUrl)}</div>
+                      <div class="nom-title">${esc(n.name || `Nomeado ${i + 1}`)}</div>
+                    </div>
+                    <button class="btn nom-win-btn" data-win-nom="${i}" title="Revelar como vencedor">🏆 Vencedor</button>
+                  </div>`;
+              }).join('')}
+            </div>` : ''}
+        </div>`;
+
+      document.getElementById('btn-next')?.addEventListener('click', stepNext);
+      document.getElementById('btn-inline-wcam')?.addEventListener('click', toggleWinnerCam);
+      document.getElementById('btn-prev')?.addEventListener('click', stepPrev);
+      document.getElementById('btn-intro')?.addEventListener('click', () => cat && showIntro(cat));
+      document.getElementById('btn-all')?.addEventListener('click', () => cat && showAll(cat));
+      document.getElementById('btn-outro')?.addEventListener('click', () => cat && showOutro(cat));
+      liveControls.querySelectorAll('[data-go-nom]').forEach(el => {
+        el.addEventListener('click', () => cat && showNominee(cat, Number(el.dataset.goNom), false));
+      });
+      liveControls.querySelectorAll('[data-win-nom]').forEach(el => {
+        el.addEventListener('click', () => cat && showNominee(cat, Number(el.dataset.winNom), true));
+      });
+    }
+
+    /* ─── RENDER CATEGORIAS ─── */
+    function renderCategories() {
+      if (!categories.length) {
+        catListEl.innerHTML = `
+          <div class="empty-box">
+            Sem categorias ainda.<br>Clica em <strong>+ Nova</strong> ou em <strong>+ Exemplo</strong>.
+          </div>`;
+        return;
+      }
+
+      catListEl.innerHTML = categories.map((cat, idx) => {
+        const live = isLive() && liveState.categoryId === cat.id;
+        return `
+          <div class="cat-card ${live ? 'is-live' : ''}">
+            <div class="cat-launch" data-start="${cat.id}" title="Clicar para colocar no ar">
+              <div class="cat-play-icon">${live ? '●' : '▶'}</div>
+              <div class="cat-info">
+                <div class="cat-name">${esc(cat.name)}</div>
+                <div class="cat-meta">${cat.nominees.length} nomeado${cat.nominees.length === 1 ? '' : 's'}${live ? ' · NO AR' : ''}</div>
+              </div>
+            </div>
+            <button class="btn btn-icon" data-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
+            <button class="btn btn-icon" data-down="${idx}" ${idx === categories.length - 1 ? 'disabled' : ''} title="Descer">↓</button>
+            <button class="btn btn-sm" data-edit="${cat.id}">Editar</button>
+          </div>`;
+      }).join('');
+
+      catListEl.querySelectorAll('[data-start]').forEach(el => {
+        el.addEventListener('click', () => {
+          const cat = categories.find(c => c.id === el.dataset.start);
+          if (cat) startCategory(cat);
+        });
+      });
+      catListEl.querySelectorAll('[data-edit]').forEach(el => {
+        el.addEventListener('click', () => {
+          const cat = categories.find(c => c.id === el.dataset.edit);
+          if (cat) openModal(cat);
+        });
+      });
+      catListEl.querySelectorAll('[data-up]').forEach(el => {
+        el.addEventListener('click', () => swapOrder(Number(el.dataset.up), Number(el.dataset.up) - 1));
+      });
+      catListEl.querySelectorAll('[data-down]').forEach(el => {
+        el.addEventListener('click', () => swapOrder(Number(el.dataset.down), Number(el.dataset.down) + 1));
+      });
+    }
+
+    async function swapOrder(a, b) {
+      if (b < 0 || b >= categories.length) return;
+      const list = [...categories];
+      [list[a], list[b]] = [list[b], list[a]];
+      const updates = {};
+      list.forEach((c, i) => { updates[`${c.id}/order`] = i; });
+      await update(catsRef, updates);
+    }
+
+    /* ─── MODAL EDITOR + UPLOAD DE FOTO LOCAL ─── */
+    function openModal(cat = null) {
+      editingId = cat ? cat.id : null;
+      modalDirty = false;
+      modalSyncWarn.style.display = 'none';
+      modalTitle.textContent = cat ? `Editar · ${cat.name}` : 'Nova Categoria';
+      inputCatName.value = cat ? cat.name : '';
+      btnModalDel.style.display = cat ? 'inline-flex' : 'none';
+      draftNoms = cat && cat.nominees.length
+        ? cat.nominees.map(n => ({ name: n.name || '', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' }))
+        : [{ name: '', mediaUrl: '', mediaType: 'auto' }, { name: '', mediaUrl: '', mediaType: 'auto' }];
+      renderDraftNominees();
+      modalBackdrop.classList.add('open');
+      setTimeout(() => inputCatName.focus(), 40);
+    }
+
+    function closeModal() { modalBackdrop.classList.remove('open'); modalDirty = false; modalSyncWarn.style.display = 'none'; }
+
+    inputCatName.addEventListener('input', () => { modalDirty = true; });
+    editorNomEl.addEventListener('input', () => { modalDirty = true; });
+
+    function syncDraft() {
+      const cards = editorNomEl.querySelectorAll('.ed-nom-card');
+      draftNoms = Array.from(cards).map(c => ({
+        name: c.querySelector('[data-f="name"]').value,
+        mediaUrl: c.querySelector('[data-f="mediaUrl"]').value,
+        mediaType: 'auto'
+      }));
+    }
+
+    function renderDraftNominees() {
+      editorNomEl.innerHTML = draftNoms.map((n, i) => `
+        <div class="ed-nom-card">
+          <div class="ed-thumb">${thumbHtml(n.mediaUrl)}</div>
+          <div class="ed-inputs">
+            <input type="text" data-f="name" placeholder="Nome do nomeado ${i + 1}" value="${esc(n.name)}">
+            <div class="ed-url-row">
+              <input type="text" data-f="mediaUrl" placeholder="Cola URL (foto, .mp4, YouTube) ou carrega foto →" value="${esc(n.mediaUrl)}">
+              <button type="button" class="btn btn-sm" data-pick="${i}" title="Escolher foto do computador">📁 Foto</button>
+            </div>
+          </div>
+          <div class="ed-actions">
+            <button type="button" class="btn btn-icon" data-mup="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-icon" data-mdown="${i}" ${i === draftNoms.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger btn-icon" data-mdel="${i}">✕</button>
+          </div>
+        </div>`).join('');
+
+      editorNomEl.querySelectorAll('[data-f="mediaUrl"]').forEach((inp, i) => {
+        inp.addEventListener('change', () => {
+          const thumb = inp.closest('.ed-nom-card').querySelector('.ed-thumb');
+          thumb.innerHTML = thumbHtml(inp.value.trim());
+        });
+      });
+      editorNomEl.querySelectorAll('[data-pick]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft();
+          photoTargetIdx = Number(b.dataset.pick);
+          photoPicker.value = '';
+          photoPicker.click();
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mup]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft(); modalDirty = true;
+          const i = Number(b.dataset.mup);
+          if (i > 0) { [draftNoms[i - 1], draftNoms[i]] = [draftNoms[i], draftNoms[i - 1]]; renderDraftNominees(); }
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mdown]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft(); modalDirty = true;
+          const i = Number(b.dataset.mdown);
+          if (i < draftNoms.length - 1) { [draftNoms[i + 1], draftNoms[i]] = [draftNoms[i], draftNoms[i + 1]]; renderDraftNominees(); }
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mdel]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft(); modalDirty = true;
+          draftNoms.splice(Number(b.dataset.mdel), 1);
+          renderDraftNominees();
+        });
+      });
+    }
+
+    // Comprime imagem local para caber rápido no Firebase RTDB (max 1080px, JPEG 82%)
+    photoPicker.addEventListener('change', () => {
+      const file = photoPicker.files?.[0];
+      if (!file || photoTargetIdx < 0) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1080;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width  = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          draftNoms[photoTargetIdx].mediaUrl = canvas.toDataURL('image/jpeg', 0.82);
+          modalDirty = true;
+          renderDraftNominees();
+          showToast('Foto carregada!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-new-cat').addEventListener('click', () => openModal(null));
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-modal-cancel').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+    document.getElementById('btn-add-nominee').addEventListener('click', () => {
+      syncDraft(); modalDirty = true;
+      draftNoms.push({ name: '', mediaUrl: '', mediaType: 'auto' });
+      renderDraftNominees();
+    });
+
+    btnModalDel.addEventListener('click', async () => {
+      if (!editingId) return;
+      const cat = categories.find(c => c.id === editingId);
+      if (!cat || !confirm(`Apagar a categoria "${cat.name}"?`)) return;
+      if (isLive() && liveState.categoryId === cat.id) await stopLive();
+      await remove(ref(db, `awards/categories/${cat.id}`));
+      closeModal();
+      showToast('Categoria apagada');
+    });
+
+    document.getElementById('btn-modal-save').addEventListener('click', async () => {
+      syncDraft();
+      const name = inputCatName.value.trim();
+      if (!name) { showToast('Escreve o nome da categoria'); inputCatName.focus(); return; }
+      const nominees = draftNoms
+        .map(n => ({ name: n.name.trim(), mediaUrl: n.mediaUrl.trim(), mediaType: 'auto' }))
+        .filter(n => n.name || n.mediaUrl);
+      const id = editingId || ('cat_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      const existing = categories.find(c => c.id === id);
+      const order = existing ? existing.order : categories.length;
+      await set(ref(db, `awards/categories/${id}`), { id, name, order, nominees });
+      if (isLive() && liveState.categoryId === id) {
+        await runTransaction(liveRef, cur => {
+          if (!cur || !cur.active || cur.categoryId !== id) return;
+          const next = { ...cur, categoryName: name, totalNominees: nominees.length, updatedAt: nowServer() };
+          if (cur.phase === 'nominee' || cur.phase === 'winner') {
+            if (!nominees.length) {
+              next.phase = 'intro'; next.nomineeIndex = 0; next.nomineeName = ''; next.mediaUrl = '';
+            } else {
+              const clamped = Math.min(Math.max(0, Number(cur.nomineeIndex) || 0), nominees.length - 1);
+              next.nomineeIndex = clamped;
+              next.nomineeName = nominees[clamped].name || `Nomeado ${clamped + 1}`;
+              next.mediaUrl = nominees[clamped].mediaUrl || '';
+              next.mediaType = nominees[clamped].mediaType || 'auto';
+            }
+          }
+          return next;
+        });
+      }
+      closeModal();
+      showToast(`"${name}" guardada!`);
+    });
+
+    document.getElementById('btn-sample').addEventListener('click', async () => {
+      const id = 'cat_' + Date.now().toString(36);
+      await set(ref(db, `awards/categories/${id}`), {
+        id,
+        name: 'JOGO DO ANO',
+        order: categories.length,
+        nominees: [
+          { name: 'RESIDENT EVIL REQUIEM', mediaUrl: '', mediaType: 'auto' },
+          { name: 'GRAND THEFT AUTO VI',   mediaUrl: '', mediaType: 'auto' },
+          { name: 'MONSTER HUNTER WILDS',  mediaUrl: '', mediaType: 'auto' }
+        ]
+      });
+      showToast('Exemplo "Jogo do Ano" criado!');
+    });
+
+    /* ─── ATALHOS DE TECLADO ─── */
+    document.addEventListener('keydown', e => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+        return;
+      }
+      if (modalBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (pCamsModal.classList.contains('open')) {
+        if (e.key === 'Escape') closePCamsModal();
+        return;
+      }
+      if (spModal.classList.contains('open')) {
+        if (e.key === 'Escape') closeSponsorsModal();
+        return;
+      }
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'c') { toggleCam(); return; }
+      if (k === 'j') { togglePlayersCams(); return; }
+      if (modo123 || prep123Open) return;
+      if (k === 'v') { toggleWinnerCam(); return; }
+      if (!isLive()) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stepNext(); }
+      else if (e.key === 'ArrowLeft')              { e.preventDefault(); stepPrev(); }
+      else if (e.key === 'Escape')                 { stopLive(); }
+      else if (k >= '1' && k <= '9') {
+        const cat = getActiveCat();
+        const idx = Number(k) - 1;
+        if (cat && cat.nominees[idx]) showNominee(cat, idx, false);
+      }
+    });
+  </script>
+</body>
+</html>
