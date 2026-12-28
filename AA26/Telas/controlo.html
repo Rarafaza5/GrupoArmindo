@@ -6,7 +6,7 @@
   <title>Controlo — Armindo Awards '26</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@200;300;400;600;700&family=Nunito:wght@700;800;900&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg:        #07060a;
@@ -77,19 +77,25 @@
     .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
 
     /* Botões rápidos de Câmara no topo */
-    #cam-btn, #winner-cam-btn {
+    #cam-btn, #winner-cam-btn, #players-cam-btn {
       display: inline-flex; align-items: center; gap: 10px;
       padding: 8px 14px; border-radius: 12px;
       background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
       font-size: 0.86rem; font-weight: 700;
       transition: all 0.25s ease;
     }
-    #cam-btn:hover:not(:disabled), #winner-cam-btn:hover:not(:disabled) { border-color: var(--border-hi); }
+    #cam-btn:hover:not(:disabled), #winner-cam-btn:hover:not(:disabled), #players-cam-btn:hover:not(:disabled) { border-color: var(--border-hi); }
     #cam-btn.on, #winner-cam-btn.on {
       background: rgba(229, 184, 75, 0.18);
       border-color: var(--gold-hi);
       color: var(--gold-hi);
       box-shadow: 0 0 20px rgba(229, 184, 75, 0.22);
+    }
+    #players-cam-btn.on {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.25);
     }
     #winner-cam-btn.on {
       background: rgba(239, 68, 68, 0.2);
@@ -97,17 +103,38 @@
       color: #fecaca;
       box-shadow: 0 0 22px rgba(239, 68, 68, 0.28);
     }
-    #cam-btn:disabled, #winner-cam-btn:disabled { opacity: 0.45; cursor: wait; }
+    #cam-btn:disabled, #winner-cam-btn:disabled, #players-cam-btn:disabled { opacity: 0.45; cursor: wait; }
     .cam-dot {
       width: 10px; height: 10px; border-radius: 50%;
       background: rgba(255,255,255,0.28);
       transition: all 0.25s ease;
     }
-    #cam-btn.on .cam-dot, #winner-cam-btn.on .cam-dot {
+    #cam-btn.on .cam-dot, #winner-cam-btn.on .cam-dot, #players-cam-btn.on .cam-dot {
       background: #ef4444;
       box-shadow: 0 0 10px #ef4444;
       animation: pulse 1.3s infinite;
     }
+    #players-cam-btn.on .cam-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Lista de 4 câmaras dos jogadores (modal) */
+    .pcam-modal-list { display: flex; flex-direction: column; gap: 10px; }
+    .pcam-row {
+      background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-left: 4px solid var(--pc, var(--gold));
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .pcam-row-info { min-width: 180px; flex: 1; }
+    .pcam-row-title { font-weight: 800; font-size: 0.96rem; color: #fff; }
+    .pcam-row-sub { font-size: 0.78rem; color: var(--muted); }
+    .pcam-row-url { font-size: 0.74rem; color: var(--cyan); word-break: break-all; margin-top: 3px; }
+    .pcam-row-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cam-dest-tag {
       font-size: 0.74rem; font-weight: 600;
       padding: 2px 8px; border-radius: 6px;
@@ -469,6 +496,567 @@
       border: 1px dashed rgba(229, 184, 75, 0.25); border-radius: 12px;
       color: var(--muted); font-size: 0.9rem;
     }
+
+    /* ─── MODO 1-2-3 (BOTÃO + CONSOLA INTEGRADA) ─── */
+    .mode123-group {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    #mode123-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 12px;
+      background: linear-gradient(135deg, #2347d8, #e0399f);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff; font-size: 0.88rem; font-weight: 800;
+      box-shadow: 0 4px 18px rgba(224, 57, 159, 0.35);
+      transition: transform 0.14s ease, filter 0.2s ease, box-shadow 0.25s ease;
+    }
+    #mode123-btn:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    #mode123-btn:active:not(:disabled) { transform: scale(0.97); }
+    #mode123-btn.active {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #fecaca;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+      animation: pulse123Btn 1.8s infinite;
+    }
+    @keyframes pulse123Btn {
+      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.4); }
+      50%      { box-shadow: 0 0 28px rgba(255, 217, 59, 0.65); }
+    }
+    #prep123-btn {
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.85rem; color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    #prep123-btn:hover { border-color: #35e0ff; color: #fff; }
+
+    body.mode-123-open { padding-bottom: 14px; }
+    body.mode-123-open main { display: none; }
+
+    #workspace-123 {
+      display: none;
+      max-width: 1400px;
+      margin: 0 auto;
+      height: calc(100vh - 108px);
+      min-height: 540px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #workspace-123.open { display: flex; }
+
+    .ws123-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(27,63,214,0.88), rgba(140,16,98,0.85));
+      border: 1.5px solid rgba(255,255,255,0.35);
+      box-shadow: 0 8px 28px rgba(0, 0, 40, 0.55);
+    }
+    .ws123-bar.prep {
+      background: linear-gradient(90deg, rgba(20,24,48,0.95), rgba(38,24,58,0.95));
+      border-color: var(--border-hi);
+    }
+    .ws123-status {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      letter-spacing: 1.4px; text-transform: uppercase;
+      color: #fff;
+    }
+    .ws123-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #ffd93b; box-shadow: 0 0 10px #ffd93b;
+      animation: pulse 1.2s infinite;
+    }
+    .ws123-bar.prep .ws123-dot {
+      background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation: none;
+    }
+    .ws123-tabs {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.28); padding: 4px; border-radius: 11px;
+    }
+    .ws123-tab {
+      padding: 7px 14px; border-radius: 8px; border: 0;
+      background: transparent; color: rgba(255,255,255,0.72);
+      font-size: 0.85rem; font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .ws123-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .ws123-tab.active {
+      background: #fff; color: #1b3fd6;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .ws123-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ws123-frames {
+      position: relative;
+      flex: 1; min-height: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.25);
+      background: #070d52;
+      box-shadow: 0 16px 46px rgba(0,0,0,0.65);
+    }
+    .ws123-frames iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: 0; display: none;
+    }
+    .ws123-frames iframe.active { display: block; }
+
+    /* ═══════════════════════════════════════════════
+       MULTIVIEW DO PALCO COMPLETO (5 TELAS 1:1)
+    ═══════════════════════════════════════════════ */
+    #stage-deck {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #13111a, #0b0a10);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 18px 15px;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.5);
+      transition: padding 0.25s ease, margin 0.25s ease, max-width 0.25s ease;
+    }
+    body.mode-123-open #stage-deck {
+      max-width: 1400px;
+      margin-bottom: 12px;
+      padding: 9px 14px 11px;
+    }
+    body.mode-123-open #workspace-123 {
+      height: calc(100vh - 300px);
+      min-height: 400px;
+    }
+    body.mode-123-open.stage-collapsed #workspace-123 {
+      height: calc(100vh - 165px);
+    }
+
+    .stage-deck-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px;
+    }
+    .stage-deck-left {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .stage-deck-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .stage-mode-pill {
+      padding: 3px 11px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--muted);
+    }
+    .stage-mode-pill.awards { background: rgba(229,184,75,0.16); border-color: var(--gold); color: var(--gold-hi); }
+    .stage-mode-pill.winner { background: linear-gradient(90deg,#a67824,#ffe799,#c68f22); border-color: transparent; color: #161004; }
+    .stage-mode-pill.speech { background: rgba(239,68,68,0.22); border-color: #f87171; color: #fecaca; }
+    .stage-mode-pill.m123   { background: linear-gradient(135deg,#2347d8,#e0399f); border-color: rgba(255,255,255,0.4); color: #fff; }
+
+    .stage-deck-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    #stage-cams-summary {
+      font-size: 0.74rem; font-weight: 600; color: var(--muted);
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    #stage-cams-summary b { color: var(--text); font-weight: 700; }
+
+    .stage-bay {
+      margin-top: 12px;
+      padding: 10px 10px 12px;
+      border-radius: 13px;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(229,184,75,0.08), transparent 72%),
+        #050408;
+      border: 1px solid rgba(255,255,255,0.06);
+      overflow-x: auto;
+    }
+    #stage-deck.collapsed .stage-bay { display: none; }
+    #stage-deck.is-123-bay .stage-bay {
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 100%, rgba(53,224,255,0.12), transparent 72%),
+        #040724;
+    }
+    .stage-bay-inner {
+      max-width: 920px;
+      min-width: 580px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.432fr 0.432fr 1.7778fr 0.432fr 0.432fr;
+      gap: 10px;
+      align-items: stretch;
+      transition: max-width 0.25s ease;
+    }
+    body.mode-123-open .stage-bay-inner {
+      max-width: 620px;
+      gap: 8px;
+    }
+
+    .st-col {
+      display: flex; flex-direction: column; gap: 5px; min-width: 0;
+    }
+    .st-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 0 2px;
+      min-height: 18px;
+    }
+    .st-label {
+      font-size: 0.58rem; font-weight: 800; letter-spacing: 0.7px;
+      text-transform: uppercase; color: rgba(246,244,239,0.68);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .st-head-right {
+      display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0;
+    }
+    .st-badge {
+      font-size: 0.5rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase;
+      padding: 1px 5px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.55);
+      white-space: nowrap;
+    }
+    .st-badge.live   { background: rgba(229,184,75,0.22); color: var(--gold-hi); }
+    .st-badge.win    { background: #f5d576; color: #161004; }
+    .st-badge.speech { background: #ef4444; color: #fff; }
+    .st-badge.b123   { background: #e0399f; color: #fff; }
+    .st-open {
+      color: rgba(255,255,255,0.45); text-decoration: none;
+      font-size: 0.68rem; line-height: 1; padding: 1px 3px; border-radius: 4px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .st-open:hover { color: #fff; background: rgba(255,255,255,0.12); }
+
+    .st-screen {
+      position: relative;
+      width: 100%;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.72), 0 0 14px rgba(229,184,75,0.06);
+      container-type: inline-size;
+    }
+    .st-screen.vert { aspect-ratio: 1080 / 2500; }
+    .st-screen.wide { aspect-ratio: 16 / 9; }
+    .st-col.is-win .st-screen { border-color: rgba(245,213,118,0.65); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(245,213,118,0.28); }
+    .st-col.is-123 .st-screen { border-color: rgba(53,224,255,0.55); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(53,224,255,0.2); }
+
+    .st-bg {
+      position: absolute; inset: 0;
+      background-position: center; background-size: cover; background-repeat: no-repeat;
+    }
+    .st-bg.mirror { transform: scaleX(-1); }
+    .st-layer {
+      position: absolute; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Awards mini views */
+    .mv-aw {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 58% at 50% -6%, rgba(218,165,65,0.36), transparent 72%),
+        radial-gradient(ellipse 80% 24% at 50% 102%, rgba(196,145,55,0.22), transparent 72%),
+        #040302;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6% 7%; text-align: center; gap: 3%;
+    }
+    .mv-aw.win {
+      background:
+        repeating-conic-gradient(from 0deg at 50% 48%, rgba(255,215,102,0.11) 0 10deg, transparent 10deg 26deg),
+        radial-gradient(ellipse 68% 66% at 50% -4%, rgba(255,215,102,0.55), transparent 76%),
+        #050301;
+    }
+    .mv-aw-logo { width: 32%; max-width: 140px; height: auto; filter: drop-shadow(0 2px 8px rgba(235,190,80,0.25)); }
+    .mv-aw-logo.v { width: 72%; }
+    .mv-aw-div { width: 44%; height: 1px; background: linear-gradient(90deg, transparent, #e5b84b, transparent); flex-shrink: 0; }
+    .mv-aw-lbl { font-family: 'Montserrat', sans-serif; font-size: clamp(0.32rem, 2.2cqw, 0.56rem); letter-spacing: 0.28em; color: rgba(214,185,116,0.75); text-transform: uppercase; }
+    .mv-aw-cat { font-family: 'Montserrat', sans-serif; font-weight: 400; font-size: clamp(0.45rem, 4.6cqw, 1.05rem); letter-spacing: 0.16em; color: #ffe799; text-transform: uppercase; line-height: 1.15; max-width: 96%; overflow: hidden; text-overflow: ellipsis; }
+    .mv-aw-cat.v { font-size: clamp(0.38rem, 8.5cqw, 0.62rem); }
+    .mv-aw-sub { font-family: 'Montserrat', sans-serif; font-size: clamp(0.3rem, 2.1cqw, 0.52rem); letter-spacing: 0.28em; color: rgba(214,185,116,0.72); text-transform: uppercase; }
+    .mv-win-badge {
+      font-family: 'Montserrat', sans-serif; font-weight: 800;
+      font-size: clamp(0.32rem, 2.3cqw, 0.52rem);
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: #161004; background: linear-gradient(90deg,#b88424,#ffe89e,#d4a030);
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .mv-win-badge.v { font-size: clamp(0.3rem, 7cqw, 0.48rem); padding: 2px 5px; }
+    .mv-nom-frame {
+      width: 66%; aspect-ratio: 16 / 9; padding: 2px; border-radius: 6px;
+      background: linear-gradient(135deg,#6e4e18,#f5d87e,#a67824,#ffe799);
+      overflow: hidden; flex-shrink: 0;
+    }
+    .mv-nom-frame.v { width: 92%; }
+    .mv-nom-inner {
+      width: 100%; height: 100%; border-radius: 4px; background: #0c0907;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 0.42rem; color: rgba(255,255,255,0.4); letter-spacing: 0.14em; font-weight: 700;
+    }
+    .mv-nom-inner img { width: 100%; height: 100%; object-fit: contain; }
+    .mv-nom-name {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.42rem, 3.6cqw, 0.85rem);
+      letter-spacing: 0.14em; text-transform: uppercase; color: #fff;
+      max-width: 96%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-nom-name.win { color: #ffe799; font-weight: 600; }
+    .mv-dots { display: flex; gap: 3px; }
+    .mv-dots i { width: 4px; height: 4px; border-radius: 50%; background: rgba(229,184,75,0.28); display: block; }
+    .mv-dots i.on { width: 10px; border-radius: 99px; background: #f5d576; }
+
+    .mv-grid {
+      width: 100%; flex: 1; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; align-content: center; gap: 3% 2.5%;
+    }
+    .mv-gcard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .mv-gcard .mv-nom-frame { width: 100%; border-radius: 4px; padding: 1.5px; }
+    .mv-gname {
+      font-family: 'Montserrat', sans-serif; font-size: clamp(0.28rem, 2cqw, 0.48rem);
+      color: rgba(255,255,255,0.9); text-transform: uppercase; letter-spacing: 0.08em;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-side-list {
+      width: 100%; flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4%;
+    }
+    .mv-scard { width: 92%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .mv-sname {
+      font-family: 'Montserrat', sans-serif; font-size: clamp(0.28rem, 7.5cqw, 0.46rem);
+      color: rgba(255,255,255,0.9); text-transform: uppercase; text-align: center;
+      max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* 1-2-3 mini views */
+    .mv-123 {
+      position: absolute; inset: 0;
+      background:
+        repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,0.08) 0 6deg, transparent 6deg 18deg),
+        radial-gradient(ellipse at 50% 35%, #4a74ff 0%, #1b3fd6 38%, #070d52 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6% 6%; text-align: center; gap: 4%; overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+    }
+    .mv-123.curtains {
+      background: repeating-linear-gradient(90deg, #4a0410 0%, #9c1128 8%, #d93b52 12%, #9c1128 16%, #4a0410 22%);
+      border-top: 6px solid #6e0b1d;
+    }
+    .mv-123.dim-bg > * { opacity: 0.22; }
+    .mv-123.push-bot { justify-content: flex-end; padding-bottom: 10%; }
+    .mv-123-logo { width: 52%; max-width: 120px; height: auto; filter: drop-shadow(0 2px 6px rgba(0,10,90,0.6)); }
+    .mv-123-logo.v { width: 78%; }
+    .mv-123-digits {
+      display: flex; flex-direction: column; align-items: center; line-height: 0.88;
+      font-family: 'Lilita One', sans-serif; font-size: clamp(1rem, 36cqw, 2.5rem);
+      text-shadow: 0 2px 0 #0a1c86;
+    }
+    .mv-123-digits .d1 { color: #ff6fc0; }
+    .mv-123-digits .d2 { color: #ffd93b; }
+    .mv-123-digits .d3 { color: #35e0ff; }
+    .mv-123-bot { max-height: 36%; max-width: 78%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,10,90,0.6)); }
+    .mv-123-ph {
+      transform: skewX(-10deg);
+      background: linear-gradient(#ffa6df,#e0399f);
+      border: 1.5px solid #fff; border-radius: 5px;
+      padding: 2px 7px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.32rem, 8.5cqw, 0.56rem); color: #fff; line-height: 1.1;
+      max-width: 94%;
+    }
+    .mv-123-ph span { display: block; transform: skewX(10deg); }
+    .mv-123-st {
+      background: linear-gradient(#ffe86a,#f0a800); border: 1px solid #fff; border-radius: 6px;
+      padding: 2px 6px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.28rem, 7cqw, 0.48rem); color: #4a3000; max-width: 94%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-123-plates { width: 100%; display: flex; flex-direction: column; gap: 3px; }
+    .mv-123-plate {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 2px 4px; border-radius: 4px;
+      background: var(--tc, #35c8ff); border: 1px solid #fff;
+      font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.28rem, 6.8cqw, 0.48rem);
+    }
+    .mv-123-plate.hot { box-shadow: 0 0 0 1.5px #ffd93b, 0 0 8px #ffd93b; }
+    .mv-123-plate.out { opacity: 0.42; filter: grayscale(1); }
+    .mv-123-plate .sc { background: #0a0a14; color: #ffb000; padding: 0 3px; border-radius: 2px; }
+    .mv-123-plate .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mv-123-qcard {
+      background: linear-gradient(#fff,#e2ebff); color: #10198a;
+      border: 2px solid #ff8fd0; border-radius: 8px;
+      padding: 4px 8px; width: 88%;
+      font-family: 'Lilita One', sans-serif; font-size: clamp(0.36rem, 3.1cqw, 0.72rem);
+      line-height: 1.15; max-height: 46%; overflow: hidden;
+    }
+    .mv-123-qcard.t { border-color: #ffd93b; }
+    .mv-123-ans {
+      background: linear-gradient(#78f08f,#16a043); color: #073d12;
+      border: 1.5px solid #fff; border-radius: 5px;
+      padding: 1px 8px; font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.32rem, 2.6cqw, 0.62rem); max-width: 84%;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .mv-123-mini-board {
+      width: 92%; display: flex; gap: 4px; justify-content: center;
+      margin-top: auto;
+    }
+    .mv-123-mp {
+      flex: 1; max-width: 90px; border-radius: 4px;
+      background: var(--tc,#35c8ff); border: 1px solid #fff;
+      padding: 1px 3px; font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.26rem, 2cqw, 0.44rem);
+      display: flex; align-items: center; justify-content: space-between; gap: 2px;
+      overflow: hidden;
+    }
+    .mv-123-mp.hot { box-shadow: 0 0 0 1.5px #ffd93b; }
+    .mv-123-mp.out { opacity: 0.4; filter: grayscale(1); }
+    .mv-123-mp span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mv-123-mp .sc { background: #0a0a14; color: #ffb000; padding: 0 3px; border-radius: 2px; }
+
+    /* Camera PIP overlays inside multiview */
+    .st-cams-stack {
+      position: absolute; inset: 0; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4%; padding: 6% 6%;
+      pointer-events: none;
+    }
+    .st-cam-chip {
+      pointer-events: auto;
+      cursor: pointer;
+      width: 90%; aspect-ratio: 16 / 9;
+      border-radius: 5px;
+      background: rgba(10, 12, 22, 0.92);
+      border: 1.5px solid var(--pc, #e5b84b);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--pc, #e5b84b) 45%, transparent), 0 4px 10px rgba(0,0,0,0.75);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2px 3px; text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .st-cam-chip:hover { transform: scale(1.06); }
+    .st-cam-chip.hot { border-color: #ffd93b; box-shadow: 0 0 0 2px #ffd93b, 0 0 14px #ffd93b; }
+    .st-cam-chip .dot-live {
+      font-size: clamp(0.28rem, 6.2cqw, 0.44rem); font-weight: 900; color: #f87171;
+      letter-spacing: 0.08em; line-height: 1;
+    }
+    .st-cam-chip .cam-nm {
+      font-size: clamp(0.28rem, 6.8cqw, 0.48rem); font-weight: 800; color: #fff;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      line-height: 1.15; margin-top: 1px;
+    }
+    .st-cam-center-pip {
+      position: absolute; left: 58%; top: 28%; width: 34%; aspect-ratio: 16 / 9;
+      z-index: 6; pointer-events: auto; cursor: pointer;
+      border-radius: 5px;
+      background: rgba(10, 12, 22, 0.92);
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 12px rgba(255,215,0,0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .st-cam-center-pip .dot-live { font-size: clamp(0.28rem, 2cqw, 0.46rem); font-weight: 900; color: #f87171; }
+    .st-cam-center-pip .cam-nm   { font-size: clamp(0.28rem, 2.2cqw, 0.5rem); font-weight: 800; color: #fff; }
+    .st-cam-full {
+      position: absolute; inset: 0; z-index: 8;
+      pointer-events: auto; cursor: pointer;
+      background: radial-gradient(circle at 50% 42%, rgba(239,68,68,0.28), #070507 76%);
+      border: 2px solid rgba(245,213,118,0.65);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3%;
+      text-align: center;
+    }
+    .st-cam-full .lt {
+      position: absolute; left: 4%; bottom: 6%;
+      text-align: left; padding: 3px 8px;
+      border-left: 2.5px solid #f0c95c;
+      background: rgba(10,8,5,0.85);
+      border-radius: 0 4px 4px 0;
+    }
+    .st-cam-full .lt small { display: block; font-size: clamp(0.25rem, 1.8cqw, 0.44rem); color: #f0c95c; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; }
+    .st-cam-full .lt b { display: block; font-size: clamp(0.32rem, 2.6cqw, 0.62rem); color: #fff; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* Faixa de Coreografia (Palco Vivo) no Multiview */
+    .stage-fx-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .stage-fx-lbl {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 1.4px;
+      text-transform: uppercase; color: var(--muted); margin-right: 4px;
+    }
+    .fx-btn {
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(229,184,75,0.3);
+      background: rgba(255,255,255,0.04);
+      color: var(--text); font-size: 0.72rem; font-weight: 700;
+      transition: all 0.18s ease;
+    }
+    .fx-btn:hover { border-color: var(--gold-hi); background: rgba(229,184,75,0.16); color: var(--gold-hi); transform: translateY(-1px); }
+    .fx-btn:active { transform: scale(0.96); }
+    .fx-btn.neon { border-color: rgba(53,224,255,0.38); }
+    .fx-btn.neon:hover { border-color: #ff6fc0; background: linear-gradient(135deg, rgba(35,71,216,0.35), rgba(224,57,159,0.35)); color: #fff; }
+    #stage-deck.collapsed .stage-fx-bar { display: none; }
+
+    /* Feixe visual sincronizado sobre as 5 mini-telas do Multiview */
+    .stage-bay-inner { position: relative; }
+    .stage-bay-wave {
+      position: absolute; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; border-radius: 8px;
+    }
+    .mv-sweep {
+      position: absolute; top: 0; bottom: 0; width: 16%;
+      background: linear-gradient(90deg, transparent, rgba(245,210,115,0.35) 35%, rgba(255,250,224,0.85) 50%, rgba(245,210,115,0.35) 65%, transparent);
+      mix-blend-mode: screen;
+      animation: mvSweepLR 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .mv-sweep.rl { animation-name: mvSweepRL; }
+    .mv-sweep.neon {
+      background: linear-gradient(90deg, transparent, rgba(255,61,168,0.65) 28%, rgba(255,217,59,0.82) 50%, rgba(53,224,255,0.72) 72%, transparent);
+    }
+    .mv-sweep.half-l { animation: mvConvL 1.2s ease-out forwards; }
+    .mv-sweep.half-r { animation: mvConvR 1.2s ease-out forwards; }
+    .mv-sweep.burst-l { animation: mvBurstL 1.1s ease-out forwards; }
+    .mv-sweep.burst-r { animation: mvBurstR 1.1s ease-out forwards; }
+    @keyframes mvSweepLR { from { left: -18%; opacity: 0.9; } to { left: 102%; opacity: 0.1; } }
+    @keyframes mvSweepRL { from { left: 102%; opacity: 0.9; } to { left: -18%; opacity: 0.1; } }
+    @keyframes mvConvL { from { left: -12%; opacity: 0.85; } to { left: 42%; opacity: 0; } }
+    @keyframes mvConvR { from { left: 96%; opacity: 0.85; } to { left: 42%; opacity: 0; } }
+    @keyframes mvBurstL { from { left: 42%; opacity: 0.95; } to { left: -16%; opacity: 0; } }
+    @keyframes mvBurstR { from { left: 42%; opacity: 0.95; } to { left: 102%; opacity: 0; } }
+    .mv-dim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: rgba(2, 1, 1, 0.56);
+    }
+    .mv-dim.deep {
+      background: rgba(2, 1, 1, 0.78);
+      animation: mvHeartbeat 2.2s ease-in-out infinite;
+    }
+    @keyframes mvHeartbeat {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(255,214,102,0); }
+      10%      { box-shadow: inset 0 0 24px rgba(255,214,102,0.52); }
+      22%      { box-shadow: inset 0 0 18px rgba(255,214,102,0.38); }
+      40%      { box-shadow: inset 0 0 0 rgba(255,214,102,0); }
+    }
+    .mv-halo {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 95% 65% at 50% -4%, rgba(255,218,108,0.62) 0%, rgba(205,145,38,0.26) 46%, transparent 80%),
+        radial-gradient(ellipse 100% 42% at 50% 104%, rgba(242,185,68,0.54) 0%, transparent 74%);
+      mix-blend-mode: screen;
+    }
+    .mv-spark-jet {
+      position: absolute; bottom: 0; width: 4px; height: 0;
+      border-radius: 99px 99px 0 0;
+      background: linear-gradient(0deg, #fffbe6 0%, #ffd059 42%, rgba(229,164,40,0.4) 80%, transparent 100%);
+      box-shadow: 0 0 10px rgba(255,212,96,0.9);
+      transform: translateX(-50%);
+      animation: mvSparkRise 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes mvSparkRise {
+      0%   { height: 0; opacity: 0; }
+      18%  { height: 58%; opacity: 1; }
+      55%  { height: 48%; opacity: 0.9; }
+      100% { height: 12%; opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -479,10 +1067,20 @@
       <span class="brand-tag">Controlo</span>
     </div>
     <div class="top-right">
+      <div class="mode123-group">
+        <button id="mode123-btn" title="Transformar todo o palco e jogar 1-2-3">
+          <span>🎲 Jogar 1-2-3</span>
+        </button>
+        <button id="prep123-btn" title="Preparar / Configurar o 1-2-3 antes de ir para o ar">⚙</button>
+      </div>
       <button id="cam-btn" disabled title="Atalho: tecla C">
         <span class="cam-dot"></span>
         <span id="cam-btn-text">Câmara: A ligar…</span>
         <span class="cam-dest-tag" id="cam-dest">Central</span>
+      </button>
+      <button id="players-cam-btn" disabled title="Câmaras dos 4 Jogadores nas Sub-Laterais (Atalho: tecla J)">
+        <span class="cam-dot"></span>
+        <span id="players-cam-text">🎮 Jogadores: Off</span>
       </button>
       <button id="winner-cam-btn" disabled title="Discurso do Vencedor em Tela Cheia (Atalho: tecla V)">
         <span class="cam-dot"></span>
@@ -492,18 +1090,117 @@
     </div>
   </header>
 
+  <!-- MULTIVIEW SINCRONIZADO DO PALCO COMPLETO (5 TELAS) -->
+  <section id="stage-deck" aria-label="Vista Geral do Palco">
+    <div class="stage-deck-head">
+      <div class="stage-deck-left">
+        <span class="stage-deck-title">🎭 Palco ao Vivo · 5 Telas</span>
+        <span class="stage-mode-pill" id="stage-global-mode">Fundo Base</span>
+      </div>
+      <div class="stage-deck-right">
+        <div id="stage-cams-summary"></div>
+        <button type="button" class="btn btn-sm" id="btn-toggle-stage" style="padding:4px 10px; font-size:0.74rem;">▾ Minimizar</button>
+      </div>
+    </div>
+
+    <div class="stage-bay">
+      <div class="stage-bay-inner">
+        <!-- Sub-Lateral Esquerda -->
+        <div class="st-col" id="st-col-sub-esq">
+          <div class="st-head">
+            <span class="st-label">Sub-Esq</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-sub-esq">Idle</span>
+              <a class="st-open" href="tela-sublateral-esq.html" target="_blank" title="Abrir Tela Sub-Lateral Esquerda">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Sub%20lateral.png');"></div>
+            <div class="st-layer" id="st-body-sub-esq"></div>
+          </div>
+        </div>
+
+        <!-- Lateral Esquerda -->
+        <div class="st-col" id="st-col-lat-esq">
+          <div class="st-head">
+            <span class="st-label">Lat-Esq</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-lat-esq">Idle</span>
+              <a class="st-open" href="tela-lateral-esq.html" target="_blank" title="Abrir Tela Lateral Esquerda">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Lateral%20Esquerdo.png');"></div>
+            <div class="st-layer" id="st-body-lat-esq"></div>
+          </div>
+        </div>
+
+        <!-- Tela Central -->
+        <div class="st-col" id="st-col-central">
+          <div class="st-head">
+            <span class="st-label">Tela Central (16:9)</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-central">Idle</span>
+              <a class="st-open" href="tela-central.html" target="_blank" title="Abrir Tela Central">↗</a>
+            </span>
+          </div>
+          <div class="st-screen wide">
+            <div class="st-bg" style="background-image:url('fundos/Central.png');"></div>
+            <div class="st-layer" id="st-body-central"></div>
+          </div>
+        </div>
+
+        <!-- Lateral Direita -->
+        <div class="st-col" id="st-col-lat-dir">
+          <div class="st-head">
+            <span class="st-label">Lat-Dir</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-lat-dir">Idle</span>
+              <a class="st-open" href="tela-lateral-dir.html" target="_blank" title="Abrir Tela Lateral Direita">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg" style="background-image:url('fundos/Lateral%20Direito.png');"></div>
+            <div class="st-layer" id="st-body-lat-dir"></div>
+          </div>
+        </div>
+
+        <!-- Sub-Lateral Direita -->
+        <div class="st-col" id="st-col-sub-dir">
+          <div class="st-head">
+            <span class="st-label">Sub-Dir</span>
+            <span class="st-head-right">
+              <span class="st-badge" id="st-badge-sub-dir">Idle</span>
+              <a class="st-open" href="tela-sublateral-dir.html" target="_blank" title="Abrir Tela Sub-Lateral Direita">↗</a>
+            </span>
+          </div>
+          <div class="st-screen vert">
+            <div class="st-bg mirror" style="background-image:url('fundos/Sub%20lateral.png');"></div>
+            <div class="st-layer" id="st-body-sub-dir"></div>
+          </div>
+        </div>
+
+        <div class="stage-bay-wave" id="stage-bay-wave"></div>
+      </div>
+    </div>
+
+    <div class="stage-fx-bar">
+      <span class="stage-fx-lbl">✨ Coreografia do Palco (5 Telas):</span>
+      <button type="button" class="fx-btn" data-palco-fx="wave_gold">🌊 Vaga de Luz</button>
+      <button type="button" class="fx-btn" data-palco-fx="converge_gold">✨ Convergência</button>
+      <button type="button" class="fx-btn" data-palco-fx="sparks_gold">🔥 Fontes de Faíscas</button>
+      <button type="button" class="fx-btn" data-palco-fx="burst_center">💥 Supernova</button>
+      <button type="button" class="fx-btn" data-palco-fx="confetti_gold">🎊 Chuva de Ouro</button>
+      <button type="button" class="fx-btn neon" data-palco-fx="wave_neon">⚡ Onda Néon</button>
+    </div>
+  </section>
+
   <main>
-    <!-- ESQUERDA: MONITOR + BOTÃO GIGANTE AO VIVO -->
+    <!-- ESQUERDA: BOTÃO GIGANTE AO VIVO -->
     <section class="panel">
       <div class="panel-head">
-        <div class="panel-title">No Ar Agora (Tela Central)</div>
+        <div class="panel-title">Controlo da Categoria</div>
         <button class="btn btn-danger btn-sm" id="btn-stop-live" disabled>⏹ Voltar ao Fundo (Esc)</button>
-      </div>
-
-      <!-- Mini-monitor 16:9 -->
-      <div class="monitor-wrap" id="monitor">
-        <div class="monitor-badge" id="monitor-badge">IDLE</div>
-        <div id="monitor-content" style="width:100%;height:100%;"></div>
       </div>
 
       <!-- Controlos principais -->
@@ -514,6 +1211,7 @@
         <span><kbd>←</kbd> Recuar</span>
         <span><kbd>1</kbd>–<kbd>9</kbd> Nomeado</span>
         <span><kbd>C</kbd> Câmara</span>
+        <span><kbd>J</kbd> Câm. Jogadores</span>
         <span><kbd>V</kbd> Discurso Vencedor</span>
         <span><kbd>Esc</kbd> Fundo Base</span>
       </div>
@@ -547,9 +1245,36 @@
           </a>
           <button class="btn btn-sm" id="btn-copy-winner-link" style="padding:3px 9px; font-size:0.74rem;">Copiar link</button>
         </div>
+        <button type="button" class="btn btn-sm" id="btn-open-pcams-main" style="align-self:flex-start;">
+          🎮 4 Links VDO.Ninja dos Jogadores (Sub-Laterais)
+        </button>
       </div>
     </section>
   </main>
+
+  <!-- CONSOLA INTEGRADA DO JOGO 1-2-3 -->
+  <section id="workspace-123" aria-label="Controlo do Jogo 1-2-3">
+    <div class="ws123-bar" id="ws123-bar">
+      <div class="ws123-status">
+        <span class="ws123-dot"></span>
+        <span id="ws123-status-text">🎲 Palco Transformado · Jogo 1-2-3 em Direto</span>
+      </div>
+      <div class="ws123-tabs">
+        <button type="button" class="ws123-tab active" data-tab123="cmd">🎮 Comando do Jogo (Ao Vivo)</button>
+        <button type="button" class="ws123-tab" data-tab123="setup">⚙ Configurar Duplas, Perguntas &amp; Clips</button>
+      </div>
+      <div class="ws123-actions">
+        <button type="button" class="btn btn-sm" id="btn-open-pcams-123">📹 Câmaras Jogadores (4 Links)</button>
+        <button type="button" class="btn btn-gold btn-sm" id="btn-launch123-from-prep" style="display:none;">▶ Transformar Palco e Jogar Agora</button>
+        <button type="button" class="btn btn-sm" id="btn-close-prep123" style="display:none;">↩ Voltar aos Awards</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-exit123">⏹ Encerrar 1-2-3 e Restaurar Palco</button>
+      </div>
+    </div>
+    <div class="ws123-frames">
+      <iframe id="frame123-cmd" class="active" src="about:blank" allow="autoplay; clipboard-write"></iframe>
+      <iframe id="frame123-setup" src="about:blank" allow="autoplay; clipboard-write"></iframe>
+    </div>
+  </section>
 
   <!-- MODAL CRIAR / EDITAR CATEGORIA -->
   <div class="modal-backdrop" id="modal-backdrop">
@@ -559,6 +1284,9 @@
         <button class="btn btn-icon" id="btn-modal-close" aria-label="Fechar">✕</button>
       </div>
       <div class="modal-body">
+        <div id="modal-sync-warn" style="display:none; padding:10px 12px; border-radius:10px; background:rgba(255,215,90,0.14); border:1px solid var(--gold); color:var(--gold-hi); font-size:0.84rem; font-weight:600;">
+          ⚠ Categoria atualizada noutro dispositivo. Guarda para aplicar as tuas alterações ou fecha e volta a abrir para ver a versão mais recente.
+        </div>
         <div class="field">
           <label for="input-cat-name">Nome da Categoria</label>
           <input type="text" id="input-cat-name" placeholder="Ex: JOGO DO ANO">
@@ -582,13 +1310,37 @@
     </div>
   </div>
 
+  <!-- MODAL CÂMARAS DOS 4 JOGADORES (SUB-LATERAIS) -->
+  <div class="modal-backdrop" id="pcams-modal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:680px;">
+      <div class="modal-head">
+        <h2>🎮 4 Câmaras VDO.Ninja dos Jogadores</h2>
+        <button class="btn btn-icon" id="btn-pcams-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="padding:10px 12px; border-radius:10px; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.4); color:#d1fae5; font-size:0.82rem; line-height:1.45;">
+          💡 A câmara já está integrada automaticamente no link de jogo de cada jogador (<code>jogador.html</code>) — os jogadores só precisam de <strong>1 página aberta</strong>! Usa os links VDO.Ninja isolados abaixo apenas se alguém preferir enviar câmara a partir de outro dispositivo.
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <button type="button" class="btn btn-gold" id="btn-pcams-master">Ligar as 4 Câmaras nas Sub-Laterais</button>
+          <button type="button" class="btn btn-sm" id="btn-pcams-copy-all">📋 Copiar os 4 links de uma vez</button>
+        </div>
+        <div class="pcam-modal-list" id="pcams-list"></div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.78rem; color:var(--muted);">J1 &amp; J2 → Sub-Lateral Esquerda · J3 &amp; J4 → Sub-Lateral Direita</span>
+        <button class="btn btn-sm" type="button" id="btn-pcams-done">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Input oculto para escolher foto do PC -->
   <input type="file" id="photo-picker" accept="image/*" style="display:none;">
   <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, update, runTransaction, onDisconnect, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const FB_CFG = {
       apiKey:            "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
@@ -603,32 +1355,75 @@
     const db           = getDatabase(initializeApp(FB_CFG));
     const camRef       = ref(db, 'telas/camera');
     const winnerCamRef = ref(db, 'telas/camera_winner');
+    const pCamsRef     = ref(db, 'telas/cameras_jogadores');
+    const autoCamRef   = ref(db, 'telas/auto_cam');
+    const opsRef       = ref(db, 'telas/operadores');
+    const palcoFxRef   = ref(db, 'telas/palco_fx');
+    const modo123Ref   = ref(db, 'telas/modo123');
     const catsRef      = ref(db, 'awards/categories');
     const liveRef      = ref(db, 'awards/live');
+    const OP_ID        = 'op_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    const myOpRef      = ref(db, `telas/operadores/${OP_ID}`);
+    let serverOffset   = 0;
+    let isConnected    = false;
+    let onlineOpsCount = 1;
+    let modalDirty     = false;
+    const nowServer    = () => Date.now() + serverOffset;
+
+    const PLAYER_STREAMS = [
+      { key: 'p1', label: 'Jogador 1', side: 'Sub-Lateral Esq.', id: 'armindo_jog1_p1k26', color: '#35c8ff' },
+      { key: 'p2', label: 'Jogador 2', side: 'Sub-Lateral Esq.', id: 'armindo_jog2_p2k26', color: '#35c8ff' },
+      { key: 'p3', label: 'Jogador 3', side: 'Sub-Lateral Dir.', id: 'armindo_jog3_p3k26', color: '#ff4fb0' },
+      { key: 'p4', label: 'Jogador 4', side: 'Sub-Lateral Dir.', id: 'armindo_jog4_p4k26', color: '#ff4fb0' },
+    ];
 
     let camOn           = false;
     let winnerCamOn     = false;
+    let pCams           = { ativo: false, p1: true, p2: true, p3: true, p4: true };
+    let s123Cfg         = {};
+    let s123Game        = {};
+    let modo123         = false;
+    let prep123Open     = false;
+    let activeTab123    = 'cmd';
     let categories      = [];
     let liveState       = { active: false, phase: 'idle' };
     let editingId       = null;
     let draftNoms       = [];
     let photoTargetIdx  = -1;
 
+    const mode123Btn    = document.getElementById('mode123-btn');
+    const prep123Btn    = document.getElementById('prep123-btn');
+    const workspace123  = document.getElementById('workspace-123');
+    const ws123Bar      = document.getElementById('ws123-bar');
+    const ws123Text     = document.getElementById('ws123-status-text');
+    const btnLaunchPrep = document.getElementById('btn-launch123-from-prep');
+    const btnClosePrep  = document.getElementById('btn-close-prep123');
+    const btnExit123    = document.getElementById('btn-exit123');
+    const frame123Cmd   = document.getElementById('frame123-cmd');
+    const frame123Setup = document.getElementById('frame123-setup');
     const camBtn        = document.getElementById('cam-btn');
     const camBtnText    = document.getElementById('cam-btn-text');
     const camDest       = document.getElementById('cam-dest');
     const winnerCamBtn  = document.getElementById('winner-cam-btn');
     const winnerCamText = document.getElementById('winner-cam-text');
+    const playersCamBtn = document.getElementById('players-cam-btn');
+    const playersCamTxt = document.getElementById('players-cam-text');
+    const pCamsModal    = document.getElementById('pcams-modal');
+    const pCamsList     = document.getElementById('pcams-list');
+    const btnPCamsMst   = document.getElementById('btn-pcams-master');
     const autoCamChk    = document.getElementById('auto-cam');
     const connPill      = document.getElementById('conn-pill');
     const ligacaoEl     = document.getElementById('ligacao');
     const btnStopLive   = document.getElementById('btn-stop-live');
-    const monitorBadge  = document.getElementById('monitor-badge');
-    const monitorBox    = document.getElementById('monitor-content');
+    const stageDeck     = document.getElementById('stage-deck');
+    const stageModePill = document.getElementById('stage-global-mode');
+    const stageCamsSum  = document.getElementById('stage-cams-summary');
+    const btnToggleStg  = document.getElementById('btn-toggle-stage');
     const liveControls  = document.getElementById('live-controls');
     const catListEl     = document.getElementById('cat-list');
     const modalBackdrop = document.getElementById('modal-backdrop');
     const modalTitle    = document.getElementById('modal-title');
+    const modalSyncWarn = document.getElementById('modal-sync-warn');
     const inputCatName  = document.getElementById('input-cat-name');
     const editorNomEl   = document.getElementById('editor-nominees');
     const btnModalDel   = document.getElementById('btn-modal-delete');
@@ -674,16 +1469,46 @@
     }
 
     /* ─── FIREBASE LISTENERS ─── */
+    function updateConnUI() {
+      connPill.classList.toggle('ok', isConnected);
+      if (!isConnected) {
+        ligacaoEl.textContent = 'Sem ligação';
+      } else {
+        ligacaoEl.textContent = onlineOpsCount >= 2 ? `Ligado · 👥 ${onlineOpsCount} ativos` : 'Ligado';
+      }
+    }
+
+    onValue(ref(db, '.info/serverTimeOffset'), snap => {
+      serverOffset = snap.val() || 0;
+    });
+
     onValue(ref(db, '.info/connected'), snap => {
-      const ok = snap.val() === true;
-      connPill.classList.toggle('ok', ok);
-      ligacaoEl.textContent = ok ? 'Ligado' : 'Sem ligação';
+      isConnected = snap.val() === true;
+      if (isConnected) {
+        onDisconnect(myOpRef).remove();
+        set(myOpRef, { online: true, at: serverTimestamp() }).catch(() => {});
+      }
+      updateConnUI();
+    });
+
+    onValue(opsRef, snap => {
+      const data = snap.val() || {};
+      onlineOpsCount = Object.values(data).filter(v => v && v.online === true).length || 1;
+      updateConnUI();
+    });
+
+    onValue(autoCamRef, snap => {
+      if (snap.exists()) autoCamChk.checked = snap.val() === true;
+    });
+    autoCamChk.addEventListener('change', () => {
+      set(autoCamRef, autoCamChk.checked).catch(() => {});
     });
 
     onValue(camRef, snap => {
       camOn = snap.val() === true;
       camBtn.disabled = false;
       updateCamUI();
+      renderStagePreview();
     });
 
     onValue(winnerCamRef, snap => {
@@ -691,6 +1516,40 @@
       winnerCamBtn.disabled = false;
       updateCamUI();
       renderLiveArea();
+      renderStagePreview();
+    });
+
+    onValue(pCamsRef, snap => {
+      const val = snap.val() || {};
+      pCams = {
+        ativo: val.ativo === true,
+        p1: val.p1 !== false,
+        p2: val.p2 !== false,
+        p3: val.p3 !== false,
+        p4: val.p4 !== false,
+      };
+      playersCamBtn.disabled = false;
+      updatePlayerCamsUI();
+      renderStagePreview();
+    });
+
+    onValue(ref(db, 'rooms/sala1/config'), snap => {
+      s123Cfg = snap.val() || {};
+      renderPlayerCamsModal();
+      renderStagePreview();
+    });
+
+    onValue(ref(db, 'rooms/sala1/game'), snap => {
+      s123Game = snap.val() || {};
+      renderStagePreview();
+    });
+
+    onValue(modo123Ref, snap => {
+      modo123 = snap.val() === true;
+      if (modo123) prep123Open = false;
+      update123UI();
+      updateCamUI();
+      renderStagePreview();
     });
 
     onValue(catsRef, snap => {
@@ -703,8 +1562,78 @@
           nominees: Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {})
         }))
         .sort((a, b) => a.order - b.order);
+      if (modalBackdrop.classList.contains('open') && editingId) {
+        const remote = categories.find(c => c.id === editingId);
+        if (remote) {
+          if (!modalDirty) {
+            inputCatName.value = remote.name || '';
+            draftNoms = remote.nominees.length
+              ? remote.nominees.map(n => ({ name: n.name || '', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' }))
+              : [{ name: '', mediaUrl: '', mediaType: 'auto' }];
+            renderDraftNominees();
+          } else {
+            modalSyncWarn.style.display = 'block';
+          }
+        }
+      }
       renderCategories();
       renderLiveArea();
+      renderStagePreview();
+    });
+
+    function firePalcoFx(type, color) {
+      set(palcoFxRef, {
+        type,
+        color: color || null,
+        at: nowServer(),
+        nonce: `${OP_ID}_${Date.now()}`,
+      }).catch(err => showToast('Erro FX: ' + err.message));
+    }
+
+    function playPreviewWave(type) {
+      const box = document.getElementById('stage-bay-wave');
+      if (!box) return;
+      const add = cls => {
+        const d = document.createElement('div');
+        d.className = 'mv-sweep ' + cls;
+        box.appendChild(d);
+        setTimeout(() => d.remove(), 1700);
+      };
+      if (type === 'wave_gold') add('');
+      else if (type === 'wave_neon') add('neon');
+      else if (type === 'converge_gold') { add('half-l'); add('half-r'); }
+      else if (type === 'burst_center' || type === 'confetti_gold') { add('burst-l'); add('burst-r'); }
+      else if (type === 'sparks_gold') {
+        for (let i = 0; i < 16; i++) {
+          const nx = 3 + (i / 15) * 94;
+          const delay = Math.abs(nx - 50) * 14;
+          const jet = document.createElement('div');
+          jet.className = 'mv-spark-jet';
+          jet.style.left = nx + '%';
+          jet.style.animationDelay = delay + 'ms';
+          box.appendChild(jet);
+          setTimeout(() => jet.remove(), 1800 + delay);
+        }
+      }
+    }
+
+    let lastMvFxNonce = null;
+    onValue(palcoFxRef, snap => {
+      const v = snap.val();
+      if (!v || !v.type) return;
+      const n = v.nonce || `${v.type}_${v.at}`;
+      if (n === lastMvFxNonce) return;
+      lastMvFxNonce = n;
+      if (Math.abs(nowServer() - (v.at || 0)) < 5000) playPreviewWave(v.type);
+    });
+
+    document.querySelectorAll('[data-palco-fx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.palcoFx;
+        firePalcoFx(t);
+        playPreviewWave(t);
+        showToast('✨ Efeito enviado às 5 telas!');
+      });
     });
 
     onValue(liveRef, snap => {
@@ -712,26 +1641,205 @@
       updateCamUI();
       renderCategories();
       renderLiveArea();
+      renderStagePreview();
     });
 
     function updateCamUI() {
-      const active = isLive();
+      const subDest = isLive() || modo123;
       camBtn.classList.toggle('on', camOn);
       camBtnText.textContent = camOn ? 'Câmara: NO AR' : 'Câmara: Off';
-      camDest.textContent = active ? 'Sub-Lateral Dir.' : 'Central';
-      camDest.classList.toggle('sub', active);
+      camDest.textContent = subDest ? 'Sub-Lateral Dir.' : 'Central';
+      camDest.classList.toggle('sub', subDest);
 
       winnerCamBtn.classList.toggle('on', winnerCamOn);
       winnerCamText.textContent = winnerCamOn ? '🎤 Vencedor: TELA CHEIA' : '🎤 Vencedor: Off';
     }
 
+    /* ─── MODO 1-2-3 (CONTROLADO 100% AQUI) ─── */
+    function ensure123Frames() {
+      if (activeTab123 === 'cmd' && frame123Cmd.dataset.loaded !== '1') {
+        frame123Cmd.src = '1-2-3%20-%20Armindo%20Awards%20Edition/comando.html?room=sala1';
+        frame123Cmd.dataset.loaded = '1';
+      }
+      if (activeTab123 === 'setup' && frame123Setup.dataset.loaded !== '1') {
+        frame123Setup.src = '1-2-3%20-%20Armindo%20Awards%20Edition/setup.html?room=sala1';
+        frame123Setup.dataset.loaded = '1';
+      }
+    }
+
+    function setTab123(tab) {
+      activeTab123 = tab;
+      document.querySelectorAll('[data-tab123]').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab123 === tab);
+      });
+      frame123Cmd.classList.toggle('active', tab === 'cmd');
+      frame123Setup.classList.toggle('active', tab === 'setup');
+      ensure123Frames();
+    }
+
+    function update123UI() {
+      const showWs = modo123 || prep123Open;
+      document.body.classList.toggle('mode-123-open', showWs);
+      workspace123.classList.toggle('open', showWs);
+      mode123Btn.classList.toggle('active', modo123);
+      mode123Btn.innerHTML = modo123
+        ? '<span>🎲 1-2-3 NO PALCO · Sair</span>'
+        : '<span>🎲 Jogar 1-2-3</span>';
+
+      ws123Bar.classList.toggle('prep', !modo123);
+      ws123Text.textContent = modo123
+        ? '🎲 Palco Transformado · Jogo 1-2-3 em Direto'
+        : 'Modo Preparação — Palco ainda nos Awards';
+      btnLaunchPrep.style.display = modo123 ? 'none' : 'inline-flex';
+      btnClosePrep.style.display  = modo123 ? 'none' : 'inline-flex';
+      btnExit123.style.display    = modo123 ? 'inline-flex' : 'none';
+
+      if (showWs) ensure123Frames();
+    }
+
+    async function startMode123() {
+      try {
+        if (winnerCamOn) await set(winnerCamRef, false);
+        if (autoCamChk.checked && !camOn) await set(camRef, true);
+        if (autoCamChk.checked) {
+          await update(pCamsRef, { ativo: true });
+        }
+        activeTab123 = 'cmd';
+        setTab123('cmd');
+        await set(modo123Ref, true);
+        showToast('🎲 Palco transformado para o 1-2-3!');
+      } catch (err) {
+        showToast('Erro ao ativar 1-2-3: ' + err.message);
+      }
+    }
+
+    async function stopMode123() {
+      try {
+        await set(modo123Ref, false);
+        await update(pCamsRef, { ativo: false });
+        prep123Open = false;
+        update123UI();
+        showToast('Palco restaurado para os Armindo Awards');
+      } catch (err) {
+        showToast('Erro ao sair do 1-2-3: ' + err.message);
+      }
+    }
+
+    /* ─── 4 CÂMARAS VDO.NINJA DOS JOGADORES (SUB-LATERAIS) ─── */
+    function getPlayerDisplayInfo(idx) {
+      const def = PLAYER_STREAMS[idx];
+      const raw = s123Cfg.teams;
+      const teams = !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+      const singleMode = teams.length >= 3 && teams.every(t => !String(t.p2 || '').trim());
+      const t = singleMode ? teams[idx] : teams[Math.floor(idx / 2)];
+      const pIdx = singleMode ? 0 : (idx % 2);
+      const pField = pIdx === 0 ? 'p1' : 'p2';
+      const kField = pIdx === 0 ? 'k1' : 'k2';
+      const name = (t && t[pField]) ? `${t[pField]} (${t.name || def.label})` : ((t && singleMode && t.name) ? t.name : def.label);
+      const color = (t && t.color) ? t.color : def.color;
+      const baseDir = location.href.replace(/[^/]*$/, '').split('?')[0];
+      const gameUrl = (t && t[kField]) ? `${baseDir}1-2-3%20-%20Armindo%20Awards%20Edition/jogador.html?room=sala1&k=${encodeURIComponent(t[kField])}` : '';
+      return { ...def, name, color, url: `https://vdo.ninja/?push=${def.id}&webcam`, gameUrl };
+    }
+
+    function updatePlayerCamsUI() {
+      const countOn = PLAYER_STREAMS.filter(s => pCams[s.key] !== false).length;
+      playersCamBtn.classList.toggle('on', pCams.ativo);
+      playersCamTxt.textContent = pCams.ativo ? `🎮 Jogadores: ${countOn}/4 NO AR` : '🎮 Jogadores: Off';
+      btnPCamsMst.textContent = pCams.ativo
+        ? '⏹ Esconder Câmaras dos Jogadores nas Sub-Laterais'
+        : '▶ Mostrar Câmaras dos Jogadores nas Sub-Laterais';
+      btnPCamsMst.className = pCams.ativo ? 'btn btn-danger' : 'btn btn-gold';
+      renderPlayerCamsModal();
+    }
+
+    function renderPlayerCamsModal() {
+      pCamsList.innerHTML = PLAYER_STREAMS.map((s, idx) => {
+        const info = getPlayerDisplayInfo(idx);
+        const enabled = pCams[s.key] !== false;
+        return `
+          <div class="pcam-row" style="--pc:${esc(info.color)}">
+            <div class="pcam-row-info">
+              <div class="pcam-row-title">${esc(info.name)}</div>
+              <div class="pcam-row-sub">${esc(info.side)} · ${enabled ? 'Ativa no ecrã' : 'Escondida'}</div>
+              <div class="pcam-row-url" title="Link VDO.Ninja isolado (reserva)">VDO.Ninja isolado: ${esc(info.url)}</div>
+            </div>
+            <div class="pcam-row-actions">
+              <button type="button" class="btn btn-sm ${enabled ? 'btn-gold' : ''}" data-ptog="${s.key}">
+                ${enabled ? '👁 Visível' : '🙈 Oculta'}
+              </button>
+              ${info.gameUrl ? `<button type="button" class="btn btn-gold btn-sm" data-pcopy="${esc(info.gameUrl)}" title="Link único: Jogo + Câmara integrada">🎮 Copiar Link Único</button>` : ''}
+              <button type="button" class="btn btn-sm" data-pcopy="${esc(info.url)}" title="Copiar apenas o link VDO.Ninja isolado">📋 Só Câm.</button>
+              <a class="btn btn-sm" href="${esc(info.url)}" target="_blank" style="text-decoration:none;">↗ Abrir</a>
+            </div>
+          </div>`;
+      }).join('');
+
+      pCamsList.querySelectorAll('[data-ptog]').forEach(b => {
+        b.addEventListener('click', () => {
+          const k = b.dataset.ptog;
+          runTransaction(ref(db, `telas/cameras_jogadores/${k}`), cur => !(cur !== false))
+            .catch(err => showToast('Erro: ' + err.message));
+        });
+      });
+      pCamsList.querySelectorAll('[data-pcopy]').forEach(b => {
+        b.addEventListener('click', () => {
+          const u = b.dataset.pcopy;
+          navigator.clipboard?.writeText(u).then(() => showToast('Link copiado!')).catch(() => showToast(u));
+        });
+      });
+    }
+
+    function togglePlayersCams() {
+      if (playersCamBtn.disabled) return;
+      runTransaction(ref(db, 'telas/cameras_jogadores/ativo'), cur => !(cur === true))
+        .catch(err => showToast('Erro: ' + err.message));
+    }
+
+    function openPCamsModal() { renderPlayerCamsModal(); pCamsModal.classList.add('open'); }
+    function closePCamsModal() { pCamsModal.classList.remove('open'); }
+
+    playersCamBtn.addEventListener('click', togglePlayersCams);
+    btnPCamsMst.addEventListener('click', togglePlayersCams);
+    document.getElementById('btn-open-pcams-main').addEventListener('click', openPCamsModal);
+    document.getElementById('btn-open-pcams-123').addEventListener('click', openPCamsModal);
+    document.getElementById('btn-pcams-close').addEventListener('click', closePCamsModal);
+    document.getElementById('btn-pcams-done').addEventListener('click', closePCamsModal);
+    pCamsModal.addEventListener('click', e => { if (e.target === pCamsModal) closePCamsModal(); });
+    document.getElementById('btn-pcams-copy-all').addEventListener('click', () => {
+      const text = PLAYER_STREAMS.map((_, i) => {
+        const info = getPlayerDisplayInfo(i);
+        return `${info.name} (${info.side}): ${info.url}`;
+      }).join('\n');
+      navigator.clipboard?.writeText(text)
+        .then(() => showToast('Os 4 links foram copiados!'))
+        .catch(() => prompt('Copia os 4 links:', text));
+    });
+
+    mode123Btn.addEventListener('click', () => {
+      if (modo123) stopMode123();
+      else startMode123();
+    });
+    prep123Btn.addEventListener('click', () => {
+      if (modo123) return;
+      prep123Open = !prep123Open;
+      if (prep123Open) setTab123('setup');
+      update123UI();
+    });
+    btnLaunchPrep.addEventListener('click', startMode123);
+    btnClosePrep.addEventListener('click', () => { prep123Open = false; update123UI(); });
+    btnExit123.addEventListener('click', stopMode123);
+    document.querySelectorAll('[data-tab123]').forEach(b => {
+      b.addEventListener('click', () => setTab123(b.dataset.tab123));
+    });
+
     function toggleCam() {
       if (camBtn.disabled) return;
-      set(camRef, !camOn).catch(err => showToast('Erro câmara: ' + err.message));
+      runTransaction(camRef, cur => !(cur === true)).catch(err => showToast('Erro câmara: ' + err.message));
     }
     function toggleWinnerCam() {
       if (winnerCamBtn.disabled) return;
-      set(winnerCamRef, !winnerCamOn).catch(err => showToast('Erro câmara vencedor: ' + err.message));
+      runTransaction(winnerCamRef, cur => !(cur === true)).catch(err => showToast('Erro câmara vencedor: ' + err.message));
     }
     camBtn.addEventListener('click', toggleCam);
     winnerCamBtn.addEventListener('click', toggleWinnerCam);
@@ -744,7 +1852,7 @@
     /* ─── AÇÕES LIVE ─── */
     async function pushLive(payload) {
       try {
-        await set(liveRef, { ...payload, updatedAt: Date.now() });
+        await set(liveRef, { ...payload, updatedAt: nowServer() });
       } catch (err) {
         showToast('Erro Firebase: ' + err.message);
       }
@@ -815,52 +1923,469 @@
 
     function stepNext() {
       if (!isLive()) return;
-      const cat = getActiveCat();
-      if (!cat) { stopLive(); return; }
-      const total = cat.nominees.length;
-      const p = liveState.phase;
-      const i = Number(liveState.nomineeIndex) || 0;
-      if (p === 'intro')        total > 0 ? showNominee(cat, 0) : showOutro(cat);
-      else if (p === 'nominee') (i + 1 < total) ? showNominee(cat, i + 1) : (total > 1 ? showAll(cat) : showOutro(cat));
-      else if (p === 'all')     showOutro(cat);
-      else                      stopLive();
+      runTransaction(liveRef, cur => {
+        if (!cur || cur.active !== true || !cur.phase || cur.phase === 'idle') return;
+        const ts = nowServer();
+        if (ts - (cur.updatedAt || 0) < 350) return; // evita duplo avanço simultâneo de 2 operadores
+        const cat = categories.find(c => c.id === cur.categoryId);
+        if (!cat) {
+          return { active: false, categoryId: null, categoryName: '', phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto', totalNominees: 0, updatedAt: ts };
+        }
+        const total = cat.nominees.length;
+        const p = cur.phase;
+        const i = Number(cur.nomineeIndex) || 0;
+        const base = { active: true, categoryId: cat.id, categoryName: cat.name, totalNominees: total, updatedAt: ts };
+        if (p === 'intro') {
+          if (total > 0) {
+            const n = cat.nominees[0];
+            return { ...base, phase: 'nominee', nomineeIndex: 0, nomineeName: n.name || 'Nomeado 1', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'nominee') {
+          if (i + 1 < total) {
+            const n = cat.nominees[i + 1];
+            return { ...base, phase: 'nominee', nomineeIndex: i + 1, nomineeName: n.name || `Nomeado ${i + 2}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: total > 1 ? 'all' : 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'all') {
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        return { active: false, categoryId: null, categoryName: '', phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto', totalNominees: 0, updatedAt: ts };
+      }).catch(err => showToast('Erro Firebase: ' + err.message));
     }
 
     function stepPrev() {
       if (!isLive()) return;
-      const cat = getActiveCat();
-      if (!cat) return;
-      const total = cat.nominees.length;
-      const p = liveState.phase;
-      const i = Number(liveState.nomineeIndex) || 0;
-      if (p === 'nominee')     i > 0 ? showNominee(cat, i - 1) : showIntro(cat);
-      else if (p === 'all')    total > 0 ? showNominee(cat, total - 1) : showIntro(cat);
-      else if (p === 'outro')  total > 1 ? showAll(cat) : (total > 0 ? showNominee(cat, total - 1) : showIntro(cat));
-      else if (p === 'winner') showOutro(cat);
+      runTransaction(liveRef, cur => {
+        if (!cur || cur.active !== true || !cur.phase || cur.phase === 'idle') return;
+        const ts = nowServer();
+        if (ts - (cur.updatedAt || 0) < 350) return; // evita duplo recuo simultâneo de 2 operadores
+        const cat = categories.find(c => c.id === cur.categoryId);
+        if (!cat) return;
+        const total = cat.nominees.length;
+        const p = cur.phase;
+        const i = Number(cur.nomineeIndex) || 0;
+        const base = { active: true, categoryId: cat.id, categoryName: cat.name, totalNominees: total, updatedAt: ts };
+        if (p === 'nominee') {
+          if (i > 0) {
+            const n = cat.nominees[i - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: i - 1, nomineeName: n.name || `Nomeado ${i}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'all') {
+          if (total > 0) {
+            const n = cat.nominees[total - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: total - 1, nomineeName: n.name || `Nomeado ${total}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'outro') {
+          if (total > 1) return { ...base, phase: 'all', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+          if (total > 0) {
+            const n = cat.nominees[total - 1];
+            return { ...base, phase: 'nominee', nomineeIndex: total - 1, nomineeName: n.name || `Nomeado ${total}`, mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' };
+          }
+          return { ...base, phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        if (p === 'winner') {
+          return { ...base, phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto' };
+        }
+        return;
+      }).catch(err => showToast('Erro Firebase: ' + err.message));
     }
 
     btnStopLive.addEventListener('click', stopLive);
 
-    /* ─── RENDER MONITOR + CONTROLOS ─── */
+    /* ─── RENDER MULTIVIEW COMPLETO DO PALCO (5 TELAS) ─── */
+    let stageCollapsed = false;
+    try { stageCollapsed = localStorage.getItem('stageDeckCollapsed') === '1'; } catch (e) {}
+    function applyStageCollapse() {
+      stageDeck.classList.toggle('collapsed', stageCollapsed);
+      document.body.classList.toggle('stage-collapsed', stageCollapsed);
+      btnToggleStg.textContent = stageCollapsed ? '▸ Mostrar Palco' : '▾ Minimizar';
+    }
+    btnToggleStg.addEventListener('click', () => {
+      stageCollapsed = !stageCollapsed;
+      try { localStorage.setItem('stageDeckCollapsed', stageCollapsed ? '1' : '0'); } catch (e) {}
+      applyStageCollapse();
+    });
+    applyStageCollapse();
+    renderStagePreview();
+
+    function setStBadge(id, text, cls = '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'st-badge' + (cls ? ' ' + cls : '');
+    }
+
+    function mvMiniMedia(url) {
+      const k = mediaKind(url);
+      if (k === 'image') return `<img src="${esc(url)}" alt="">`;
+      if (k === 'video') return 'VÍDEO';
+      if (k === 'youtube') return 'YT';
+      return '—';
+    }
+
+    function get123Teams() {
+      const raw = s123Cfg.teams;
+      return !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+    }
+
+    function renderStagePreview() {
+      const active = isLive();
+      const p = liveState.phase;
+      const isWin = active && p === 'winner';
+      const cat = getActiveCat();
+      const noms = cat ? cat.nominees : [];
+      const idx = Number(liveState.nomineeIndex) || 0;
+
+      const s123Teams = get123Teams();
+      const s123Scores = s123Game.scores || {};
+      const s123Out = s123Game.out || {};
+      const s123Sc = s123Game.screen || 'lobby';
+      const s123BuzzTid =
+        (s123Sc === 'quiz' && s123Game.quiz && s123Game.quiz.buzz) ||
+        (s123Sc === 'clips' && s123Game.clip && s123Game.clip.buzz) ||
+        null;
+      const s123Who = (s123Sc === 'whoami' && s123Game.who && !s123Game.who.result) ? s123Game.who : null;
+
+      // Global mode pill + summary
+      stageDeck.classList.toggle('is-123-bay', modo123);
+      if (winnerCamOn) {
+        stageModePill.className = 'stage-mode-pill speech';
+        stageModePill.textContent = '🎤 Discurso do Vencedor (Tela Cheia)';
+      } else if (modo123) {
+        stageModePill.className = 'stage-mode-pill m123';
+        stageModePill.textContent = '🎲 Estúdio 1-2-3';
+      } else if (isWin) {
+        stageModePill.className = 'stage-mode-pill winner';
+        stageModePill.textContent = `🏆 Vencedor · ${liveState.categoryName || ''}`;
+      } else if (active) {
+        stageModePill.className = 'stage-mode-pill awards';
+        stageModePill.textContent = `Awards · ${liveState.categoryName || ''}`;
+      } else {
+        stageModePill.className = 'stage-mode-pill';
+        stageModePill.textContent = 'Fundo Base';
+      }
+
+      const pCount = PLAYER_STREAMS.filter(s => pCams[s.key] !== false).length;
+      const hostDest = !camOn ? 'Off' : ((active || modo123) ? 'Sub-Dir' : (winnerCamOn ? 'Oculta' : 'Central'));
+      stageCamsSum.innerHTML =
+        `<span>📹 Apres.: <b>${hostDest}</b></span>` +
+        `<span>· 🎮 Jogadores: <b>${pCams.ativo ? pCount + '/4' : 'Off'}</b></span>` +
+        `<span>· 🎤 Venc.: <b>${winnerCamOn ? 'TELA CHEIA' : 'Off'}</b></span>`;
+
+      // Reset column highlight classes
+      ['sub-esq','lat-esq','central','lat-dir','sub-dir'].forEach(k => {
+        const col = document.getElementById('st-col-' + k);
+        col.classList.toggle('is-win', isWin && !modo123);
+        col.classList.toggle('is-123', modo123);
+      });
+
+      const bodySubEsq  = document.getElementById('st-body-sub-esq');
+      const bodyLatEsq  = document.getElementById('st-body-lat-esq');
+      const bodyCentral = document.getElementById('st-body-central');
+      const bodyLatDir  = document.getElementById('st-body-lat-dir');
+      const bodySubDir  = document.getElementById('st-body-sub-dir');
+
+      const showJ1 = pCams.ativo && pCams.p1;
+      const showJ2 = pCams.ativo && pCams.p2;
+      const showJ3 = pCams.ativo && pCams.p3;
+      const showJ4 = pCams.ativo && pCams.p4;
+      const showHostOnSub = camOn && (active || modo123);
+      const showHostOnCenter = camOn && !active && !modo123 && !winnerCamOn;
+
+      // Helper for player camera chip
+      const singleMode = s123Teams.length >= 3 && s123Teams.every(t => !String(t.p2 || '').trim());
+      const playerChip = (slotIdx, defaultLbl, defaultColor) => {
+        const team = (singleMode ? s123Teams[slotIdx] : s123Teams[Math.floor(slotIdx / 2)]) || null;
+        const pIdx = singleMode ? 0 : (slotIdx % 2);
+        const use123 = modo123 && team;
+        const name = (use123 && team[pIdx === 0 ? 'p1' : 'p2']) || (use123 && singleMode && team.name) || defaultLbl;
+        const color = use123 ? (team.color || defaultColor) : '#e5b84b';
+        const hot = Boolean(use123 && (s123BuzzTid === team.id || (s123Who && s123Who.tid === team.id && (s123Who.p === pIdx || s123Who.p == null))));
+        return `<div class="st-cam-chip ${hot ? 'hot' : ''}" data-mv-action="pcams" style="--pc:${esc(color)}" title="Abrir controlo das 4 câmaras">
+          <div class="dot-live">● J${slotIdx + 1}</div>
+          <div class="cam-nm">${esc(name)}</div>
+        </div>`;
+      };
+
+      const winnerScreenHtml = (isVertical) => `
+        <div class="mv-aw win">
+          <img class="mv-aw-logo ${isVertical ? 'v' : ''}" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+          <div class="mv-aw-div"></div>
+          <div class="mv-win-badge ${isVertical ? 'v' : ''}">✦ VENCEDOR ✦</div>
+          <div class="mv-aw-cat ${isVertical ? 'v' : ''}">${esc(liveState.categoryName || 'CATEGORIA')}</div>
+          <div class="mv-nom-name win" style="white-space:normal; line-height:1.15;">${esc(liveState.nomineeName || '—')}</div>
+        </div>`;
+
+      // ─── SUB-LATERAL ESQUERDA ───
+      let subEsqHtml = '';
+      if (modo123) {
+        subEsqHtml += `<div class="mv-123"></div>`;
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? '123+Cam' : 'Estúdio', 'b123');
+      } else if (isWin) {
+        subEsqHtml += `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-sub-esq', 'Halo', 'win');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        subEsqHtml += `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? 'Câmaras' : (p === 'outro' ? 'Suspense' : 'Foco'), (showJ1 || showJ2) ? 'live' : '');
+      } else {
+        setStBadge('st-badge-sub-esq', (showJ1 || showJ2) ? 'Câmaras' : 'Idle', (showJ1 || showJ2) ? 'live' : '');
+      }
+      if (showJ1 || showJ2) {
+        subEsqHtml += `<div class="st-cams-stack">${showJ1 ? playerChip(0, 'Jogador 1', '#35c8ff') : ''}${showJ2 ? playerChip(1, 'Jogador 2', '#35c8ff') : ''}</div>`;
+      }
+      bodySubEsq.innerHTML = subEsqHtml;
+
+      // ─── SUB-LATERAL DIREITA ───
+      let subDirHtml = '';
+      const subDirCamCount = (showHostOnSub ? 1 : 0) + (showJ3 ? 1 : 0) + (showJ4 ? 1 : 0);
+      if (modo123) {
+        subDirHtml += `<div class="mv-123"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `123+${subDirCamCount}C` : 'Estúdio', 'b123');
+      } else if (isWin) {
+        subDirHtml += `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount}C+Halo` : 'Halo', 'win');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        subDirHtml += `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount} Cam` : (p === 'outro' ? 'Suspense' : 'Foco'), subDirCamCount ? 'live' : '');
+      } else {
+        setStBadge('st-badge-sub-dir', subDirCamCount ? `${subDirCamCount} Cam` : 'Idle', subDirCamCount ? 'live' : '');
+      }
+      if (subDirCamCount > 0) {
+        subDirHtml += `<div class="st-cams-stack">
+          ${showHostOnSub ? `<div class="st-cam-chip" data-mv-action="hostcam" style="--pc:${modo123 ? '#ffd93b' : '#e5b84b'}" title="Alternar câmara do apresentador"><div class="dot-live">● LIVE</div><div class="cam-nm">Apresentador</div></div>` : ''}
+          ${showJ3 ? playerChip(2, 'Jogador 3', '#ff4fb0') : ''}
+          ${showJ4 ? playerChip(3, 'Jogador 4', '#ff4fb0') : ''}
+        </div>`;
+      }
+      bodySubDir.innerHTML = subDirHtml;
+
+      // ─── LATERAL ESQUERDA ───
+      if (modo123) {
+        bodyLatEsq.innerHTML = `<div class="mv-123"></div>`;
+        setStBadge('st-badge-lat-esq', 'Estúdio', 'b123');
+      } else if (isWin) {
+        bodyLatEsq.innerHTML = `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-lat-esq', 'Halo', 'win');
+      } else if (active && p === 'all' && noms.length > 6) {
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        const leftSlice = noms.slice(0, sideCount);
+        bodyLatEsq.innerHTML = `<div class="mv-aw" style="justify-content:space-between; padding:10% 6%;">
+          <div class="mv-aw-cat v">${esc(liveState.categoryName)}</div>
+          <div class="mv-side-list">
+            ${leftSlice.map(n => `<div class="mv-scard"><div class="mv-nom-frame v"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-sname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-lat-esq', `+${leftSlice.length}`, 'live');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        bodyLatEsq.innerHTML = `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-lat-esq', p === 'outro' ? 'Suspense' : 'Foco', '');
+      } else {
+        bodyLatEsq.innerHTML = '';
+        setStBadge('st-badge-lat-esq', 'Idle', '');
+      }
+
+      // ─── LATERAL DIREITA ───
+      if (modo123) {
+        bodyLatDir.innerHTML = `<div class="mv-123"></div>`;
+        setStBadge('st-badge-lat-dir', 'Estúdio', 'b123');
+      } else if (isWin) {
+        bodyLatDir.innerHTML = `<div class="mv-halo"></div>`;
+        setStBadge('st-badge-lat-dir', 'Halo', 'win');
+      } else if (active && p === 'all' && noms.length > 6) {
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        const rightSlice = noms.slice(sideCount + centerCount);
+        bodyLatDir.innerHTML = `<div class="mv-aw" style="justify-content:space-between; padding:10% 6%;">
+          <div class="mv-aw-cat v">${esc(liveState.categoryName)}</div>
+          <div class="mv-side-list">
+            ${rightSlice.map(n => `<div class="mv-scard"><div class="mv-nom-frame v"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-sname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-lat-dir', `+${rightSlice.length}`, 'live');
+      } else if (active && ['intro', 'nominee', 'all', 'outro'].includes(p)) {
+        bodyLatDir.innerHTML = `<div class="mv-dim ${p === 'outro' ? 'deep' : ''}"></div>`;
+        setStBadge('st-badge-lat-dir', p === 'outro' ? 'Suspense' : 'Foco', '');
+      } else {
+        bodyLatDir.innerHTML = '';
+        setStBadge('st-badge-lat-dir', 'Idle', '');
+      }
+
+      // ─── TELA CENTRAL ───
+      let centralHtml = '';
+      if (winnerCamOn) {
+        centralHtml = `<div class="st-cam-full" data-mv-action="winnercam" title="Desligar câmara do vencedor">
+          <div style="font-size:1.3rem;">🎤</div>
+          <div class="mv-aw-cat" style="color:#fecaca;">2.º VDO.NINJA · TELA CHEIA</div>
+          <div style="font-size:0.46rem;color:rgba(255,255,255,0.6);font-weight:700;">Clica para desligar</div>
+          ${isWin && liveState.nomineeName ? `<div class="lt"><small>✦ Vencedor · ${esc(liveState.categoryName)}</small><b>${esc(liveState.nomineeName)}</b></div>` : ''}
+        </div>`;
+        setStBadge('st-badge-central', 'Vencedor Cam', 'speech');
+      } else if (modo123) {
+        const curtainsClosed = !s123Game.curtain && s123Sc === 'lobby';
+        const qList = !s123Cfg.quiz ? [] : (Array.isArray(s123Cfg.quiz) ? s123Cfg.quiz.filter(Boolean) : Object.values(s123Cfg.quiz));
+        const sdList = !s123Cfg.sudden ? [] : (Array.isArray(s123Cfg.sudden) ? s123Cfg.sudden.filter(Boolean) : Object.values(s123Cfg.sudden));
+        const clList = !s123Cfg.clips ? [] : (Array.isArray(s123Cfg.clips) ? s123Cfg.clips.filter(Boolean) : Object.values(s123Cfg.clips));
+        const miniBoard = s123Teams.length && !['lobby','sd','scores','final'].includes(s123Sc)
+          ? `<div class="mv-123-mini-board">${s123Teams.map(t => `<div class="mv-123-mp ${(s123BuzzTid === t.id) ? 'hot' : ''} ${s123Out[t.id] ? 'out' : ''}" style="--tc:${esc(t.color || '#35c8ff')}"><span>${esc(t.name || '?')}</span><span class="sc">${s123Scores[t.id] || 0}</span></div>`).join('')}</div>`
+          : '';
+
+        if (curtainsClosed) {
+          centralHtml = `<div class="mv-123 curtains">
+            <div style="font-family:'Lilita One',sans-serif;color:#ffd93b;font-size:clamp(0.55rem,5cqw,1.1rem);text-shadow:0 2px 6px #000;">🎭 CORTINAS FECHADAS</div>
+            <div style="font-size:0.46rem;color:#ffe6ea;font-weight:800;">Abre as cortinas no Comando do 1-2-3</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Cortinas', 'b123');
+        } else if (s123Sc === 'lobby') {
+          centralHtml = `<div class="mv-123" style="flex-direction:row; gap:8%;">
+            <img class="mv-123-logo" style="width:42%;" src="1-2-3%20-%20Armindo%20Awards%20Edition/assets/Logo%201-2-3.png" alt="1-2-3">
+            <img class="mv-123-bot" style="max-height:62%;" src="1-2-3%20-%20Armindo%20Awards%20Edition/assets/bota-botilda/1.png" alt="">
+          </div>`;
+          setStBadge('st-badge-central', 'Lobby 123', 'b123');
+        } else if (s123Sc === 'quiz') {
+          const q = s123Game.quiz || {};
+          const Q = qList[q.i];
+          let mid = '';
+          if (!Q) {
+            mid = `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">⚡ A RAPIDINHA</div>`;
+          } else if (!q.shown) {
+            mid = q.t123
+              ? `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.85rem,9cqw,1.9rem);"><span style="color:#ff6fc0">1</span> <span style="color:#ffd93b">2</span> <span style="color:#35e0ff">3</span></div>`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.7rem,6cqw,1.4rem);color:#fff;">#${(q.i || 0) + 1} · ${esc(Q.cat || '')}</div>`;
+          } else {
+            mid = `<div class="mv-123-qcard ${q.t123 ? 't' : ''}">${esc(Q.q || '')}</div>` +
+              (q.reveal ? `<div class="mv-123-ans">✔ ${esc(Q.a || '')}</div>`
+                : q.t123 ? `<div class="mv-123-st">${q.phase === 'show' ? 'MOSTREM!' : '✍ ESCREVAM'}</div>`
+                : q.buzz ? `<div class="mv-123-st">🔔 ${esc((s123Teams.find(x => x.id === q.buzz) || {}).name || 'Buzzer')}</div>`
+                : `<div class="mv-123-st">Buzzers ativos</div>`);
+          }
+          centralHtml = `<div class="mv-123" style="justify-content:center; padding:5% 5% 4%;">${mid}${miniBoard}</div>`;
+          setStBadge('st-badge-central', Q ? `Q${q.i + 1}` : 'Fase 1', 'b123');
+        } else if (s123Sc === 'sd') {
+          const s = s123Game.sd || {};
+          const S = sdList[s.qi] || {};
+          centralHtml = `<div class="mv-123">
+            <div class="mv-123-ph"><span>☠ MORTE SÚBITA</span></div>
+            <div class="mv-123-qcard t">${esc(S.q || 'Duelo numérico')}</div>
+            ${s.reveal ? `<div class="mv-123-ans">${esc(S.a ?? '')}</div>` : `<div class="mv-123-st">A aguardar palpites</div>`}
+          </div>`;
+          setStBadge('st-badge-central', 'Morte Súbita', 'b123');
+        } else if (s123Sc === 'whoami') {
+          const w = s123Game.who || {};
+          const wt = s123Teams.find(x => x.id === w.tid);
+          centralHtml = `<div class="mv-123" style="padding:5% 5% 4%;">
+            ${w.tid ? `<div class="mv-123-ph"><span>${esc(wt ? wt.name : '')} · ${esc(w.pname || '')}</span></div>
+              <div class="mv-123-qcard t" style="font-size:clamp(0.46rem,4.5cqw,1rem);">${(w.showId || w.result) ? esc(w.ident || '') : '??? · ' + esc(w.cat || '')}</div>
+              <div class="mv-123-st">${w.used || 0}/${w.max || 12} perguntas${w.result ? (w.result === 'win' ? ' · ✔ ACERTOU' : ' · ✘ PERDEU') : ''}</div>`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">❓ QUEM SOU EU?</div>`}
+            ${miniBoard}
+          </div>`;
+          setStBadge('st-badge-central', 'Quem sou eu', 'b123');
+        } else if (s123Sc === 'clips') {
+          const c = s123Game.clip || {};
+          const cl = clList[c.i];
+          centralHtml = `<div class="mv-123" style="padding:5% 5% 4%;">
+            ${cl ? `<div class="mv-123-ph"><span>${cl.type === 'musica' ? '🎵 MÚSICA' : '🔊 SOM'} · Pista ${c.level || 0}/3</span></div>
+              <div style="font-size:1.25rem;line-height:1;">💿</div>
+              ${c.reveal ? `<div class="mv-123-ans">${esc(cl.answer || '')}</div>` : (c.buzz ? `<div class="mv-123-st">🔔 ${esc((s123Teams.find(x => x.id === c.buzz) || {}).name || 'Buzzer')}</div>` : '')}`
+              : `<div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6cqw,1.3rem);color:#fff;">🔊 CLIPS</div>`}
+            ${miniBoard}
+          </div>`;
+          setStBadge('st-badge-central', 'Clips', 'b123');
+        } else if (s123Sc === 'scores') {
+          const sorted = s123Teams.slice().sort((a, b) => (s123Scores[b.id] || 0) - (s123Scores[a.id] || 0));
+          centralHtml = `<div class="mv-123">
+            <div class="mv-123-ph"><span>🏆 CLASSIFICAÇÃO</span></div>
+            <div class="mv-123-plates" style="width:74%;">
+              ${sorted.map((t, i) => `<div class="mv-123-plate ${s123Out[t.id] ? 'out' : ''}" style="--tc:${esc(t.color || '#35c8ff')}"><span class="nm">${i + 1}º ${esc(t.name)}</span><span class="sc">${s123Scores[t.id] || 0}</span></div>`).join('')}
+            </div>
+          </div>`;
+          setStBadge('st-badge-central', 'Placar', 'b123');
+        } else if (s123Sc === 'final') {
+          const sorted = s123Teams.slice().sort((a, b) => (s123Scores[b.id] || 0) - (s123Scores[a.id] || 0));
+          const win = sorted[0];
+          centralHtml = `<div class="mv-123">
+            <div style="font-size:1.3rem;">👑</div>
+            <div style="font-family:'Lilita One',sans-serif;font-size:clamp(0.6rem,6.5cqw,1.5rem);color:${esc(win ? win.color : '#ffd93b')};text-shadow:0 2px 6px #000;">${esc(win ? win.name : 'VENCEDORES')}</div>
+            <div class="mv-123-st">GRANDE FINAL</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Final', 'win');
+        }
+      } else if (!active) {
+        if (showHostOnCenter) {
+          centralHtml = `<div class="st-cam-center-pip" data-mv-action="hostcam" title="Alternar câmara do apresentador">
+            <div class="dot-live">● LIVE</div>
+            <div class="cam-nm">Apresentador</div>
+          </div>`;
+          setStBadge('st-badge-central', 'Base + Cam', 'live');
+        } else {
+          setStBadge('st-badge-central', 'Fundo Base', '');
+        }
+      } else if (p === 'intro' || p === 'outro') {
+        centralHtml = `<div class="mv-aw">
+          <img class="mv-aw-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+          <div class="mv-aw-div"></div>
+          <div class="mv-aw-lbl">CATEGORIA</div>
+          <div class="mv-aw-cat">${esc(liveState.categoryName)}</div>
+          ${p === 'intro' ? '<div class="mv-aw-sub">OS NOMEADOS SÃO</div>' : ''}
+        </div>`;
+        setStBadge('st-badge-central', p === 'intro' ? 'Intro' : 'Encerr.', 'live');
+      } else if (p === 'all') {
+        const centerSlice = noms.length <= 6
+          ? noms
+          : (() => {
+              const cc = (noms.length % 2 === 0) ? 6 : 5;
+              const sc = (noms.length - cc) / 2;
+              return noms.slice(sc, sc + cc);
+            })();
+        const cw = centerSlice.length <= 1 ? '54%' : centerSlice.length === 2 ? '44%' : centerSlice.length === 4 ? '38%' : '29%';
+        centralHtml = `<div class="mv-aw" style="justify-content:space-between; padding:5% 6%;">
+          <div class="mv-aw-cat" style="font-size:clamp(0.4rem,3.2cqw,0.72rem);">${esc(liveState.categoryName)} · OS NOMEADOS</div>
+          <div class="mv-grid">
+            ${centerSlice.map(n => `<div class="mv-gcard" style="width:${cw};"><div class="mv-nom-frame"><div class="mv-nom-inner">${mvMiniMedia(n.mediaUrl)}</div></div><div class="mv-gname">${esc(n.name || '—')}</div></div>`).join('')}
+          </div>
+        </div>`;
+        setStBadge('st-badge-central', noms.length > 6 ? `Todos (${noms.length})` : `Todos`, 'live');
+      } else {
+        centralHtml = `<div class="mv-aw ${isWin ? 'win' : ''}" style="justify-content:space-between; padding:5% 6%;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+            <div class="mv-aw-lbl" style="color:${isWin ? '#ffe799' : '#e4bd62'};">${esc(liveState.categoryName)}</div>
+            ${isWin ? '<div class="mv-win-badge">✦ VENCEDOR ✦</div>' : ''}
+          </div>
+          <div class="mv-nom-frame"><div class="mv-nom-inner">${liveState.mediaUrl ? mvMiniMedia(liveState.mediaUrl) : 'FOTO / VÍDEO'}</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;">
+            <div class="mv-nom-name ${isWin ? 'win' : ''}">${esc(liveState.nomineeName || '—')}</div>
+            ${!isWin && noms.length > 1 ? `<div class="mv-dots">${noms.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('')}</div>` : ''}
+          </div>
+        </div>`;
+        setStBadge('st-badge-central', isWin ? 'Vencedor' : `${idx + 1}/${noms.length}`, isWin ? 'win' : 'live');
+      }
+      bodyCentral.innerHTML = centralHtml;
+    }
+
+    // Cliques diretos nas câmaras dentro da preview do palco
+    stageDeck.addEventListener('click', e => {
+      const chip = e.target.closest('[data-mv-action]');
+      if (!chip) return;
+      const action = chip.dataset.mvAction;
+      if (action === 'hostcam') toggleCam();
+      else if (action === 'winnercam') toggleWinnerCam();
+      else if (action === 'pcams') openPCamsModal();
+    });
+
+    /* ─── RENDER CONTROLOS DA CATEGORIA ─── */
     function renderLiveArea() {
       const active = isLive();
       btnStopLive.disabled = !active;
-      monitorBadge.classList.toggle('live', active);
 
       if (!active) {
-        if (winnerCamOn) {
-          monitorBadge.classList.add('live');
-          monitorBadge.textContent = '🎤 VENCEDOR EM TELA CHEIA (VDO.NINJA)';
-          monitorBox.innerHTML = `
-            <div class="mon-awards" style="background:radial-gradient(circle at 50% 45%, rgba(239,68,68,0.22), #080506 72%);">
-              <div style="font-size:2rem;">🎤</div>
-              <div class="mon-cat" style="font-size:1.1rem;">DISCURSO DO VENCEDOR</div>
-              <div class="mon-lbl" style="color:#fecaca;">2.º VDO.NINJA NO AR EM TELA CHEIA</div>
-            </div>`;
-        } else {
-          monitorBadge.textContent = 'FUNDO BASE';
-          monitorBox.innerHTML = `<div class="mon-idle"></div>`;
-        }
         liveControls.innerHTML = `
           ${winnerCamOn ? `<button class="btn btn-danger" id="btn-inline-wcam-idle" style="width:100%; padding:13px; margin-bottom:10px;">⏹ Desligar Câmara do Vencedor (Tela Cheia)</button>` : ''}
           <div class="empty-box">
@@ -876,62 +2401,7 @@
       const p     = liveState.phase;
       const idx   = Number(liveState.nomineeIndex) || 0;
 
-      // 1) Mini-preview realista da Tela Central
-      if (winnerCamOn) {
-        monitorBadge.textContent = '🎤 VENCEDOR EM TELA CHEIA (VDO.NINJA)';
-        monitorBox.innerHTML = `
-          <div class="mon-awards" style="background:radial-gradient(circle at 50% 45%, rgba(239,68,68,0.22), #080506 72%);">
-            <div style="font-size:2rem;">🎤</div>
-            <div class="mon-cat" style="font-size:1.1rem;">DISCURSO DO VENCEDOR</div>
-            <div class="mon-lbl" style="color:#fecaca;">2.º VDO.NINJA NO AR EM TELA CHEIA</div>
-            ${p === 'winner' && liveState.nomineeName ? `<div class="mon-sub" style="color:var(--gold-hi);">${esc(liveState.categoryName)} · ${esc(liveState.nomineeName)}</div>` : ''}
-          </div>`;
-      } else if (p === 'intro' || p === 'outro') {
-        monitorBadge.textContent = p === 'intro' ? 'AO VIVO · INTRO' : 'AO VIVO · ENCERRAMENTO';
-        monitorBox.innerHTML = `
-          <div class="mon-awards">
-            <img class="mon-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
-            <div class="mon-div"></div>
-            <div class="mon-lbl">CATEGORIA</div>
-            <div class="mon-cat">${esc(liveState.categoryName)}</div>
-            ${p === 'intro' ? '<div class="mon-sub">OS NOMEADOS SÃO</div>' : ''}
-          </div>`;
-      } else if (p === 'all') {
-        const overflow = noms.length > 6;
-        monitorBadge.textContent = overflow
-          ? `AO VIVO · TODOS (${noms.length} · CENTRAL + LATERAIS)`
-          : `AO VIVO · TODOS OS CANDIDATOS (${noms.length})`;
-        const previewNoms = noms.slice(0, 6);
-        monitorBox.innerHTML = `
-          <div class="mon-awards" style="justify-content:space-between; padding:12px 16px;">
-            <div class="mon-lbl" style="color:var(--gold);">${esc(liveState.categoryName)} · OS NOMEADOS</div>
-            <div class="mon-all-grid">
-              ${previewNoms.map(n => `
-                <div class="mon-all-card">
-                  <div class="mon-all-thumb">${thumbHtml(n.mediaUrl)}</div>
-                  <div class="mon-all-name">${esc(n.name || '—')}</div>
-                </div>`).join('')}
-            </div>
-            ${overflow ? `<div style="font-size:0.62rem;color:var(--gold);">+${noms.length - previewNoms.length} nas telas Laterais (Esq. e Dir.)</div>` : ''}
-          </div>`;
-      } else {
-        monitorBadge.textContent = p === 'winner'
-          ? 'AO VIVO · 🏆 VENCEDOR'
-          : `AO VIVO · NOMEADO ${idx + 1}/${noms.length}`;
-        monitorBox.innerHTML = `
-          <div class="mon-awards" style="justify-content:space-between; padding:12px 18px;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <div class="mon-lbl" style="color:var(--gold);">${esc(liveState.categoryName)}</div>
-              ${p === 'winner' ? '<div class="mon-win-pill">✦ VENCEDOR ✦</div>' : ''}
-            </div>
-            <div class="mon-nom-frame">
-              <div class="mon-nom-inner">${liveState.mediaUrl ? thumbHtml(liveState.mediaUrl) : 'FOTO OU VÍDEO'}</div>
-            </div>
-            <div class="mon-nom-name">${esc(liveState.nomineeName)}</div>
-          </div>`;
-      }
-
-      // 2) Rótulo claro do botão gigante de avançar
+      // Rótulo claro do botão gigante de avançar
       let nextText = 'Avançar →';
       if (p === 'intro') {
         nextText = noms.length
@@ -1054,6 +2524,8 @@
     /* ─── MODAL EDITOR + UPLOAD DE FOTO LOCAL ─── */
     function openModal(cat = null) {
       editingId = cat ? cat.id : null;
+      modalDirty = false;
+      modalSyncWarn.style.display = 'none';
       modalTitle.textContent = cat ? `Editar · ${cat.name}` : 'Nova Categoria';
       inputCatName.value = cat ? cat.name : '';
       btnModalDel.style.display = cat ? 'inline-flex' : 'none';
@@ -1065,7 +2537,10 @@
       setTimeout(() => inputCatName.focus(), 40);
     }
 
-    function closeModal() { modalBackdrop.classList.remove('open'); }
+    function closeModal() { modalBackdrop.classList.remove('open'); modalDirty = false; modalSyncWarn.style.display = 'none'; }
+
+    inputCatName.addEventListener('input', () => { modalDirty = true; });
+    editorNomEl.addEventListener('input', () => { modalDirty = true; });
 
     function syncDraft() {
       const cards = editorNomEl.querySelectorAll('.ed-nom-card');
@@ -1110,21 +2585,21 @@
       });
       editorNomEl.querySelectorAll('[data-mup]').forEach(b => {
         b.addEventListener('click', () => {
-          syncDraft();
+          syncDraft(); modalDirty = true;
           const i = Number(b.dataset.mup);
           if (i > 0) { [draftNoms[i - 1], draftNoms[i]] = [draftNoms[i], draftNoms[i - 1]]; renderDraftNominees(); }
         });
       });
       editorNomEl.querySelectorAll('[data-mdown]').forEach(b => {
         b.addEventListener('click', () => {
-          syncDraft();
+          syncDraft(); modalDirty = true;
           const i = Number(b.dataset.mdown);
           if (i < draftNoms.length - 1) { [draftNoms[i + 1], draftNoms[i]] = [draftNoms[i], draftNoms[i + 1]]; renderDraftNominees(); }
         });
       });
       editorNomEl.querySelectorAll('[data-mdel]').forEach(b => {
         b.addEventListener('click', () => {
-          syncDraft();
+          syncDraft(); modalDirty = true;
           draftNoms.splice(Number(b.dataset.mdel), 1);
           renderDraftNominees();
         });
@@ -1146,6 +2621,7 @@
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           draftNoms[photoTargetIdx].mediaUrl = canvas.toDataURL('image/jpeg', 0.82);
+          modalDirty = true;
           renderDraftNominees();
           showToast('Foto carregada!');
         };
@@ -1160,7 +2636,7 @@
     modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
 
     document.getElementById('btn-add-nominee').addEventListener('click', () => {
-      syncDraft();
+      syncDraft(); modalDirty = true;
       draftNoms.push({ name: '', mediaUrl: '', mediaType: 'auto' });
       renderDraftNominees();
     });
@@ -1186,6 +2662,24 @@
       const existing = categories.find(c => c.id === id);
       const order = existing ? existing.order : categories.length;
       await set(ref(db, `awards/categories/${id}`), { id, name, order, nominees });
+      if (isLive() && liveState.categoryId === id) {
+        await runTransaction(liveRef, cur => {
+          if (!cur || !cur.active || cur.categoryId !== id) return;
+          const next = { ...cur, categoryName: name, totalNominees: nominees.length, updatedAt: nowServer() };
+          if (cur.phase === 'nominee' || cur.phase === 'winner') {
+            if (!nominees.length) {
+              next.phase = 'intro'; next.nomineeIndex = 0; next.nomineeName = ''; next.mediaUrl = '';
+            } else {
+              const clamped = Math.min(Math.max(0, Number(cur.nomineeIndex) || 0), nominees.length - 1);
+              next.nomineeIndex = clamped;
+              next.nomineeName = nominees[clamped].name || `Nomeado ${clamped + 1}`;
+              next.mediaUrl = nominees[clamped].mediaUrl || '';
+              next.mediaType = nominees[clamped].mediaType || 'auto';
+            }
+          }
+          return next;
+        });
+      }
       closeModal();
       showToast(`"${name}" guardada!`);
     });
@@ -1216,10 +2710,16 @@
         if (e.key === 'Escape') closeModal();
         return;
       }
+      if (pCamsModal.classList.contains('open')) {
+        if (e.key === 'Escape') closePCamsModal();
+        return;
+      }
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 
       const k = e.key.toLowerCase();
       if (k === 'c') { toggleCam(); return; }
+      if (k === 'j') { togglePlayersCams(); return; }
+      if (modo123 || prep123Open) return;
       if (k === 'v') { toggleWinnerCam(); return; }
       if (!isLive()) return;
 

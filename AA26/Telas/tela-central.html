@@ -1198,6 +1198,33 @@
       text-transform: uppercase;
       color: #ffffff;
     }
+
+    /* ═══════════════════════════════════════════════
+       JOGO 1-2-3 (Armindo Awards Edition) — TELA CHEIA
+    ═══════════════════════════════════════════════ */
+    #game123-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      background: #050a45;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #game123-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+    #game123-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
   </style>
 </head>
 
@@ -1322,6 +1349,11 @@
     </div>
   </div>
 
+  <!-- Jogo 1-2-3 (TV em Tela Cheia) -->
+  <div id="game123-overlay">
+    <iframe id="game123-frame" src="about:blank" allow="autoplay; fullscreen"></iframe>
+  </div>
+
   <!-- 2.º VDO.Ninja — Discurso do Vencedor em Tela Cheia -->
   <div id="winner-cam-box">
     <iframe src="https://vdo.ninja/?view=armindo_winner_w9m42&cleanoutput&codec=vp8" allow="autoplay"></iframe>
@@ -1353,6 +1385,8 @@
     let customMode = 'idle';
     let camOn = false;
     let winnerCamOn = false;
+    let modo123 = false;
+    let unload123Timer = null;
     let awardsLive = { active: false, phase: 'idle' };
     let lastMediaKey = '';
     let lastAllKey = '';
@@ -1380,6 +1414,13 @@
       updateCamVisibility();
     });
 
+    onValue(ref(db, 'telas/modo123'), snap => {
+      modo123 = snap.val() === true;
+      applyGame123State();
+      applyScreenState();
+      updateCamVisibility();
+    });
+
     onValue(ref(db, 'awards/live'), snap => {
       awardsLive = snap.val() || { active: false, phase: 'idle' };
       applyAwardsState();
@@ -1387,13 +1428,35 @@
       updateCamVisibility();
     });
 
+    function applyGame123State() {
+      const overlay = document.getElementById('game123-overlay');
+      const frame = document.getElementById('game123-frame');
+      if (modo123) {
+        clearTimeout(unload123Timer);
+        if (frame.dataset.loaded !== '1') {
+          frame.src = '1-2-3%20-%20Armindo%20Awards%20Edition/tv.html?room=sala1';
+          frame.dataset.loaded = '1';
+        }
+        overlay.classList.add('visible');
+      } else {
+        overlay.classList.remove('visible');
+        clearTimeout(unload123Timer);
+        unload123Timer = setTimeout(() => {
+          if (!modo123) {
+            frame.src = 'about:blank';
+            frame.dataset.loaded = '0';
+          }
+        }, 850);
+      }
+    }
+
     function isAwardsActive() {
       return awardsLive.active === true && awardsLive.phase && awardsLive.phase !== 'idle';
     }
 
     function updateCamVisibility() {
-      // Quando uma categoria está ativa, a câmara do apresentador vai para a sub-lateral direita
-      document.getElementById('cam-box').classList.toggle('visible', camOn && !isAwardsActive() && !winnerCamOn);
+      // Quando uma categoria ou o jogo 1-2-3 está ativo, a câmara do apresentador vai para a sub-lateral direita
+      document.getElementById('cam-box').classList.toggle('visible', camOn && !isAwardsActive() && !modo123 && !winnerCamOn);
 
       // 2.º VDO.Ninja: discurso do vencedor em tela cheia
       const wBox = document.getElementById('winner-cam-box');
@@ -1412,7 +1475,7 @@
       const overlay = document.getElementById('jeoparty-overlay');
       const bg = document.getElementById('bg-layer');
 
-      if (isAwardsActive()) {
+      if (isAwardsActive() || modo123) {
         overlay.classList.remove('visible');
         bg.classList.add('dimmed');
         return;
@@ -1856,7 +1919,10 @@
       document.getElementById('htp-slide-title').textContent = rule.title;
       document.getElementById('htp-slide-desc').textContent = rule.desc;
     }
+
+    window.initStageFX?.({ db, ref, onValue, screen: 'central' });
   </script>
+  <script src="stage-fx.js"></script>
 </body>
 
 </html>

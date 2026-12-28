@@ -11,6 +11,27 @@
       "camera_winner": {
         ".validate": "newData.isBoolean()"
       },
+      "cameras_jogadores": {
+        "ativo": { ".validate": "newData.isBoolean()" },
+        "p1":    { ".validate": "newData.isBoolean()" },
+        "p2":    { ".validate": "newData.isBoolean()" },
+        "p3":    { ".validate": "newData.isBoolean()" },
+        "p4":    { ".validate": "newData.isBoolean()" }
+      },
+      "modo123": {
+        ".validate": "newData.isBoolean()"
+      },
+      "auto_cam": {
+        ".validate": "newData.isBoolean()"
+      },
+      "operadores": {
+        "$opId": {
+          ".validate": "newData.hasChildren(['online'])"
+        }
+      },
+      "palco_fx": {
+        ".validate": "newData.hasChildren(['type', 'at'])"
+      },
       "central": {
         ".validate": "newData.isString()"
       },
@@ -36,6 +57,10 @@
         ".read": true,
         ".write": true
       }
+    },
+    "rooms": {
+      ".read": true,
+      ".write": true
     }
   }
 }

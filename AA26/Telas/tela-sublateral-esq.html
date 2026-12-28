@@ -6,7 +6,7 @@
   <title>Sub-Lateral Esquerda — Armindo Awards '26</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Montserrat:wght@200;300;400;600;700&family=Nunito:wght@700;800;900&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --gold: #ffd700;
@@ -69,42 +69,115 @@
     .mini-name   { flex:1; font-family: 'Outfit', sans-serif; font-size: clamp(0.9rem, 3.2vw, 1.8rem); font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-pts    { font-family: 'Space Grotesk', sans-serif; font-size: clamp(0.9rem, 3.2vw, 1.8rem); font-weight: 700; color: #ffd700; }
 
-    /* ═══ PALCO DE VENCEDOR (Sub-Lateral Esquerda) ═══ */
+    /* ═══ PALCO DE VENCEDOR (Halo dourado sobre o PNG original) ═══ */
     #winner-stage-overlay {
-      position: fixed; inset: 0; z-index: 15;
+      position: fixed; inset: 0; z-index: 18;
       background:
-        radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255, 212, 96, 0.52) 0%, rgba(196, 138, 35, 0.22) 45%, transparent 78%),
-        radial-gradient(ellipse 95% 32% at 50% 104%, rgba(235, 178, 62, 0.36) 0%, transparent 72%),
-        #050301;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 3vh; padding: 6vh 6vw; text-align: center;
+        radial-gradient(ellipse 95% 65% at 50% -4%, rgba(255, 218, 108, 0.56) 0%, rgba(205, 145, 38, 0.24) 45%, transparent 78%),
+        radial-gradient(ellipse 100% 42% at 50% 104%, rgba(242, 185, 68, 0.48) 0%, transparent 74%);
+      mix-blend-mode: screen;
       overflow: hidden;
       opacity: 0; pointer-events: none;
-      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #winner-stage-overlay.visible { opacity: 1; }
-    .ws-logo { width: 76%; max-width: 220px; height: auto; filter: drop-shadow(0 4px 18px rgba(255,212,96,0.35)); }
-    .ws-div  { width: 62%; height: 1px; background: linear-gradient(90deg, transparent, #f5d87e, transparent); }
-    .ws-badge {
-      font-family: 'Montserrat', sans-serif; font-weight: 700;
-      font-size: clamp(0.68rem, 3.4vw, 1.15rem);
-      letter-spacing: 0.34em; text-transform: uppercase;
-      color: #161004; background: linear-gradient(90deg, #b88424, #ffe89e, #d4a030);
-      padding: 6px 18px; border-radius: 999px;
-      box-shadow: 0 0 28px rgba(255, 212, 90, 0.55);
+
+    /* ═══ ESTÚDIO 1-2-3 (Extensão limpa de estúdio) ═══ */
+    #stage123-overlay {
+      position: fixed; inset: 0; z-index: 22;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 35%, #4a74ff 0%, #1b3fd6 35%, #0b1580 68%, #050a45 100%);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ws-cat {
-      font-family: 'Montserrat', sans-serif; font-weight: 300;
-      font-size: clamp(0.7rem, 3vw, 1.15rem);
-      letter-spacing: 0.26em; text-transform: uppercase; color: rgba(240, 210, 130, 0.85);
+    #stage123-overlay.visible { opacity: 1; }
+    #stage123-overlay::before {
+      content: ""; position: absolute; inset: -60%;
+      background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255,255,255,0.10) 0 5deg, transparent 5deg 16deg);
+      animation: s123Spin 90s linear infinite; pointer-events: none;
     }
-    .ws-name {
-      font-family: 'Montserrat', sans-serif; font-weight: 600;
-      font-size: clamp(1rem, 6vw, 2.2rem);
-      letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2;
-      background: linear-gradient(180deg, #fff7d6 0%, #f0c250 60%, #b88424 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    #stage123-overlay::after {
+      content: ""; position: absolute; left: -50%; right: -50%; bottom: -8%; height: 34%;
+      background-image:
+        linear-gradient(rgba(170,200,255,0.55) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(170,200,255,0.55) 2px, transparent 2px);
+      background-size: 48px 48px;
+      transform: perspective(300px) rotateX(64deg);
+      transform-origin: bottom;
+      animation: s123Grid 3s linear infinite;
+      -webkit-mask-image: linear-gradient(transparent, #000 75%);
+      mask-image: linear-gradient(transparent, #000 75%);
+      opacity: 0.48; pointer-events: none;
+    }
+    @keyframes s123Spin { to { transform: rotate(360deg); } }
+    @keyframes s123Grid { to { background-position: 0 48px; } }
+
+    /* ═══ CÂMARAS DOS JOGADORES 1 & 2 (VDO.Ninja) ═══ */
+    #cams-stack {
+      position: fixed; inset: 0; z-index: 25;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0; padding: 3vh 0;
+      pointer-events: none;
+    }
+    .pcam-slot {
+      position: relative;
+      width: min(88vw, 48vh);
+      aspect-ratio: 16 / 9;
+      max-height: 0;
+      margin: 0;
+      opacity: 0;
+      overflow: hidden;
+      border: 0 solid transparent;
+      border-radius: 14px;
+      background: #050403;
+      transform: scale(0.86);
+      flex-shrink: 0;
+      transition:
+        max-height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        margin 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s ease,
+        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+    .pcam-slot.visible {
+      max-height: 36vh;
+      margin: 1.3vh 0;
+      opacity: 1;
+      transform: scale(1);
+      border: 2.5px solid var(--pc, rgba(212, 175, 55, 0.88));
+      box-shadow:
+        0 0 32px rgba(212, 175, 55, 0.32),
+        0 16px 44px rgba(0, 0, 0, 0.85);
+    }
+    .pcam-slot.visible.is-123 {
+      border: 3.5px solid var(--pc, #35c8ff);
+      box-shadow:
+        0 0 34px color-mix(in srgb, var(--pc, #35c8ff) 55%, transparent),
+        0 16px 44px rgba(0, 0, 40, 0.85);
+    }
+    .pcam-slot.visible.hot {
+      border-color: #ffd93b;
+      box-shadow: 0 0 0 4px #ffd93b, 0 0 50px #ffd93b;
+      animation: pcamHot 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes pcamHot {
+      from { transform: scale(1); }
+      to   { transform: scale(1.035); }
+    }
+    .pcam-slot iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .pcam-tag {
+      position: absolute; left: 8px; bottom: 8px; z-index: 2;
+      padding: 3px 11px; border-radius: 999px;
+      font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: clamp(0.65rem, 2.4vw, 0.95rem);
+      background: rgba(6, 6, 14, 0.82);
+      border: 1.5px solid var(--pc, #e5b84b);
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      max-width: calc(100% - 16px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
   </style>
 </head>
@@ -121,12 +194,22 @@
     <div class="mini-scores" id="mini-scores"></div>
   </div>
 
-  <div id="winner-stage-overlay">
-    <img class="ws-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
-    <div class="ws-div"></div>
-    <div class="ws-badge">✦ VENCEDOR ✦</div>
-    <div class="ws-cat" id="ws-cat">CATEGORIA</div>
-    <div class="ws-name" id="ws-name">—</div>
+  <!-- Halo Dourado Sincronizado (Vencedor) -->
+  <div id="winner-stage-overlay"></div>
+
+  <!-- Extensão Limpa Estúdio 1-2-3 -->
+  <div id="stage123-overlay"></div>
+
+  <!-- Câmaras VDO.Ninja dos Jogadores 1 e 2 -->
+  <div id="cams-stack">
+    <div class="pcam-slot" id="pcam-1">
+      <iframe src="https://vdo.ninja/?view=armindo_jog1_p1k26&cleanoutput&codec=vp8&noaudio" allow="autoplay"></iframe>
+      <div class="pcam-tag" id="pcam-1-tag">Jogador 1</div>
+    </div>
+    <div class="pcam-slot" id="pcam-2">
+      <iframe src="https://vdo.ninja/?view=armindo_jog2_p2k26&cleanoutput&codec=vp8&noaudio" allow="autoplay"></iframe>
+      <div class="pcam-tag" id="pcam-2-tag">Jogador 2</div>
+    </div>
   </div>
 
   <script type="module">
@@ -134,7 +217,7 @@
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     const FB_CFG = { apiKey:"AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA", authDomain:"armindo-news.firebaseapp.com", databaseURL:"https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app", projectId:"armindo-news", storageBucket:"armindo-news.firebasestorage.app", messagingSenderId:"907903605545", appId:"1:907903605545:web:8d71781fb9a364efee7538" };
     const db = getDatabase(initializeApp(FB_CFG));
-    let lastState={}, telaMode='idle';
+    let lastState={}, telaMode='idle', modo123=false, pCams={ ativo: false, p1: true, p2: true }, s123Cfg={}, s123Game={};
 
     onValue(ref(db,'jeoparty/session'), snap=>{
       const val=snap.val()||{};
@@ -142,14 +225,74 @@
       applyMode();
     });
     onValue(ref(db,'telas/sublateral_esq'), snap=>{ telaMode=snap.val()||'idle'; applyMode(); });
+    onValue(ref(db,'telas/modo123'), snap=>{
+      modo123 = snap.val() === true;
+      document.getElementById('stage123-overlay').classList.toggle('visible', modo123);
+      updatePlayerCams();
+    });
+    onValue(ref(db,'telas/cameras_jogadores'), snap=>{
+      pCams = snap.val() || { ativo: false, p1: true, p2: true };
+      updatePlayerCams();
+    });
+    onValue(ref(db,'rooms/sala1/config'), snap=>{
+      s123Cfg = snap.val() || {};
+      updatePlayerCams();
+    });
+    onValue(ref(db,'rooms/sala1/game'), snap=>{
+      s123Game = snap.val() || {};
+      updatePlayerCams();
+    });
+
+    function updatePlayerCams() {
+      const show1 = pCams.ativo === true && pCams.p1 !== false;
+      const show2 = pCams.ativo === true && pCams.p2 !== false;
+      const raw = s123Cfg.teams;
+      const teams = !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+      const singleMode = teams.length >= 3 && teams.every(t => !String(t.p2 || '').trim());
+      const slotInfo = (slotIdx, defName, defColor) => {
+        const t = singleMode ? teams[slotIdx] : teams[Math.floor(slotIdx / 2)];
+        const pIdx = singleMode ? 0 : (slotIdx % 2);
+        return {
+          team: t || null,
+          pIdx,
+          name: (t && t[pIdx === 0 ? 'p1' : 'p2']) ? t[pIdx === 0 ? 'p1' : 'p2'] : (t && singleMode ? t.name : defName),
+          color: (t && t.color) ? t.color : defColor
+        };
+      };
+      const s1 = slotInfo(0, 'Jogador 1', '#35c8ff');
+      const s2 = slotInfo(1, 'Jogador 2', '#35c8ff');
+      const sc = s123Game.screen || 'lobby';
+
+      const buzzTid =
+        (sc === 'quiz' && s123Game.quiz && s123Game.quiz.buzz) ||
+        (sc === 'clips' && s123Game.clip && s123Game.clip.buzz) ||
+        null;
+      const who = (sc === 'whoami' && s123Game.who && !s123Game.who.result) ? s123Game.who : null;
+
+      const el1 = document.getElementById('pcam-1');
+      const el2 = document.getElementById('pcam-2');
+      const tag1 = document.getElementById('pcam-1-tag');
+      const tag2 = document.getElementById('pcam-2-tag');
+
+      el1.style.setProperty('--pc', (modo123 && s1.team) ? s1.color : '');
+      el2.style.setProperty('--pc', (modo123 && s2.team) ? s2.color : '');
+      tag1.textContent = (modo123 && s1.team) ? s1.name : 'Jogador 1';
+      tag2.textContent = (modo123 && s2.team) ? s2.name : 'Jogador 2';
+
+      const hot1 = Boolean(modo123 && s1.team && (buzzTid === s1.team.id || (who && who.tid === s1.team.id && (who.p === s1.pIdx || who.p == null))));
+      const hot2 = Boolean(modo123 && s2.team && (buzzTid === s2.team.id || (who && who.tid === s2.team.id && (who.p === s2.pIdx || who.p == null))));
+
+      el1.classList.toggle('visible', show1);
+      el2.classList.toggle('visible', show2);
+      el1.classList.toggle('is-123', modo123);
+      el2.classList.toggle('is-123', modo123);
+      el1.classList.toggle('hot', hot1);
+      el2.classList.toggle('hot', hot2);
+    }
     onValue(ref(db,'awards/live'), snap=>{
       const live = snap.val() || {};
       const isWin = live.active === true && live.phase === 'winner';
       document.getElementById('winner-stage-overlay').classList.toggle('visible', isWin);
-      if (isWin) {
-        document.getElementById('ws-cat').textContent  = live.categoryName || 'CATEGORIA';
-        document.getElementById('ws-name').textContent = live.nomineeName || '—';
-      }
     });
 
     function applyMode() {
@@ -177,6 +320,9 @@
           <div class="mini-pts">${(t.score||0).toLocaleString('pt-PT')}€</div>
         </div>`).join('');
     }
+
+    window.initStageFX?.({ db, ref, onValue, screen: 'sublateral_esq' });
   </script>
+  <script src="stage-fx.js"></script>
 </body>
 </html>
