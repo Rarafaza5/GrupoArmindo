@@ -6,7 +6,7 @@
   <title>Sub-Lateral Direita — Armindo Awards '26</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --gold: #ffd700;
@@ -69,6 +69,89 @@
     .mini-swatch { width: clamp(8px,2.5vmin,14px); height: clamp(8px,2.5vmin,14px); border-radius: 50%; flex-shrink: 0; }
     .mini-name   { flex:1; font-family: 'Outfit', sans-serif; font-size: clamp(0.9rem, 3.2vw, 1.8rem); font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mini-pts    { font-family: 'Space Grotesk', sans-serif; font-size: clamp(0.9rem, 3.2vw, 1.8rem); font-weight: 700; color: #ffd700; }
+
+    /* ═══════════════════════════════════════════════
+       CÂMARA AO VIVO (VDO.Ninja — quando categoria ativa)
+    ═══════════════════════════════════════════════ */
+    #cam-box {
+      /* posição e tamanho na sub-lateral direita */
+      --cam-width: 88%;
+      --cam-top:   22%;
+
+      position: fixed; z-index: 25;
+      left: 50%; top: var(--cam-top);
+      width: var(--cam-width);
+      aspect-ratio: 16 / 9;
+      background: #050403;
+      border: 2px solid rgba(212, 175, 55, 0.85);
+      border-radius: 14px;
+      overflow: hidden;
+      pointer-events: none;
+      box-shadow:
+        0 0 36px rgba(212, 175, 55, 0.35),
+        0 18px 50px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 232, 150, 0.25);
+
+      /* escondida */
+      opacity: 0;
+      transform: translateX(-50%) translateY(4vh) scale(0.88);
+      clip-path: inset(50% 0 50% 0 round 14px);
+      transition:
+        opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1),
+        transform 0.75s cubic-bezier(0.4, 0, 0.2, 1),
+        clip-path 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #cam-box.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      clip-path: inset(-10% -10% -10% -10% round 14px);
+      transition:
+        opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #cam-box iframe {
+      width: 100%; height: 100%; border: 0; display: block;
+    }
+
+    /* ═══ PALCO DE VENCEDOR (Sub-Lateral Direita — abaixo da câmara) ═══ */
+    #winner-stage-overlay {
+      position: fixed; inset: 0; z-index: 15;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255, 212, 96, 0.52) 0%, rgba(196, 138, 35, 0.22) 45%, transparent 78%),
+        radial-gradient(ellipse 95% 32% at 50% 104%, rgba(235, 178, 62, 0.36) 0%, transparent 72%),
+        #050301;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2.4vh; padding: 6vh 6vw; text-align: center;
+      overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1), padding-top 0.6s ease;
+    }
+    #winner-stage-overlay.visible { opacity: 1; }
+    #winner-stage-overlay.has-cam { justify-content: flex-end; padding-bottom: 10vh; }
+    .ws-logo { width: 72%; max-width: 210px; height: auto; filter: drop-shadow(0 4px 18px rgba(255,212,96,0.35)); }
+    .ws-div  { width: 62%; height: 1px; background: linear-gradient(90deg, transparent, #f5d87e, transparent); }
+    .ws-badge {
+      font-family: 'Montserrat', sans-serif; font-weight: 700;
+      font-size: clamp(0.68rem, 3.4vw, 1.15rem);
+      letter-spacing: 0.34em; text-transform: uppercase;
+      color: #161004; background: linear-gradient(90deg, #b88424, #ffe89e, #d4a030);
+      padding: 6px 18px; border-radius: 999px;
+      box-shadow: 0 0 28px rgba(255, 212, 90, 0.55);
+    }
+    .ws-cat {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.7rem, 3vw, 1.15rem);
+      letter-spacing: 0.26em; text-transform: uppercase; color: rgba(240, 210, 130, 0.85);
+    }
+    .ws-name {
+      font-family: 'Montserrat', sans-serif; font-weight: 600;
+      font-size: clamp(1rem, 6vw, 2.2rem);
+      letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2;
+      background: linear-gradient(180deg, #fff7d6 0%, #f0c250 60%, #b88424 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -84,12 +167,27 @@
     <div class="mini-scores" id="mini-scores"></div>
   </div>
 
+  <!-- Palco Dourado de Vencedor -->
+  <div id="winner-stage-overlay">
+    <img class="ws-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+    <div class="ws-div"></div>
+    <div class="ws-badge">✦ VENCEDOR ✦</div>
+    <div class="ws-cat" id="ws-cat">CATEGORIA</div>
+    <div class="ws-name" id="ws-name">—</div>
+  </div>
+
+  <!-- Câmara ao vivo (VDO.Ninja — aparece automaticamente quando há categoria ativa) -->
+  <div id="cam-box">
+    <iframe src="https://vdo.ninja/?view=armindo_cam_x7k29&cleanoutput&codec=vp8&noaudio"
+            allow="autoplay"></iframe>
+  </div>
+
   <script type="module">
     import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     const FB_CFG = { apiKey:"AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA", authDomain:"armindo-news.firebaseapp.com", databaseURL:"https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app", projectId:"armindo-news", storageBucket:"armindo-news.firebasestorage.app", messagingSenderId:"907903605545", appId:"1:907903605545:web:8d71781fb9a364efee7538" };
     const db = getDatabase(initializeApp(FB_CFG));
-    let lastState={}, telaMode='idle';
+    let lastState={}, telaMode='idle', camOn=false, awardsActive=false;
 
     onValue(ref(db,'jeoparty/session'), snap=>{
       const val=snap.val()||{};
@@ -97,6 +195,25 @@
       applyMode();
     });
     onValue(ref(db,'telas/sublateral_dir'), snap=>{ telaMode=snap.val()||'idle'; applyMode(); });
+    onValue(ref(db,'telas/camera'), snap=>{ camOn = snap.val() === true; updateCam(); });
+    onValue(ref(db,'awards/live'), snap=>{
+      const live = snap.val() || {};
+      awardsActive = live.active === true && live.phase && live.phase !== 'idle';
+      const isWin = live.active === true && live.phase === 'winner';
+      const winEl = document.getElementById('winner-stage-overlay');
+      winEl.classList.toggle('visible', isWin);
+      if (isWin) {
+        document.getElementById('ws-cat').textContent  = live.categoryName || 'CATEGORIA';
+        document.getElementById('ws-name').textContent = live.nomineeName || '—';
+      }
+      updateCam();
+    });
+
+    function updateCam() {
+      const showCam = awardsActive && camOn;
+      document.getElementById('cam-box').classList.toggle('visible', showCam);
+      document.getElementById('winner-stage-overlay').classList.toggle('has-cam', showCam);
+    }
 
     function applyMode() {
       const bg=document.getElementById('bg-layer');

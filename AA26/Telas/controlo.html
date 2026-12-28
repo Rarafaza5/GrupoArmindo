@@ -4,44 +4,591 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controlo — Armindo Awards '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #07060a;
+      --surface:   #121017;
+      --surface-2: #1a1723;
+      --border:    rgba(229, 184, 75, 0.22);
+      --border-hi: rgba(229, 184, 75, 0.6);
+      --gold:      #e5b84b;
+      --gold-hi:   #ffe799;
+      --gold-dim:  rgba(229, 184, 75, 0.14);
+      --text:      #f6f4ef;
+      --muted:     rgba(246, 244, 239, 0.58);
+      --green:     #34d399;
+      --red:       #f87171;
+      --cyan:      #38bdf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      min-height: 100vh; background: #070512; color: #fff;
-      font-family: system-ui, sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 55% 32% at 50% -8%, rgba(212, 165, 55, 0.15), transparent 72%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, sans-serif;
+      padding: 18px 22px 48px;
+      line-height: 1.4;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* ─── TOP BAR ─── */
+    header {
+      max-width: 1280px;
+      margin: 0 auto 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .brand-logo {
+      height: 40px; width: auto; display: block;
+      filter: drop-shadow(0 2px 12px rgba(229, 184, 75, 0.2));
+    }
+    .brand-tag {
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--gold);
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--gold-dim); border: 1px solid var(--border);
+    }
+
+    .top-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 14px; border-radius: 999px;
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.82rem; font-weight: 700; color: var(--muted);
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+    .pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Botões rápidos de Câmara no topo */
+    #cam-btn, #winner-cam-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.86rem; font-weight: 700;
+      transition: all 0.25s ease;
+    }
+    #cam-btn:hover:not(:disabled), #winner-cam-btn:hover:not(:disabled) { border-color: var(--border-hi); }
+    #cam-btn.on, #winner-cam-btn.on {
+      background: rgba(229, 184, 75, 0.18);
+      border-color: var(--gold-hi);
+      color: var(--gold-hi);
+      box-shadow: 0 0 20px rgba(229, 184, 75, 0.22);
+    }
+    #winner-cam-btn.on {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #f87171;
+      color: #fecaca;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.28);
+    }
+    #cam-btn:disabled, #winner-cam-btn:disabled { opacity: 0.45; cursor: wait; }
+    .cam-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      transition: all 0.25s ease;
+    }
+    #cam-btn.on .cam-dot, #winner-cam-btn.on .cam-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px #ef4444;
+      animation: pulse 1.3s infinite;
+    }
+    .cam-dest-tag {
+      font-size: 0.74rem; font-weight: 600;
+      padding: 2px 8px; border-radius: 6px;
+      background: rgba(255,255,255,0.08); color: var(--cyan);
+    }
+    .cam-dest-tag.sub { color: var(--gold-hi); background: rgba(229, 184, 75, 0.2); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    /* ─── MAIN GRID ─── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .panel-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: var(--surface-2);
+      color: var(--text); font-size: 0.92rem; font-weight: 700;
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hi); background: #242031; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #c68f22, #f5d576);
+      border-color: transparent;
+      color: #161004;
+      box-shadow: 0 8px 24px rgba(229, 184, 75, 0.25);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d89f2c, #ffe594);
+      border-color: transparent;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--red);
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.22); border-color: var(--red); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 9px; }
+    .btn-icon { width: 34px; height: 34px; padding: 0; font-size: 0.88rem; border-radius: 9px; }
+
+    /* ─── MINI PREVIEW DA TELA CENTRAL (16:9) ─── */
+    .monitor-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #040302;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    }
+    .monitor-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 5;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.16);
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .monitor-badge.live {
+      background: rgba(185, 28, 28, 0.85); border-color: rgba(254, 202, 202, 0.5); color: #fff;
+    }
+
+    .mon-idle {
+      width: 100%; height: 100%;
+      background: #000 url('fundos/Central.png') center center / cover no-repeat;
+    }
+    .mon-awards {
+      width: 100%; height: 100%;
+      background:
+        radial-gradient(ellipse 50% 55% at 50% -5%, rgba(218, 165, 65, 0.35), transparent 72%),
+        #050403;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 28px; padding: 24px; text-align: center;
+      padding: 18px 24px; text-align: center; gap: 8px;
     }
-    h1 { font-size: 1.3rem; letter-spacing: 3px; text-transform: uppercase; color: #ffd700; }
-    #toggle {
-      width: 220px; height: 110px; border-radius: 60px; cursor: pointer; position: relative;
-      background: #1e143c; border: 3px solid rgba(255,255,255,0.2);
-      transition: background 0.3s, border-color 0.3s;
+    .mon-logo { width: 32%; max-width: 170px; height: auto; }
+    .mon-div  { width: 42%; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 4px 0; }
+    .mon-lbl  { font-family: 'Montserrat', sans-serif; font-size: 0.62rem; letter-spacing: 3.5px; color: rgba(214,185,116,0.75); text-transform: uppercase; }
+    .mon-cat  { font-family: 'Montserrat', sans-serif; font-size: clamp(1rem, 2.2vw, 1.55rem); font-weight: 300; letter-spacing: 3px; color: var(--gold-hi); text-transform: uppercase; }
+    .mon-sub  { font-family: 'Montserrat', sans-serif; font-size: 0.62rem; letter-spacing: 3.5px; color: rgba(214,185,116,0.7); text-transform: uppercase; margin-top: 6px; }
+
+    .mon-nom-frame {
+      width: 66%; aspect-ratio: 16 / 9;
+      border-radius: 10px; padding: 2px;
+      background: linear-gradient(135deg, #7c5616, #f5d87e, #8f6319);
+      overflow: hidden;
     }
-    #toggle::after {
-      content: ''; position: absolute; top: 9px; left: 9px; width: 86px; height: 86px;
-      border-radius: 50%; background: #fff; transition: transform 0.3s;
+    .mon-nom-inner {
+      width: 100%; height: 100%; border-radius: 8px; background: #0c0907;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 0.72rem; color: rgba(255,255,255,0.4); letter-spacing: 2px;
     }
-    #toggle[aria-checked="true"] { background: #b8860b; border-color: #ffd700; }
-    #toggle[aria-checked="true"]::after { transform: translateX(110px); }
-    #toggle:disabled { opacity: 0.4; cursor: wait; }
-    #estado { font-size: 1.6rem; font-weight: 800; }
-    #ligacao { font-size: 0.9rem; opacity: 0.6; }
-    a { color: #00f5ff; word-break: break-all; }
-    p.link { font-size: 0.9rem; line-height: 1.6; }
+    .mon-nom-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .mon-nom-name {
+      font-family: 'Montserrat', sans-serif; font-size: 0.9rem; font-weight: 300;
+      letter-spacing: 3px; text-transform: uppercase; color: #fff;
+    }
+    .mon-win-pill {
+      font-size: 0.62rem; font-weight: 800; letter-spacing: 3px;
+      padding: 2px 12px; border-radius: 999px;
+      background: linear-gradient(90deg, #b88424, #ffe79a, #d4a030);
+      color: #140e04;
+    }
+
+    /* ─── BIG PRIMARY CONTROLS ─── */
+    .big-next-btn {
+      width: 100%;
+      padding: 18px 20px;
+      font-size: 1.12rem;
+      border-radius: 14px;
+      letter-spacing: 0.3px;
+    }
+    .secondary-controls {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .secondary-controls { grid-template-columns: 1fr 1fr; }
+    }
+    .mon-all-grid {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; width: 100%; max-height: 76%; overflow: hidden;
+    }
+    .mon-all-card {
+      width: 28%; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .mon-all-thumb {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 5px; overflow: hidden;
+      border: 1px solid rgba(229,184,75,0.65); background: #0c0907;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.52rem; color: rgba(255,255,255,0.4);
+    }
+    .mon-all-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .mon-all-name {
+      font-size: 0.56rem; color: rgba(255,255,255,0.88); text-transform: uppercase;
+      letter-spacing: 0.8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    /* ─── NOMINEE CHIPS (CLIQUE DIRETO) ─── */
+    .nom-grid {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .nom-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255,255,255,0.07);
+      transition: all 0.2s ease;
+    }
+    .nom-row:hover { border-color: var(--border-hi); }
+    .nom-row.active { background: var(--gold-dim); border-color: var(--gold); }
+    .nom-row.winner { background: rgba(255, 215, 90, 0.2); border-color: var(--gold-hi); }
+
+    .nom-click-area {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .nom-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 800; color: var(--muted); flex-shrink: 0;
+    }
+    .nom-row.active .nom-num, .nom-row.winner .nom-num { background: var(--gold); color: #161004; }
+    .nom-thumb {
+      width: 52px; height: 32px; border-radius: 6px;
+      background: #0a090d; border: 1px solid rgba(255,255,255,0.1);
+      overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--muted); font-weight: 700;
+    }
+    .nom-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .nom-title {
+      font-weight: 700; font-size: 0.94rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .nom-win-btn {
+      padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; flex-shrink: 0;
+    }
+
+    /* ─── CATEGORY QUEUE (DIREITA) ─── */
+    .cat-list {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .cat-card {
+      background: var(--surface-2);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.2s ease;
+    }
+    .cat-card:hover { border-color: var(--border-hi); }
+    .cat-card.is-live {
+      border-color: var(--gold);
+      background: rgba(229, 184, 75, 0.12);
+    }
+    .cat-launch {
+      flex: 1; min-width: 0; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .cat-play-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #c68f22, #f5d576);
+      color: #161004; font-size: 0.95rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cat-card.is-live .cat-play-icon {
+      background: #ef4444; color: #fff;
+    }
+    .cat-info { min-width: 0; }
+    .cat-name {
+      font-weight: 800; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 0.5px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .cat-meta { font-size: 0.78rem; color: var(--muted); }
+
+    /* Opções extra (link câmara + auto-cam) compactas */
+    .quick-settings {
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .check-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.84rem; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .check-label input { accent-color: var(--gold); width: 16px; height: 16px; cursor: pointer; }
+    .vdo-link {
+      font-size: 0.8rem; color: var(--cyan); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .vdo-link:hover { text-decoration: underline; }
+
+    .shortcuts {
+      font-size: 0.76rem; color: var(--muted);
+      display: flex; flex-wrap: wrap; gap: 10px;
+      padding-top: 4px;
+    }
+    kbd {
+      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 5px; padding: 1px 6px; font-size: 0.72rem; color: var(--text);
+    }
+
+    /* ─── MODAL EDITOR ─── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(4, 3, 8, 0.8);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 760px; max-height: 90vh;
+      background: #14121b; border: 1px solid var(--border-hi);
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h2 {
+      font-family: 'Montserrat', sans-serif; font-size: 0.98rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-hi);
+    }
+    .modal-body {
+      padding: 18px 20px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: var(--muted);
+    }
+    .field input {
+      background: #0b0a10; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px; padding: 11px 13px; font-size: 0.98rem; outline: none;
+    }
+    .field input:focus { border-color: var(--gold); }
+
+    .ed-nom-list { display: flex; flex-direction: column; gap: 10px; }
+    .ed-nom-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 12px; padding: 10px;
+      display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center;
+    }
+    @media (max-width: 620px) {
+      .ed-nom-card { grid-template-columns: 1fr; }
+    }
+    .ed-thumb {
+      width: 64px; height: 42px; border-radius: 8px;
+      background: #09080c; border: 1px solid rgba(255,255,255,0.12);
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--muted); font-weight: 700;
+    }
+    .ed-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .ed-inputs { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .ed-inputs input {
+      background: #0b0a10; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; outline: none; width: 100%;
+    }
+    .ed-inputs input:focus { border-color: var(--gold); }
+    .ed-url-row { display: flex; gap: 6px; }
+    .ed-url-row input { flex: 1; }
+    .ed-actions { display: flex; gap: 4px; }
+
+    .modal-foot {
+      padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: #1c1826; border: 1px solid var(--gold);
+      color: var(--gold-hi); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.88rem; font-weight: 600;
+      opacity: 0; transform: translateY(10px); pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-box {
+      padding: 28px 16px; text-align: center;
+      border: 1px dashed rgba(229, 184, 75, 0.25); border-radius: 12px;
+      color: var(--muted); font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
-  <h1>Câmara na tela central</h1>
-  <button id="toggle" role="switch" aria-checked="false" aria-label="Mostrar câmara" disabled></button>
-  <div id="estado">A ligar…</div>
-  <div id="ligacao">Atalho: tecla C</div>
-  <p class="link">Link para quem envia a câmara:<br>
-    <a href="https://vdo.ninja/?push=armindo_cam_x7k29&webcam" target="_blank">https://vdo.ninja/?push=armindo_cam_x7k29&amp;webcam</a></p>
+
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+      <span class="brand-tag">Controlo</span>
+    </div>
+    <div class="top-right">
+      <button id="cam-btn" disabled title="Atalho: tecla C">
+        <span class="cam-dot"></span>
+        <span id="cam-btn-text">Câmara: A ligar…</span>
+        <span class="cam-dest-tag" id="cam-dest">Central</span>
+      </button>
+      <button id="winner-cam-btn" disabled title="Discurso do Vencedor em Tela Cheia (Atalho: tecla V)">
+        <span class="cam-dot"></span>
+        <span id="winner-cam-text">🎤 Vencedor: Off</span>
+      </button>
+      <div class="pill" id="conn-pill"><span class="dot"></span><span id="ligacao">A ligar…</span></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ESQUERDA: MONITOR + BOTÃO GIGANTE AO VIVO -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">No Ar Agora (Tela Central)</div>
+        <button class="btn btn-danger btn-sm" id="btn-stop-live" disabled>⏹ Voltar ao Fundo (Esc)</button>
+      </div>
+
+      <!-- Mini-monitor 16:9 -->
+      <div class="monitor-wrap" id="monitor">
+        <div class="monitor-badge" id="monitor-badge">IDLE</div>
+        <div id="monitor-content" style="width:100%;height:100%;"></div>
+      </div>
+
+      <!-- Controlos principais -->
+      <div id="live-controls"></div>
+
+      <div class="shortcuts">
+        <span><kbd>Espaço</kbd> / <kbd>→</kbd> Avançar</span>
+        <span><kbd>←</kbd> Recuar</span>
+        <span><kbd>1</kbd>–<kbd>9</kbd> Nomeado</span>
+        <span><kbd>C</kbd> Câmara</span>
+        <span><kbd>V</kbd> Discurso Vencedor</span>
+        <span><kbd>Esc</kbd> Fundo Base</span>
+      </div>
+    </section>
+
+    <!-- DIREITA: CATEGORIAS (CLIQUE PARA IR PARA O AR) -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Categorias</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="btn-sample">+ Exemplo</button>
+          <button class="btn btn-gold btn-sm" id="btn-new-cat">+ Nova</button>
+        </div>
+      </div>
+
+      <div class="cat-list" id="cat-list">
+        <div class="empty-box">A carregar categorias…</div>
+      </div>
+
+      <div class="quick-settings">
+        <label class="check-label">
+          <input type="checkbox" id="auto-cam" checked>
+          Ligar câmara automaticamente na Sub-Lateral ao iniciar categoria
+        </label>
+        <a class="vdo-link" href="https://vdo.ninja/?push=armindo_cam_x7k29&webcam" target="_blank">
+          📹 Link Câmara Apresentador (VDO.Ninja) ↗
+        </a>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <a class="vdo-link" style="color:var(--gold-hi);" href="https://vdo.ninja/?push=armindo_winner_w9m42&webcam" target="_blank">
+            🎤 Link Câmara Vencedor — Tela Cheia (VDO.Ninja) ↗
+          </a>
+          <button class="btn btn-sm" id="btn-copy-winner-link" style="padding:3px 9px; font-size:0.74rem;">Copiar link</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CRIAR / EDITAR CATEGORIA -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="modal-title">Nova Categoria</h2>
+        <button class="btn btn-icon" id="btn-modal-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="input-cat-name">Nome da Categoria</label>
+          <input type="text" id="input-cat-name" placeholder="Ex: JOGO DO ANO">
+        </div>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <label>Nomeados (cola um link ou escolhe uma foto do PC)</label>
+            <button class="btn btn-sm" type="button" id="btn-add-nominee">+ Adicionar Nomeado</button>
+          </div>
+          <div class="ed-nom-list" id="editor-nominees"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm" type="button" id="btn-modal-delete" style="display:none;">Apagar Categoria</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn" type="button" id="btn-modal-cancel">Cancelar</button>
+          <button class="btn btn-gold" type="button" id="btn-modal-save">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input oculto para escolher foto do PC -->
+  <input type="file" id="photo-picker" accept="image/*" style="display:none;">
+  <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const FB_CFG = {
       apiKey:            "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
@@ -53,31 +600,637 @@
       appId:             "1:907903605545:web:8d71781fb9a364efee7538",
     };
 
-    const db      = getDatabase(initializeApp(FB_CFG));
-    const camRef  = ref(db, 'telas/camera');
-    const botao   = document.getElementById('toggle');
-    const estado  = document.getElementById('estado');
-    const ligacao = document.getElementById('ligacao');
-    let visivel = false;
+    const db           = getDatabase(initializeApp(FB_CFG));
+    const camRef       = ref(db, 'telas/camera');
+    const winnerCamRef = ref(db, 'telas/camera_winner');
+    const catsRef      = ref(db, 'awards/categories');
+    const liveRef      = ref(db, 'awards/live');
 
-    onValue(camRef, snap => {
-      visivel = snap.val() === true;
-      botao.disabled = false;
-      botao.setAttribute('aria-checked', visivel);
-      estado.textContent = visivel ? 'NO AR' : 'Escondida';
-    }, erro => { estado.textContent = 'Erro: ' + erro.message; });
+    let camOn           = false;
+    let winnerCamOn     = false;
+    let categories      = [];
+    let liveState       = { active: false, phase: 'idle' };
+    let editingId       = null;
+    let draftNoms       = [];
+    let photoTargetIdx  = -1;
 
+    const camBtn        = document.getElementById('cam-btn');
+    const camBtnText    = document.getElementById('cam-btn-text');
+    const camDest       = document.getElementById('cam-dest');
+    const winnerCamBtn  = document.getElementById('winner-cam-btn');
+    const winnerCamText = document.getElementById('winner-cam-text');
+    const autoCamChk    = document.getElementById('auto-cam');
+    const connPill      = document.getElementById('conn-pill');
+    const ligacaoEl     = document.getElementById('ligacao');
+    const btnStopLive   = document.getElementById('btn-stop-live');
+    const monitorBadge  = document.getElementById('monitor-badge');
+    const monitorBox    = document.getElementById('monitor-content');
+    const liveControls  = document.getElementById('live-controls');
+    const catListEl     = document.getElementById('cat-list');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalTitle    = document.getElementById('modal-title');
+    const inputCatName  = document.getElementById('input-cat-name');
+    const editorNomEl   = document.getElementById('editor-nominees');
+    const btnModalDel   = document.getElementById('btn-modal-delete');
+    const photoPicker   = document.getElementById('photo-picker');
+    const toastEl       = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function isLive() {
+      return liveState.active === true && liveState.phase && liveState.phase !== 'idle';
+    }
+
+    function getActiveCat() {
+      return categories.find(c => c.id === liveState.categoryId) || null;
+    }
+
+    function mediaKind(url) {
+      if (!url || !url.trim()) return 'none';
+      if (url.startsWith('data:image/')) return 'image';
+      if (/(?:youtube\.com|youtu\.be)/i.test(url)) return 'youtube';
+      if (/\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url.trim())) return 'video';
+      return 'image';
+    }
+
+    function thumbHtml(url) {
+      const k = mediaKind(url);
+      if (k === 'image') return `<img src="${esc(url)}" alt="">`;
+      if (k === 'video') return '<span>VÍDEO</span>';
+      if (k === 'youtube') return '<span>YT</span>';
+      return '<span>—</span>';
+    }
+
+    /* ─── FIREBASE LISTENERS ─── */
     onValue(ref(db, '.info/connected'), snap => {
-      ligacao.textContent = snap.val() ? 'Ligado · Atalho: tecla C' : 'Sem ligação ao Firebase';
+      const ok = snap.val() === true;
+      connPill.classList.toggle('ok', ok);
+      ligacaoEl.textContent = ok ? 'Ligado' : 'Sem ligação';
     });
 
-    function alternar() {
-      if (botao.disabled) return;
-      set(camRef, !visivel).catch(erro => { estado.textContent = 'Erro: ' + erro.message; });
+    onValue(camRef, snap => {
+      camOn = snap.val() === true;
+      camBtn.disabled = false;
+      updateCamUI();
+    });
+
+    onValue(winnerCamRef, snap => {
+      winnerCamOn = snap.val() === true;
+      winnerCamBtn.disabled = false;
+      updateCamUI();
+      renderLiveArea();
+    });
+
+    onValue(catsRef, snap => {
+      const data = snap.val() || {};
+      categories = Object.entries(data)
+        .map(([id, c]) => ({
+          id,
+          name: c.name || 'Sem nome',
+          order: typeof c.order === 'number' ? c.order : 999,
+          nominees: Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {})
+        }))
+        .sort((a, b) => a.order - b.order);
+      renderCategories();
+      renderLiveArea();
+    });
+
+    onValue(liveRef, snap => {
+      liveState = snap.val() || { active: false, phase: 'idle' };
+      updateCamUI();
+      renderCategories();
+      renderLiveArea();
+    });
+
+    function updateCamUI() {
+      const active = isLive();
+      camBtn.classList.toggle('on', camOn);
+      camBtnText.textContent = camOn ? 'Câmara: NO AR' : 'Câmara: Off';
+      camDest.textContent = active ? 'Sub-Lateral Dir.' : 'Central';
+      camDest.classList.toggle('sub', active);
+
+      winnerCamBtn.classList.toggle('on', winnerCamOn);
+      winnerCamText.textContent = winnerCamOn ? '🎤 Vencedor: TELA CHEIA' : '🎤 Vencedor: Off';
     }
-    botao.addEventListener('click', alternar);
+
+    function toggleCam() {
+      if (camBtn.disabled) return;
+      set(camRef, !camOn).catch(err => showToast('Erro câmara: ' + err.message));
+    }
+    function toggleWinnerCam() {
+      if (winnerCamBtn.disabled) return;
+      set(winnerCamRef, !winnerCamOn).catch(err => showToast('Erro câmara vencedor: ' + err.message));
+    }
+    camBtn.addEventListener('click', toggleCam);
+    winnerCamBtn.addEventListener('click', toggleWinnerCam);
+
+    document.getElementById('btn-copy-winner-link').addEventListener('click', () => {
+      const link = 'https://vdo.ninja/?push=armindo_winner_w9m42&webcam';
+      navigator.clipboard?.writeText(link).then(() => showToast('Link do vencedor copiado!')).catch(() => showToast(link));
+    });
+
+    /* ─── AÇÕES LIVE ─── */
+    async function pushLive(payload) {
+      try {
+        await set(liveRef, { ...payload, updatedAt: Date.now() });
+      } catch (err) {
+        showToast('Erro Firebase: ' + err.message);
+      }
+    }
+
+    async function startCategory(cat) {
+      if (autoCamChk.checked && !camOn) set(camRef, true).catch(() => {});
+      await pushLive({
+        active: true,
+        categoryId: cat.id,
+        categoryName: cat.name,
+        phase: 'intro',
+        nomineeIndex: 0,
+        nomineeName: '',
+        mediaUrl: '',
+        mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+      showToast(`No ar: ${cat.name}`);
+    }
+
+    async function showIntro(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'intro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showNominee(cat, idx, winner = false) {
+      const n = cat.nominees[idx];
+      if (!n) return;
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: winner ? 'winner' : 'nominee',
+        nomineeIndex: idx,
+        nomineeName: n.name || `Nomeado ${idx + 1}`,
+        mediaUrl: n.mediaUrl || '',
+        mediaType: n.mediaType || 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showAll(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'all', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function showOutro(cat) {
+      await pushLive({
+        active: true, categoryId: cat.id, categoryName: cat.name,
+        phase: 'outro', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: cat.nominees.length
+      });
+    }
+
+    async function stopLive() {
+      await pushLive({
+        active: false, categoryId: null, categoryName: '',
+        phase: 'idle', nomineeIndex: 0, nomineeName: '', mediaUrl: '', mediaType: 'auto',
+        totalNominees: 0
+      });
+      showToast('Fundo base restaurado');
+    }
+
+    function stepNext() {
+      if (!isLive()) return;
+      const cat = getActiveCat();
+      if (!cat) { stopLive(); return; }
+      const total = cat.nominees.length;
+      const p = liveState.phase;
+      const i = Number(liveState.nomineeIndex) || 0;
+      if (p === 'intro')        total > 0 ? showNominee(cat, 0) : showOutro(cat);
+      else if (p === 'nominee') (i + 1 < total) ? showNominee(cat, i + 1) : (total > 1 ? showAll(cat) : showOutro(cat));
+      else if (p === 'all')     showOutro(cat);
+      else                      stopLive();
+    }
+
+    function stepPrev() {
+      if (!isLive()) return;
+      const cat = getActiveCat();
+      if (!cat) return;
+      const total = cat.nominees.length;
+      const p = liveState.phase;
+      const i = Number(liveState.nomineeIndex) || 0;
+      if (p === 'nominee')     i > 0 ? showNominee(cat, i - 1) : showIntro(cat);
+      else if (p === 'all')    total > 0 ? showNominee(cat, total - 1) : showIntro(cat);
+      else if (p === 'outro')  total > 1 ? showAll(cat) : (total > 0 ? showNominee(cat, total - 1) : showIntro(cat));
+      else if (p === 'winner') showOutro(cat);
+    }
+
+    btnStopLive.addEventListener('click', stopLive);
+
+    /* ─── RENDER MONITOR + CONTROLOS ─── */
+    function renderLiveArea() {
+      const active = isLive();
+      btnStopLive.disabled = !active;
+      monitorBadge.classList.toggle('live', active);
+
+      if (!active) {
+        if (winnerCamOn) {
+          monitorBadge.classList.add('live');
+          monitorBadge.textContent = '🎤 VENCEDOR EM TELA CHEIA (VDO.NINJA)';
+          monitorBox.innerHTML = `
+            <div class="mon-awards" style="background:radial-gradient(circle at 50% 45%, rgba(239,68,68,0.22), #080506 72%);">
+              <div style="font-size:2rem;">🎤</div>
+              <div class="mon-cat" style="font-size:1.1rem;">DISCURSO DO VENCEDOR</div>
+              <div class="mon-lbl" style="color:#fecaca;">2.º VDO.NINJA NO AR EM TELA CHEIA</div>
+            </div>`;
+        } else {
+          monitorBadge.textContent = 'FUNDO BASE';
+          monitorBox.innerHTML = `<div class="mon-idle"></div>`;
+        }
+        liveControls.innerHTML = `
+          ${winnerCamOn ? `<button class="btn btn-danger" id="btn-inline-wcam-idle" style="width:100%; padding:13px; margin-bottom:10px;">⏹ Desligar Câmara do Vencedor (Tela Cheia)</button>` : ''}
+          <div class="empty-box">
+            Clica numa categoria à direita (<strong>▶</strong>) para começar.<br>
+            A câmara passa automaticamente para a <strong>Sub-Lateral Direita</strong>.
+          </div>`;
+        document.getElementById('btn-inline-wcam-idle')?.addEventListener('click', toggleWinnerCam);
+        return;
+      }
+
+      const cat   = getActiveCat();
+      const noms  = cat ? cat.nominees : [];
+      const p     = liveState.phase;
+      const idx   = Number(liveState.nomineeIndex) || 0;
+
+      // 1) Mini-preview realista da Tela Central
+      if (winnerCamOn) {
+        monitorBadge.textContent = '🎤 VENCEDOR EM TELA CHEIA (VDO.NINJA)';
+        monitorBox.innerHTML = `
+          <div class="mon-awards" style="background:radial-gradient(circle at 50% 45%, rgba(239,68,68,0.22), #080506 72%);">
+            <div style="font-size:2rem;">🎤</div>
+            <div class="mon-cat" style="font-size:1.1rem;">DISCURSO DO VENCEDOR</div>
+            <div class="mon-lbl" style="color:#fecaca;">2.º VDO.NINJA NO AR EM TELA CHEIA</div>
+            ${p === 'winner' && liveState.nomineeName ? `<div class="mon-sub" style="color:var(--gold-hi);">${esc(liveState.categoryName)} · ${esc(liveState.nomineeName)}</div>` : ''}
+          </div>`;
+      } else if (p === 'intro' || p === 'outro') {
+        monitorBadge.textContent = p === 'intro' ? 'AO VIVO · INTRO' : 'AO VIVO · ENCERRAMENTO';
+        monitorBox.innerHTML = `
+          <div class="mon-awards">
+            <img class="mon-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+            <div class="mon-div"></div>
+            <div class="mon-lbl">CATEGORIA</div>
+            <div class="mon-cat">${esc(liveState.categoryName)}</div>
+            ${p === 'intro' ? '<div class="mon-sub">OS NOMEADOS SÃO</div>' : ''}
+          </div>`;
+      } else if (p === 'all') {
+        const overflow = noms.length > 6;
+        monitorBadge.textContent = overflow
+          ? `AO VIVO · TODOS (${noms.length} · CENTRAL + LATERAIS)`
+          : `AO VIVO · TODOS OS CANDIDATOS (${noms.length})`;
+        const previewNoms = noms.slice(0, 6);
+        monitorBox.innerHTML = `
+          <div class="mon-awards" style="justify-content:space-between; padding:12px 16px;">
+            <div class="mon-lbl" style="color:var(--gold);">${esc(liveState.categoryName)} · OS NOMEADOS</div>
+            <div class="mon-all-grid">
+              ${previewNoms.map(n => `
+                <div class="mon-all-card">
+                  <div class="mon-all-thumb">${thumbHtml(n.mediaUrl)}</div>
+                  <div class="mon-all-name">${esc(n.name || '—')}</div>
+                </div>`).join('')}
+            </div>
+            ${overflow ? `<div style="font-size:0.62rem;color:var(--gold);">+${noms.length - previewNoms.length} nas telas Laterais (Esq. e Dir.)</div>` : ''}
+          </div>`;
+      } else {
+        monitorBadge.textContent = p === 'winner'
+          ? 'AO VIVO · 🏆 VENCEDOR'
+          : `AO VIVO · NOMEADO ${idx + 1}/${noms.length}`;
+        monitorBox.innerHTML = `
+          <div class="mon-awards" style="justify-content:space-between; padding:12px 18px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="mon-lbl" style="color:var(--gold);">${esc(liveState.categoryName)}</div>
+              ${p === 'winner' ? '<div class="mon-win-pill">✦ VENCEDOR ✦</div>' : ''}
+            </div>
+            <div class="mon-nom-frame">
+              <div class="mon-nom-inner">${liveState.mediaUrl ? thumbHtml(liveState.mediaUrl) : 'FOTO OU VÍDEO'}</div>
+            </div>
+            <div class="mon-nom-name">${esc(liveState.nomineeName)}</div>
+          </div>`;
+      }
+
+      // 2) Rótulo claro do botão gigante de avançar
+      let nextText = 'Avançar →';
+      if (p === 'intro') {
+        nextText = noms.length
+          ? `▶ Mostrar 1.º Nomeado: ${noms[0].name || 'Nomeado 1'}`
+          : '▶ Ir para Encerramento';
+      } else if (p === 'nominee') {
+        nextText = (idx + 1 < noms.length)
+          ? `▶ Próximo (${idx + 2}/${noms.length}): ${noms[idx + 1].name || `Nomeado ${idx + 2}`}`
+          : (noms.length > 1 ? '▶ Mostrar Todos os Candidatos' : '▶ Encerramento (Só Categoria)');
+      } else if (p === 'all') {
+        nextText = '▶ Encerramento (Só Categoria)';
+      } else {
+        nextText = '▶ Terminar e Voltar ao Fundo Base';
+      }
+
+      liveControls.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <button class="btn btn-gold big-next-btn" id="btn-next">${esc(nextText)}</button>
+
+          ${p === 'winner' || winnerCamOn ? `
+            <button class="btn ${winnerCamOn ? 'btn-danger' : 'btn-gold'}" id="btn-inline-wcam" style="width:100%; padding:13px;">
+              ${winnerCamOn ? '⏹ Desligar Câmara do Vencedor (Tela Cheia)' : '🎤 Ligar Câmara do Vencedor em Tela Cheia (Tecla V)'}
+            </button>` : ''}
+
+          <div class="secondary-controls">
+            <button class="btn btn-sm" id="btn-prev" ${p === 'intro' ? 'disabled' : ''}>← Recuar</button>
+            <button class="btn btn-sm" id="btn-intro">Intro</button>
+            <button class="btn btn-sm ${p === 'all' ? 'btn-gold' : ''}" id="btn-all">Todos (${noms.length})</button>
+            <button class="btn btn-sm" id="btn-outro">Encerramento</button>
+          </div>
+
+          ${noms.length ? `
+            <div class="nom-grid">
+              ${noms.map((n, i) => {
+                const isA = p === 'nominee' && idx === i;
+                const isW = p === 'winner'  && idx === i;
+                return `
+                  <div class="nom-row ${isA ? 'active' : ''} ${isW ? 'winner' : ''}">
+                    <div class="nom-click-area" data-go-nom="${i}">
+                      <div class="nom-num">${i + 1}</div>
+                      <div class="nom-thumb">${thumbHtml(n.mediaUrl)}</div>
+                      <div class="nom-title">${esc(n.name || `Nomeado ${i + 1}`)}</div>
+                    </div>
+                    <button class="btn nom-win-btn" data-win-nom="${i}" title="Revelar como vencedor">🏆 Vencedor</button>
+                  </div>`;
+              }).join('')}
+            </div>` : ''}
+        </div>`;
+
+      document.getElementById('btn-next')?.addEventListener('click', stepNext);
+      document.getElementById('btn-inline-wcam')?.addEventListener('click', toggleWinnerCam);
+      document.getElementById('btn-prev')?.addEventListener('click', stepPrev);
+      document.getElementById('btn-intro')?.addEventListener('click', () => cat && showIntro(cat));
+      document.getElementById('btn-all')?.addEventListener('click', () => cat && showAll(cat));
+      document.getElementById('btn-outro')?.addEventListener('click', () => cat && showOutro(cat));
+      liveControls.querySelectorAll('[data-go-nom]').forEach(el => {
+        el.addEventListener('click', () => cat && showNominee(cat, Number(el.dataset.goNom), false));
+      });
+      liveControls.querySelectorAll('[data-win-nom]').forEach(el => {
+        el.addEventListener('click', () => cat && showNominee(cat, Number(el.dataset.winNom), true));
+      });
+    }
+
+    /* ─── RENDER CATEGORIAS ─── */
+    function renderCategories() {
+      if (!categories.length) {
+        catListEl.innerHTML = `
+          <div class="empty-box">
+            Sem categorias ainda.<br>Clica em <strong>+ Nova</strong> ou em <strong>+ Exemplo</strong>.
+          </div>`;
+        return;
+      }
+
+      catListEl.innerHTML = categories.map((cat, idx) => {
+        const live = isLive() && liveState.categoryId === cat.id;
+        return `
+          <div class="cat-card ${live ? 'is-live' : ''}">
+            <div class="cat-launch" data-start="${cat.id}" title="Clicar para colocar no ar">
+              <div class="cat-play-icon">${live ? '●' : '▶'}</div>
+              <div class="cat-info">
+                <div class="cat-name">${esc(cat.name)}</div>
+                <div class="cat-meta">${cat.nominees.length} nomeado${cat.nominees.length === 1 ? '' : 's'}${live ? ' · NO AR' : ''}</div>
+              </div>
+            </div>
+            <button class="btn btn-icon" data-up="${idx}" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
+            <button class="btn btn-icon" data-down="${idx}" ${idx === categories.length - 1 ? 'disabled' : ''} title="Descer">↓</button>
+            <button class="btn btn-sm" data-edit="${cat.id}">Editar</button>
+          </div>`;
+      }).join('');
+
+      catListEl.querySelectorAll('[data-start]').forEach(el => {
+        el.addEventListener('click', () => {
+          const cat = categories.find(c => c.id === el.dataset.start);
+          if (cat) startCategory(cat);
+        });
+      });
+      catListEl.querySelectorAll('[data-edit]').forEach(el => {
+        el.addEventListener('click', () => {
+          const cat = categories.find(c => c.id === el.dataset.edit);
+          if (cat) openModal(cat);
+        });
+      });
+      catListEl.querySelectorAll('[data-up]').forEach(el => {
+        el.addEventListener('click', () => swapOrder(Number(el.dataset.up), Number(el.dataset.up) - 1));
+      });
+      catListEl.querySelectorAll('[data-down]').forEach(el => {
+        el.addEventListener('click', () => swapOrder(Number(el.dataset.down), Number(el.dataset.down) + 1));
+      });
+    }
+
+    async function swapOrder(a, b) {
+      if (b < 0 || b >= categories.length) return;
+      const list = [...categories];
+      [list[a], list[b]] = [list[b], list[a]];
+      const updates = {};
+      list.forEach((c, i) => { updates[`${c.id}/order`] = i; });
+      await update(catsRef, updates);
+    }
+
+    /* ─── MODAL EDITOR + UPLOAD DE FOTO LOCAL ─── */
+    function openModal(cat = null) {
+      editingId = cat ? cat.id : null;
+      modalTitle.textContent = cat ? `Editar · ${cat.name}` : 'Nova Categoria';
+      inputCatName.value = cat ? cat.name : '';
+      btnModalDel.style.display = cat ? 'inline-flex' : 'none';
+      draftNoms = cat && cat.nominees.length
+        ? cat.nominees.map(n => ({ name: n.name || '', mediaUrl: n.mediaUrl || '', mediaType: n.mediaType || 'auto' }))
+        : [{ name: '', mediaUrl: '', mediaType: 'auto' }, { name: '', mediaUrl: '', mediaType: 'auto' }];
+      renderDraftNominees();
+      modalBackdrop.classList.add('open');
+      setTimeout(() => inputCatName.focus(), 40);
+    }
+
+    function closeModal() { modalBackdrop.classList.remove('open'); }
+
+    function syncDraft() {
+      const cards = editorNomEl.querySelectorAll('.ed-nom-card');
+      draftNoms = Array.from(cards).map(c => ({
+        name: c.querySelector('[data-f="name"]').value,
+        mediaUrl: c.querySelector('[data-f="mediaUrl"]').value,
+        mediaType: 'auto'
+      }));
+    }
+
+    function renderDraftNominees() {
+      editorNomEl.innerHTML = draftNoms.map((n, i) => `
+        <div class="ed-nom-card">
+          <div class="ed-thumb">${thumbHtml(n.mediaUrl)}</div>
+          <div class="ed-inputs">
+            <input type="text" data-f="name" placeholder="Nome do nomeado ${i + 1}" value="${esc(n.name)}">
+            <div class="ed-url-row">
+              <input type="text" data-f="mediaUrl" placeholder="Cola URL (foto, .mp4, YouTube) ou carrega foto →" value="${esc(n.mediaUrl)}">
+              <button type="button" class="btn btn-sm" data-pick="${i}" title="Escolher foto do computador">📁 Foto</button>
+            </div>
+          </div>
+          <div class="ed-actions">
+            <button type="button" class="btn btn-icon" data-mup="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-icon" data-mdown="${i}" ${i === draftNoms.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn btn-danger btn-icon" data-mdel="${i}">✕</button>
+          </div>
+        </div>`).join('');
+
+      editorNomEl.querySelectorAll('[data-f="mediaUrl"]').forEach((inp, i) => {
+        inp.addEventListener('change', () => {
+          const thumb = inp.closest('.ed-nom-card').querySelector('.ed-thumb');
+          thumb.innerHTML = thumbHtml(inp.value.trim());
+        });
+      });
+      editorNomEl.querySelectorAll('[data-pick]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft();
+          photoTargetIdx = Number(b.dataset.pick);
+          photoPicker.value = '';
+          photoPicker.click();
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mup]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft();
+          const i = Number(b.dataset.mup);
+          if (i > 0) { [draftNoms[i - 1], draftNoms[i]] = [draftNoms[i], draftNoms[i - 1]]; renderDraftNominees(); }
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mdown]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft();
+          const i = Number(b.dataset.mdown);
+          if (i < draftNoms.length - 1) { [draftNoms[i + 1], draftNoms[i]] = [draftNoms[i], draftNoms[i + 1]]; renderDraftNominees(); }
+        });
+      });
+      editorNomEl.querySelectorAll('[data-mdel]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncDraft();
+          draftNoms.splice(Number(b.dataset.mdel), 1);
+          renderDraftNominees();
+        });
+      });
+    }
+
+    // Comprime imagem local para caber rápido no Firebase RTDB (max 1080px, JPEG 82%)
+    photoPicker.addEventListener('change', () => {
+      const file = photoPicker.files?.[0];
+      if (!file || photoTargetIdx < 0) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1080;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement('canvas');
+          canvas.width  = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          draftNoms[photoTargetIdx].mediaUrl = canvas.toDataURL('image/jpeg', 0.82);
+          renderDraftNominees();
+          showToast('Foto carregada!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-new-cat').addEventListener('click', () => openModal(null));
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    document.getElementById('btn-modal-cancel').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', e => { if (e.target === modalBackdrop) closeModal(); });
+
+    document.getElementById('btn-add-nominee').addEventListener('click', () => {
+      syncDraft();
+      draftNoms.push({ name: '', mediaUrl: '', mediaType: 'auto' });
+      renderDraftNominees();
+    });
+
+    btnModalDel.addEventListener('click', async () => {
+      if (!editingId) return;
+      const cat = categories.find(c => c.id === editingId);
+      if (!cat || !confirm(`Apagar a categoria "${cat.name}"?`)) return;
+      if (isLive() && liveState.categoryId === cat.id) await stopLive();
+      await remove(ref(db, `awards/categories/${cat.id}`));
+      closeModal();
+      showToast('Categoria apagada');
+    });
+
+    document.getElementById('btn-modal-save').addEventListener('click', async () => {
+      syncDraft();
+      const name = inputCatName.value.trim();
+      if (!name) { showToast('Escreve o nome da categoria'); inputCatName.focus(); return; }
+      const nominees = draftNoms
+        .map(n => ({ name: n.name.trim(), mediaUrl: n.mediaUrl.trim(), mediaType: 'auto' }))
+        .filter(n => n.name || n.mediaUrl);
+      const id = editingId || ('cat_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+      const existing = categories.find(c => c.id === id);
+      const order = existing ? existing.order : categories.length;
+      await set(ref(db, `awards/categories/${id}`), { id, name, order, nominees });
+      closeModal();
+      showToast(`"${name}" guardada!`);
+    });
+
+    document.getElementById('btn-sample').addEventListener('click', async () => {
+      const id = 'cat_' + Date.now().toString(36);
+      await set(ref(db, `awards/categories/${id}`), {
+        id,
+        name: 'JOGO DO ANO',
+        order: categories.length,
+        nominees: [
+          { name: 'RESIDENT EVIL REQUIEM', mediaUrl: '', mediaType: 'auto' },
+          { name: 'GRAND THEFT AUTO VI',   mediaUrl: '', mediaType: 'auto' },
+          { name: 'MONSTER HUNTER WILDS',  mediaUrl: '', mediaType: 'auto' }
+        ]
+      });
+      showToast('Exemplo "Jogo do Ano" criado!');
+    });
+
+    /* ─── ATALHOS DE TECLADO ─── */
     document.addEventListener('keydown', e => {
-      if (e.key.toLowerCase() === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey) alternar();
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('open')) closeModal();
+        return;
+      }
+      if (modalBackdrop.classList.contains('open')) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const k = e.key.toLowerCase();
+      if (k === 'c') { toggleCam(); return; }
+      if (k === 'v') { toggleWinnerCam(); return; }
+      if (!isLive()) return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); stepNext(); }
+      else if (e.key === 'ArrowLeft')              { e.preventDefault(); stepPrev(); }
+      else if (e.key === 'Escape')                 { stopLive(); }
+      else if (k >= '1' && k <= '9') {
+        const cat = getActiveCat();
+        const idx = Number(k) - 1;
+        if (cat && cat.nominees[idx]) showNominee(cat, idx, false);
+      }
     });
   </script>
 </body>

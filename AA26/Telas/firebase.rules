@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "telas": {
+      ".read": true,
+      ".write": true,
+      "camera": {
+        ".validate": "newData.isBoolean()"
+      },
+      "camera_winner": {
+        ".validate": "newData.isBoolean()"
+      },
+      "central": {
+        ".validate": "newData.isString()"
+      },
+      "lateral_dir": {
+        ".validate": "newData.isString()"
+      },
+      "lateral_esq": {
+        ".validate": "newData.isString()"
+      },
+      "sublateral_dir": {
+        ".validate": "newData.isString()"
+      },
+      "sublateral_esq": {
+        ".validate": "newData.isString()"
+      }
+    },
+    "awards": {
+      ".read": true,
+      ".write": true
+    },
+    "jeoparty": {
+      "session": {
+        ".read": true,
+        ".write": true
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@
   <title>Lateral Direita — Armindo Awards '26</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --cyan:    #00f5ff;
@@ -67,6 +67,141 @@
     .cat-name  { font-family: 'Outfit', sans-serif; font-size: clamp(2rem, 8vw, 5rem); font-weight: 900; text-align: center; color: #fff; line-height: 1.1; }
     .cat-pts   { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.5rem, 6vw, 4rem); font-weight: 700; color: var(--gold); }
     .gold-divider { width: 60%; height: 1px; background: rgba(201,168,76,0.4); margin: 3vmin auto; }
+
+    /* ═══ AWARDS OVERFLOW (Quando há > 6 nomeados) ═══ */
+    #awards-side-overlay {
+      position: fixed; inset: 0; z-index: 15;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% -5%, rgba(218, 165, 65, 0.30), transparent 72%),
+        #040302;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      justify-items: center; align-items: center;
+      gap: 2.5vh; padding: 4.5vh 6vw;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #awards-side-overlay.visible { opacity: 1; }
+    #aw-side-cat {
+      font-family: 'Montserrat', sans-serif; font-weight: 400;
+      font-size: clamp(0.8rem, 2.6vw, 1.35rem);
+      letter-spacing: 0.28em; text-transform: uppercase; text-align: center;
+      color: #e5b84b;
+    }
+    #aw-side-list {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 3vh;
+    }
+    .aw-side-card {
+      width: 100%; max-width: 92%;
+      display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
+      opacity: 0; transform: translateY(18px) scale(0.96);
+      animation: sideCardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sideCardIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+    .aw-side-frame {
+      width: 100%; max-height: 24vh; aspect-ratio: 16 / 9;
+      padding: 3px; border-radius: 14px;
+      background: linear-gradient(135deg, #6e4e18 0%, #f5d87e 40%, #a67824 70%, #ffe799 100%);
+      box-shadow: 0 0 28px rgba(212, 165, 55, 0.24), 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+    .aw-side-inner {
+      width: 100%; height: 100%; border-radius: 11px; background: #0c0907;
+      overflow: hidden; position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .aw-side-inner .bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; filter: blur(16px) brightness(0.42); transform: scale(1.12);
+    }
+    .aw-side-inner .fg, .aw-side-inner video {
+      position: relative; z-index: 1; width: 100%; height: 100%;
+      object-fit: contain; display: block;
+    }
+    .aw-side-ph {
+      font-family: 'Montserrat', sans-serif; font-weight: 200; font-size: 0.75rem;
+      letter-spacing: 0.25em; color: rgba(255,255,255,0.35); text-transform: uppercase;
+    }
+    .aw-side-name {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.85rem, 2.8vw, 1.45rem);
+      letter-spacing: 0.16em; text-transform: uppercase; text-align: center;
+      color: rgba(255,255,255,0.92);
+    }
+
+    /* ═══ PALCO DE VENCEDOR (Dourado sincronizado) ═══ */
+    #winner-stage-overlay {
+      position: fixed; inset: 0; z-index: 18;
+      background:
+        radial-gradient(ellipse 75% 58% at 50% -6%, rgba(255, 212, 96, 0.50) 0%, rgba(196, 138, 35, 0.22) 44%, transparent 78%),
+        radial-gradient(ellipse 90% 34% at 50% 104%, rgba(235, 178, 62, 0.36) 0%, transparent 72%),
+        #050301;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 3vh; padding: 6vh 7vw; text-align: center;
+      overflow: hidden;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #winner-stage-overlay.visible { opacity: 1; }
+    .ws-rays {
+      position: absolute; left: 50%; top: 50%;
+      width: 160vmax; height: 160vmax;
+      transform: translate(-50%, -50%);
+      background: repeating-conic-gradient(from 0deg, rgba(255,215,102,0.11) 0deg 10deg, transparent 10deg 26deg);
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, transparent 60%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, transparent 60%);
+      animation: wsSpin 42s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes wsSpin { from { rotate: 0deg; } to { rotate: 360deg; } }
+    .ws-logo {
+      position: relative; z-index: 1;
+      width: min(62%, 260px); height: auto;
+      filter: drop-shadow(0 4px 20px rgba(255, 212, 96, 0.35));
+      opacity: 0; transform: translateY(-14px);
+      transition: opacity 0.8s ease 0.1s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+    #winner-stage-overlay.visible .ws-logo { opacity: 1; transform: translateY(0); }
+    .ws-div {
+      position: relative; z-index: 1;
+      width: 58%; height: 1px;
+      background: linear-gradient(90deg, transparent, #f5d87e, transparent);
+    }
+    .ws-badge {
+      position: relative; z-index: 1;
+      font-family: 'Montserrat', sans-serif; font-weight: 700;
+      font-size: clamp(0.75rem, 2.6vw, 1.25rem);
+      letter-spacing: 0.42em; text-transform: uppercase;
+      color: #161004;
+      background: linear-gradient(90deg, #b88424, #ffe89e, #d4a030);
+      padding: 8px 24px; border-radius: 999px;
+      box-shadow: 0 0 32px rgba(255, 212, 90, 0.55);
+      opacity: 0; transform: scale(0.86);
+      transition: opacity 0.7s ease 0.22s, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+    #winner-stage-overlay.visible .ws-badge { opacity: 1; transform: scale(1); }
+    .ws-cat {
+      position: relative; z-index: 1;
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.8rem, 2.4vw, 1.3rem);
+      letter-spacing: 0.34em; text-transform: uppercase;
+      color: rgba(240, 210, 130, 0.85);
+    }
+    .ws-name {
+      position: relative; z-index: 1;
+      font-family: 'Montserrat', sans-serif; font-weight: 600;
+      font-size: clamp(1.3rem, 5.2vw, 2.8rem);
+      letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.2;
+      background: linear-gradient(180deg, #fff7d6 0%, #f0c250 60%, #b88424 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255, 212, 90, 0.35));
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.85s ease 0.32s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.32s;
+    }
+    #winner-stage-overlay.visible .ws-name { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -85,9 +220,23 @@
     <div class="cat-pts" id="cat-pts"></div>
   </div>
 
+  <div id="awards-side-overlay">
+    <div id="aw-side-cat">CATEGORIA</div>
+    <div id="aw-side-list"></div>
+  </div>
+
+  <div id="winner-stage-overlay">
+    <div class="ws-rays"></div>
+    <img class="ws-logo" src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+    <div class="ws-div"></div>
+    <div class="ws-badge">✦ VENCEDOR ✦</div>
+    <div class="ws-cat" id="ws-cat">CATEGORIA</div>
+    <div class="ws-name" id="ws-name">—</div>
+  </div>
+
   <script type="module">
     import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
     const FB_CFG = { apiKey:"AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA", authDomain:"armindo-news.firebaseapp.com", databaseURL:"https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app", projectId:"armindo-news", storageBucket:"armindo-news.firebasestorage.app", messagingSenderId:"907903605545", appId:"1:907903605545:web:8d71781fb9a364efee7538" };
     const db = getDatabase(initializeApp(FB_CFG));
     let currentConfig={}, lastState={}, telaMode='idle';
@@ -98,6 +247,73 @@
       applyMode();
     });
     onValue(ref(db,'telas/lateral_dir'), snap=>{ telaMode=snap.val()||'idle'; applyMode(); });
+
+    /* ─── AWARDS OVERFLOW (LADO DIREITO) ─── */
+    let lastSideKey = '';
+    onValue(ref(db, 'awards/live'), snap => {
+      const live = snap.val() || {};
+      const sideOverlay = document.getElementById('awards-side-overlay');
+      const winOverlay  = document.getElementById('winner-stage-overlay');
+
+      const isWinner = live.active === true && live.phase === 'winner';
+      winOverlay.classList.toggle('visible', isWinner);
+      if (isWinner) {
+        document.getElementById('ws-cat').textContent  = live.categoryName || 'CATEGORIA';
+        document.getElementById('ws-name').textContent = live.nomineeName || '—';
+      }
+
+      const isAll = live.active === true && live.phase === 'all' && Number(live.totalNominees) > 6;
+      if (!isAll || !live.categoryId) {
+        sideOverlay.classList.remove('visible');
+        lastSideKey = '';
+        return;
+      }
+      document.getElementById('aw-side-cat').textContent = live.categoryName || 'CATEGORIA';
+      const key = `${live.categoryId}|${live.totalNominees}|${live.updatedAt}`;
+      if (key === lastSideKey) { sideOverlay.classList.add('visible'); return; }
+      lastSideKey = key;
+      get(ref(db, `awards/categories/${live.categoryId}`)).then(catSnap => {
+        const c = catSnap.val() || {};
+        const noms = Array.isArray(c.nominees) ? c.nominees : Object.values(c.nominees || {});
+        if (noms.length <= 6) { sideOverlay.classList.remove('visible'); return; }
+        const centerCount = (noms.length % 2 === 0) ? 6 : 5;
+        const sideCount = (noms.length - centerCount) / 2;
+        renderSideNominees(noms.slice(sideCount + centerCount));
+        sideOverlay.classList.add('visible');
+      }).catch(() => {});
+    });
+
+    function renderSideNominees(items) {
+      const list = document.getElementById('aw-side-list');
+      list.innerHTML = '';
+      items.forEach((nom, i) => {
+        const card = document.createElement('div');
+        card.className = 'aw-side-card';
+        card.style.animationDelay = `${i * 110}ms`;
+        const frame = document.createElement('div'); frame.className = 'aw-side-frame';
+        const inner = document.createElement('div'); inner.className = 'aw-side-inner';
+        const url = (nom.mediaUrl || '').trim();
+        if (url && /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)) {
+          const v = document.createElement('video');
+          v.src = url; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+          v.play().catch(() => {});
+          inner.appendChild(v);
+        } else if (url && !/(?:youtube\.com|youtu\.be)/i.test(url)) {
+          const bg = document.createElement('img'); bg.className = 'bg'; bg.src = url; bg.alt = '';
+          const fg = document.createElement('img'); fg.className = 'fg'; fg.src = url; fg.alt = '';
+          inner.append(bg, fg);
+        } else {
+          const ph = document.createElement('div'); ph.className = 'aw-side-ph';
+          ph.textContent = url ? 'VÍDEO YOUTUBE' : 'NOMEADO';
+          inner.appendChild(ph);
+        }
+        frame.appendChild(inner);
+        const name = document.createElement('div'); name.className = 'aw-side-name';
+        name.textContent = nom.name || '—';
+        card.append(frame, name);
+        list.appendChild(card);
+      });
+    }
 
     function applyMode() {
       const bg=document.getElementById('bg-layer');
