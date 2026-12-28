@@ -192,6 +192,24 @@
     }
     @keyframes s123Spin { to { transform: rotate(360deg); } }
     @keyframes s123Grid { to { background-position: 0 48px; } }
+
+    /* ═══ SPONSORS & INTERVALO (sem espelho!) ═══ */
+    #sponsors-blackout {
+      position: fixed; inset: 0; z-index: 26;
+      background: #000000;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sponsors-blackout.visible { opacity: 1; }
+    #sponsors-logo-overlay {
+      position: fixed; inset: 0; z-index: 27;
+      background: #000000 url('sponsors/11.png') center center / cover no-repeat;
+      opacity: 0; pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sponsors-logo-overlay.visible { opacity: 1; transform: scale(1); }
   </style>
 </head>
 <body>
@@ -212,6 +230,10 @@
 
   <!-- Extensão Limpa Estúdio 1-2-3 -->
   <div id="stage123-overlay"></div>
+
+  <!-- Sponsors & Intervalo (Desliga na intro/playlist; Servidor das Andorinhas no intervalo) -->
+  <div id="sponsors-blackout"></div>
+  <div id="sponsors-logo-overlay"></div>
 
   <!-- Câmaras ao vivo (Apresentador + Jogadores 3 e 4 — empilhadas sem sobreposição) -->
   <div id="cams-stack">
@@ -350,6 +372,14 @@
           <div class="mini-pts">${(t.score||0).toLocaleString('pt-PT')}€</div>
         </div>`).join('');
     }
+
+    /* ─── SPONSORS & INTERVALO ─── */
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      const sp = snap.val() || {};
+      const active = sp.active === true && sp.phase && sp.phase !== 'idle';
+      document.getElementById('sponsors-blackout').classList.toggle('visible', active);
+      document.getElementById('sponsors-logo-overlay').classList.toggle('visible', active && sp.phase === 'interval');
+    });
 
     window.initStageFX?.({ db, ref, onValue, screen: 'sublateral_dir' });
   </script>

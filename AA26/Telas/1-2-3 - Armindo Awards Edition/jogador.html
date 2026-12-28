@@ -147,7 +147,7 @@ body{display:flex;flex-direction:column;font-size:1rem;touch-action:manipulation
     <iframe id="vdoFrame" src="about:blank" allow="camera; microphone; autoplay; fullscreen"></iframe>
     <button type="button" id="camPipTap" class="cam-pip-tap" title="Toca para ajustar a câmara"><span>Ajustar</span></button>
   </div>
-  <div class="cam-dock-hint" id="camDockHint">Autoriza a câmara acima e toca em <b>Pronta · Minimizar</b> para focar no jogo.</div>
+  <div class="cam-dock-hint" id="camDockHint">Autoriza a câmara e o microfone acima e toca em <b>Pronta · Minimizar</b> para focar no jogo.</div>
 </div>
 <main id="content">
   <div class="center-wrap"><div class="orb" style="font-size:1.5rem">A ligar…</div></div>
@@ -217,7 +217,7 @@ function ensureCamStream(forceSetup){
     return;
   }
   if(loadedStreamId!==streamId){
-    $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&audiodevice=0&autostart`;
+    $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&autostart`;
     loadedStreamId=streamId;
     camLoadedAt=Date.now();
     camState=sessionStorage.getItem('cam123_pip_'+TOKEN)==='1'?'pip':'setup';
@@ -244,7 +244,7 @@ function setCamState(next){
     }
     const streamId=G123.PLAYER_CAMS[myCamSlot];
     if(loadedStreamId!==streamId){
-      $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&audiodevice=0&autostart`;
+      $('vdoFrame').src=`https://vdo.ninja/?push=${streamId}&webcam&autostart`;
       loadedStreamId=streamId;
       camLoadedAt=Date.now();
     }

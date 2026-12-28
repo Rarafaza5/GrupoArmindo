@@ -143,8 +143,7 @@
   const EXAMPLE = {
     teams: [
       { id: 't1', name: 'Dupla Ciano', color: COLORS[0], p1: 'Jogador 1', p2: 'Jogador 2' },
-      { id: 't2', name: 'Dupla Magenta', color: COLORS[1], p1: 'Jogador 3', p2: 'Jogador 4' },
-      { id: 't3', name: 'Dupla Lima', color: COLORS[2], p1: 'Jogador 5', p2: 'Jogador 6' }
+      { id: 't2', name: 'Dupla Magenta', color: COLORS[1], p1: 'Jogador 3', p2: 'Jogador 4' }
     ],
     pts: { quiz: 1, quiz123: 2, wrong: 1, answerSec: 10, who: 3, whoSec: 90, whoMax: 12, c1: 3, c2: 2, c3: 1, singBonus: 2 },
     quiz: [

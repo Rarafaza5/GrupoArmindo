@@ -347,8 +347,15 @@ function fit(){ document.documentElement.style.setProperty('--k',Math.min(innerW
 addEventListener('resize',fit);
 
 /* ---------- som ---------- */
+const VIDEO_ONLY = new URLSearchParams(location.search).has('videoonly') || window.self !== window.top;
+const SIDE_BOARDS = new URLSearchParams(location.search).has('sideboards') || window.self !== window.top;
+if (SIDE_BOARDS) {
+  const s = document.createElement('style');
+  s.textContent = '#board{display:none!important}';
+  document.head.appendChild(s);
+}
 let ac=null, master=null, nbuf=null;
-function initAudio(){ if(ac)return; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=.55; master.connect(ac.destination);
+function initAudio(){ if(VIDEO_ONLY||ac)return; try{ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=.55; master.connect(ac.destination);
   nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; }catch(e){} }
 function tone(f,d,o={}){ if(!ac)return; const {type='square',v=.15,at=0,to=null,a=.008}=o; const t=ac.currentTime+at; const os=ac.createOscillator(),g=ac.createGain();
   os.type=type; os.frequency.setValueAtTime(f,t); if(to)os.frequency.exponentialRampToValueAtTime(to,t+d);
@@ -513,7 +520,7 @@ function scoreFx(toastNew){
   const now=G.scores||{}; if(!prevScores){ prevScores=Object.assign({},now); return; }
   teams().forEach(t=>{ const d=(now[t.id]||0)-(prevScores[t.id]||0); if(!d)return;
     if(!toastNew) (d>0?S.coin:S.pop)();
-    if(NOBOARD.includes(G.screen)||transitioning) return;
+    if(SIDE_BOARDS||NOBOARD.includes(G.screen)||transitioning) return;
     const pl=document.querySelector(`#board [data-k="${t.id}"]`); if(!pl)return;
     pl.animate([{transform:'scale(1)'},{transform:`scale(${d>0?1.22:.88}) rotate(${d>0?-3:3}deg)`},{transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.3,1.8,.5,1)'});
     floatPop(pl,(d>0?'+':'−')+Math.abs(d),d>0?'#7dff8a':'#ff6b81');
@@ -526,8 +533,8 @@ function fadeOut(a){ let v=1; const iv=setInterval(()=>{ v-=.2; if(v<=0){ clearI
 function playClip(p){
   const cl=arr(C.clips)[G.clip.i]; const a=$('aud'); clearTimeout(stopT);
   localPlayEnd=Date.now()+p.ms; paint(); setTimeout(paint,p.ms+60);
-  if(cl&&cl.url){ a.volume=1; a.muted=false; a.src=cl.url; a.currentTime=0; a.play().catch(()=>{}); }
-  stopT=setTimeout(()=>{ fadeOut(a); localPlayEnd=0; paint(); },p.ms); }
+  if(!VIDEO_ONLY && cl&&cl.url){ a.volume=1; a.muted=false; a.src=cl.url; a.currentTime=0; a.play().catch(()=>{}); }
+  stopT=setTimeout(()=>{ if(!VIDEO_ONLY) fadeOut(a); localPlayEnd=0; paint(); },p.ms); }
 
 /* ---------- pintura ---------- */
 function paintChrome(){
@@ -540,7 +547,7 @@ function paint(){
   if(!ready||hold)return;
   const sc=G.screen||'lobby';
   if(lastChrome!==sc){ lastChrome=sc; paintChrome(); }
-  const nb=NOBOARD.includes(sc);
+  const nb=SIDE_BOARDS||NOBOARD.includes(sc);
   $('board').classList.toggle('off',nb); $('scene').classList.toggle('full',nb); $('scene').classList.toggle('tall',sc==='lobby'||sc==='final');
   morph($('board'),boardHTML());
   if(transitioning||exiting){ runCounts(); return; }
@@ -688,22 +695,36 @@ let introFail=false, introPlaying=false, introDone=false; const iv=$('introv');
 iv.addEventListener('error',()=>{ introFail=true; if(introPlaying)endIntro(); });
 function endIntro(){ if(introDone)return; introDone=true; introPlaying=false; try{iv.pause();}catch(e){} const w=$('intro'); w.classList.add('out'); hold=false; paint(); setTimeout(()=>w.remove(),1200); }
 
-let opened=false;
+let opened=false, introGuard=null;
 function openCurtains(video){
   $('gate').classList.add('open'); noise(2.4,{f:150,to:700,v:.3,type:'lowpass'});
-  if(video){ introPlaying=true; iv.onended=endIntro; iv.muted=false; iv.play().catch(()=>{ iv.muted=true; iv.play().catch(endIntro); }); }
-  else { introDone=true; $('intro').remove(); hold=false; paint(); } }
+  clearTimeout(introGuard);
+  if(video){
+    introPlaying=true; iv.onended=endIntro; iv.muted=VIDEO_ONLY;
+    try{ iv.currentTime=0; }catch(e){}
+    iv.play().catch(()=>{ iv.muted=true; iv.play().catch(endIntro); });
+    introGuard=setTimeout(()=>{ if(introPlaying&&iv.currentTime===0&&iv.readyState<2) endIntro(); },6000);
+  }
+  else { introDone=true; const el=$('intro'); if(el) el.remove(); hold=false; paint(); } }
 function checkCurtain(){
   const open=!!G.curtain||(G.screen||'lobby')!=='lobby';
-  if(open&&!opened){ opened=true; const fr=G.curtain&&DB.now()-G.curtain.at<20000&&(G.screen||'lobby')==='lobby'; openCurtains(!!fr&&!introFail); }
+  if(open&&!opened){
+    opened=true;
+    const skip=!!(G.curtain&&G.curtain.skipVideo);
+    const fr=G.curtain&&!skip&&DB.now()-G.curtain.at<20000&&(G.screen||'lobby')==='lobby';
+    openCurtains(!!fr&&!introFail);
+  }
   else if(!open&&opened) location.reload(); }
 /* a TV não precisa de cliques: o comando abre as cortinas. Um toque/tecla só desbloqueia som e ecrã inteiro. */
-function unlock(){ initAudio(); if(ac&&ac.state==='suspended')ac.resume();
-  const a=$('aud'); a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; a.play().catch(()=>{});
-  if(introPlaying){ iv.muted=false; }
+function unlock(){
+  if(!VIDEO_ONLY){
+    initAudio(); if(ac&&ac.state==='suspended')ac.resume();
+    const a=$('aud'); a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='; a.play().catch(()=>{});
+    if(introPlaying){ iv.muted=false; }
+  }
   const el=document.documentElement; if(!document.fullscreenElement)try{ (el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el); }catch(e){} }
 document.addEventListener('click',unlock);
-initAudio();document.addEventListener('keydown',e=>{ if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); } });
+if(!VIDEO_ONLY) initAudio();document.addEventListener('keydown',e=>{ if(e.key==='f'||e.key==='F'){ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); } });
 const st=document.createElement('style');
 st.textContent='@keyframes logoIn{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}@keyframes rowUp{from{transform:translateY(500px) scale(.5);opacity:0}to{transform:none;opacity:1}}.TALVEZ0 .ftxt{font-size:300px}';
 document.head.appendChild(st);

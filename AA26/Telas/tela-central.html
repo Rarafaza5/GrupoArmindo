@@ -1225,6 +1225,153 @@
       border: 0;
       display: block;
     }
+
+    /* ═══════════════════════════════════════════════
+       SPONSORS & INTERVALO (Intro · Playlist · Loop)
+    ═══════════════════════════════════════════════ */
+    #sponsors-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 26;
+      background: #000000;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sponsors-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Fase 1: Intro ("Este evento é patrocinado por:") */
+    #sp-intro-stage {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-intro-stage.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+    #sp-intro-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Fase 2: Playlist de vídeos dos sponsors */
+    #sp-playlist-stage {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-playlist-stage.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #sp-playlist-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #sp-playlist-inner video,
+    #sp-playlist-inner iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    /* Fase 3: Intervalo (loop intervalo.mp4 dentro da moldura preta/dourada como na print) */
+    #sp-interval-stage {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 46% 42% at 50% -6%, rgba(218, 165, 65, 0.32) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 20% at 50% 102%, rgba(196, 145, 55, 0.18) 0%, transparent 72%),
+        #020201;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4.5vh 6.5vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sp-interval-stage.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sp-interval-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000;
+      border: 1.5px solid rgba(218, 175, 65, 0.38);
+      box-shadow:
+        0 0 60px rgba(212, 165, 55, 0.16),
+        0 24px 64px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #sp-interval-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    #sp-interval-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    #sp-interval-fallback.show {
+      display: flex;
+    }
+    #sp-interval-fallback img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: 0.9;
+    }
+    #sp-interval-stage .aw-rail {
+      opacity: 0;
+      transition: opacity 1s ease 0.2s;
+    }
+    #sp-interval-stage.show .aw-rail {
+      opacity: 0.85;
+    }
   </style>
 </head>
 
@@ -1354,9 +1501,41 @@
     <iframe id="game123-frame" src="about:blank" allow="autoplay; fullscreen"></iframe>
   </div>
 
-  <!-- 2.º VDO.Ninja — Discurso do Vencedor em Tela Cheia -->
+  <!-- Sponsors & Intervalo (Intro · Playlist · Loop intervalo.mp4) -->
+  <div id="sponsors-overlay">
+    <div id="sp-intro-stage">
+      <img src="sponsors/7.png" alt="Este evento é patrocinado por">
+    </div>
+    <div id="sp-playlist-stage">
+      <div id="sp-playlist-inner"></div>
+    </div>
+    <div id="sp-interval-stage">
+      <div class="aw-rail left">
+        <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+        </svg>
+        <div class="aw-rail-line"></div>
+        <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="aw-rail right">
+        <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+        <div class="aw-rail-line"></div>
+        <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M19.8 4.2L4.2 19.8" />
+        </svg>
+      </div>
+      <div class="sp-interval-frame">
+        <video id="sp-interval-video" autoplay loop muted playsinline></video>
+        <div id="sp-interval-fallback">
+          <img src="sponsors/7.png" alt="Patrocinadores">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.º VDO.Ninja — Discurso do Vencedor em Tela Cheia (Vídeo-only p/ Unreal; áudio no audio.html/OBS) -->
   <div id="winner-cam-box">
-    <iframe src="https://vdo.ninja/?view=armindo_winner_w9m42&cleanoutput&codec=vp8" allow="autoplay"></iframe>
+    <iframe src="https://vdo.ninja/?view=armindo_winner_w9m42&cleanoutput&codec=vp8&noaudio" allow="autoplay"></iframe>
     <div id="winner-lower-third">
       <div class="wlt-cat" id="wlt-cat">✦ VENCEDOR</div>
       <div class="wlt-name" id="wlt-name"></div>
@@ -1365,7 +1544,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, get, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const FB_CFG = {
       apiKey: "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
@@ -1387,6 +1566,10 @@
     let winnerCamOn = false;
     let modo123 = false;
     let unload123Timer = null;
+    let sponsorsLive = { active: false, phase: 'idle' };
+    let lastSpVideoKey = '';
+    let lastSpLoopUrl = '';
+    let lastSpLoopTriedFallback = false;
     let awardsLive = { active: false, phase: 'idle' };
     let lastMediaKey = '';
     let lastAllKey = '';
@@ -1428,13 +1611,179 @@
       updateCamVisibility();
     });
 
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      sponsorsLive = snap.val() || { active: false, phase: 'idle' };
+      applySponsorsState();
+      applyScreenState();
+      updateCamVisibility();
+    });
+
+    function isSponsorsActive() {
+      return sponsorsLive.active === true && sponsorsLive.phase && sponsorsLive.phase !== 'idle';
+    }
+
+    function stopSpPlaylistMedia() {
+      const inner = document.getElementById('sp-playlist-inner');
+      const v = inner.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      inner.innerHTML = '';
+      lastSpVideoKey = '';
+    }
+
+    function stopSpIntervalMedia() {
+      const v = document.getElementById('sp-interval-video');
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+      lastSpLoopUrl = '';
+      lastSpLoopTriedFallback = false;
+      document.getElementById('sp-interval-fallback').classList.remove('show');
+    }
+
+    function advanceSponsorFromVideo(expectedIdx) {
+      runTransaction(ref(db, 'telas/sponsors'), cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const curIdx = Number(cur.videoIndex) || 0;
+        if (curIdx !== expectedIdx) return;
+        const list = Array.isArray(cur.playlist) ? cur.playlist.filter(Boolean) : Object.values(cur.playlist || {});
+        if (expectedIdx + 1 < list.length) {
+          return { ...cur, videoIndex: expectedIdx + 1, playing: true, updatedAt: Date.now() };
+        }
+        return { ...cur, phase: 'interval', playing: true, updatedAt: Date.now() };
+      }).catch(() => {});
+    }
+
+    function applySponsorsState() {
+      const overlay = document.getElementById('sponsors-overlay');
+      const introEl = document.getElementById('sp-intro-stage');
+      const playEl  = document.getElementById('sp-playlist-stage');
+      const intEl   = document.getElementById('sp-interval-stage');
+      const active  = isSponsorsActive();
+
+      overlay.classList.toggle('visible', active);
+      if (!active) {
+        introEl.classList.remove('show');
+        playEl.classList.remove('show');
+        intEl.classList.remove('show');
+        setTimeout(() => {
+          if (!isSponsorsActive()) {
+            stopSpPlaylistMedia();
+            stopSpIntervalMedia();
+          }
+        }, 900);
+        return;
+      }
+
+      const phase = sponsorsLive.phase;
+      introEl.classList.toggle('show', phase === 'intro');
+      playEl.classList.toggle('show', phase === 'playlist');
+      intEl.classList.toggle('show', phase === 'interval');
+
+      if (phase === 'intro') {
+        stopSpPlaylistMedia();
+        stopSpIntervalMedia();
+        return;
+      }
+
+      if (phase === 'playlist') {
+        stopSpIntervalMedia();
+        const rawList = sponsorsLive.playlist;
+        const list = !rawList ? [] : (Array.isArray(rawList) ? rawList.filter(Boolean) : Object.values(rawList));
+        const idx = Math.max(0, Math.min(Number(sponsorsLive.videoIndex) || 0, Math.max(0, list.length - 1)));
+        const item = list[idx];
+        if (!item || !(item.url || '').trim()) {
+          stopSpPlaylistMedia();
+          return;
+        }
+        const url = item.url.trim();
+        const playing = sponsorsLive.playing !== false;
+        const muted = sponsorsLive.muted === true;
+        const key = `${idx}|${url}`;
+        const inner = document.getElementById('sp-playlist-inner');
+
+        if (key !== lastSpVideoKey) {
+          lastSpVideoKey = key;
+          const prevV = inner.querySelector('video');
+          if (prevV) { prevV.pause(); prevV.removeAttribute('src'); prevV.load(); }
+          inner.innerHTML = '';
+          const ytId = extractYouTubeId(url);
+          if (ytId) {
+            const iframe = document.createElement('iframe');
+            // Vídeo-only no Unreal — o áudio sai pelo audio.html no OBS Studio
+            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=1&rel=0&modestbranding=1`;
+            iframe.allow = 'autoplay; encrypted-media; fullscreen';
+            inner.appendChild(iframe);
+          } else {
+            const v = document.createElement('video');
+            v.src = url;
+            v.playsInline = true;
+            // Sempre mudo no Unreal; audio.html toca o áudio sincronizado no OBS
+            v.muted = true;
+            v.autoplay = playing;
+            v.addEventListener('ended', () => advanceSponsorFromVideo(idx));
+            v.addEventListener('error', () => {
+              // Se um vídeo falhar ao carregar, não congela o evento — salta após 1.2s
+              setTimeout(() => advanceSponsorFromVideo(idx), 1200);
+            });
+            inner.appendChild(v);
+            if (playing) {
+              v.play().catch(() => {});
+            }
+          }
+        } else {
+          const v = inner.querySelector('video');
+          if (v) {
+            v.muted = true;
+            if (playing && v.paused) v.play().catch(() => {});
+            else if (!playing && !v.paused) v.pause();
+          }
+        }
+        return;
+      }
+
+      if (phase === 'interval') {
+        stopSpPlaylistMedia();
+        const loopUrl = (sponsorsLive.loopUrl || 'intervalo.mp4').trim() || 'intervalo.mp4';
+        const loopMuted = sponsorsLive.loopMuted !== false;
+        const playing = sponsorsLive.playing !== false;
+        const v = document.getElementById('sp-interval-video');
+        const fb = document.getElementById('sp-interval-fallback');
+
+        if (loopUrl !== lastSpLoopUrl) {
+          lastSpLoopUrl = loopUrl;
+          lastSpLoopTriedFallback = false;
+          fb.classList.remove('show');
+          v.onerror = () => {
+            if (!lastSpLoopTriedFallback && loopUrl === 'intervalo.mp4') {
+              lastSpLoopTriedFallback = true;
+              v.src = 'sponsors/intervalo.mp4';
+              v.load();
+              if (sponsorsLive.playing !== false) v.play().catch(() => {});
+            } else {
+              fb.classList.add('show');
+            }
+          };
+          v.onloadeddata = () => fb.classList.remove('show');
+          v.src = loopUrl;
+          v.load();
+        }
+        v.loop = true;
+        v.muted = true; // Sempre mudo no Unreal; áudio no audio.html (OBS)
+        if (playing) {
+          if (v.paused) v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      }
+    }
+
     function applyGame123State() {
       const overlay = document.getElementById('game123-overlay');
       const frame = document.getElementById('game123-frame');
       if (modo123) {
         clearTimeout(unload123Timer);
         if (frame.dataset.loaded !== '1') {
-          frame.src = '1-2-3%20-%20Armindo%20Awards%20Edition/tv.html?room=sala1';
+          frame.src = '1-2-3%20-%20Armindo%20Awards%20Edition/tv.html?room=sala1&videoonly=1&sideboards=1';
           frame.dataset.loaded = '1';
         }
         overlay.classList.add('visible');
@@ -1455,8 +1804,8 @@
     }
 
     function updateCamVisibility() {
-      // Quando uma categoria ou o jogo 1-2-3 está ativo, a câmara do apresentador vai para a sub-lateral direita
-      document.getElementById('cam-box').classList.toggle('visible', camOn && !isAwardsActive() && !modo123 && !winnerCamOn);
+      // Quando uma categoria, o jogo 1-2-3 ou os sponsors estão ativos, esconde a câmara do apresentador na central
+      document.getElementById('cam-box').classList.toggle('visible', camOn && !isAwardsActive() && !modo123 && !winnerCamOn && !isSponsorsActive());
 
       // 2.º VDO.Ninja: discurso do vencedor em tela cheia
       const wBox = document.getElementById('winner-cam-box');
@@ -1475,7 +1824,7 @@
       const overlay = document.getElementById('jeoparty-overlay');
       const bg = document.getElementById('bg-layer');
 
-      if (isAwardsActive() || modo123) {
+      if (isAwardsActive() || modo123 || isSponsorsActive()) {
         overlay.classList.remove('visible');
         bg.classList.add('dimmed');
         return;
@@ -1533,8 +1882,9 @@
         video.autoplay = true;
         video.loop = true;
         video.playsInline = true;
-        video.muted = false;
-        video.play().catch(() => { video.muted = true; video.play().catch(() => { }); });
+        // Sempre mudo no Unreal; áudio no audio.html (OBS Studio)
+        video.muted = true;
+        video.play().catch(() => {});
         return video;
       }
       const frag = document.createDocumentFragment();

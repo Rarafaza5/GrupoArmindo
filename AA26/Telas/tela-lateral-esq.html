@@ -213,13 +213,173 @@
     }
     @keyframes wsSpin { from { rotate: 0deg; } to { rotate: 360deg; } }
 
-    /* ═══ ESTÚDIO 1-2-3 (Extensão limpa de estúdio) ═══ */
+    /* ═══ ESTÚDIO 1-2-3 (Placar Monumental — Dupla 1) ═══ */
     #stage123-overlay {
       position: fixed; inset: 0; z-index: 22;
       overflow: hidden;
       background: radial-gradient(ellipse at 50% 35%, #4a74ff 0%, #1b3fd6 35%, #0b1580 68%, #050a45 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 6vh 5vw;
+      font-family: 'Nunito', sans-serif;
       opacity: 0; pointer-events: none;
       transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #s123-team-wrap {
+      position: relative; z-index: 2;
+      width: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .s123-solo {
+      position: relative;
+      width: 100%; max-width: 96%;
+      padding: 6vh 5vw 4.5vh;
+      border-radius: 36px;
+      text-align: center;
+      background: linear-gradient(180deg, #fff 0 22%, color-mix(in srgb, var(--tc, #35c8ff) 64%, #fff) 22%, var(--tc, #35c8ff));
+      border: 6px solid #fff;
+      box-shadow: 0 14px 0 rgba(0,0,60,0.58), 0 0 42px color-mix(in srgb, var(--tc, #35c8ff) 55%, transparent);
+      transition: transform 0.45s cubic-bezier(0.3,1.7,0.5,1), box-shadow 0.4s ease, filter 0.45s ease, opacity 0.45s ease;
+    }
+    .s123-bulb {
+      position: absolute; left: 50%; top: -26px;
+      width: 52px; height: 52px; margin-left: -26px;
+      border-radius: 50%;
+      background: #23234a; border: 6px solid #fff;
+      box-shadow: inset 0 0 10px #000;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .s123-crown {
+      position: absolute; left: 50%; top: -112px;
+      transform: translateX(-50%) scale(0) rotate(-25deg);
+      font-size: clamp(3rem, 15vw, 6.2rem);
+      line-height: 1; opacity: 0;
+      filter: drop-shadow(0 0 20px #ffb400);
+      transition: transform 0.55s cubic-bezier(0.3,1.8,0.5,1), opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .s123-crown.on {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) rotate(-8deg);
+      animation: s123Bob 2.2s ease-in-out infinite 0.55s;
+    }
+    @keyframes s123Bob {
+      0%,100% { transform: translateX(-50%) translateY(0) rotate(-8deg); }
+      50%     { transform: translateX(-50%) translateY(-12px) rotate(-4deg); }
+    }
+    @keyframes s123Pulse {
+      0%,100% { transform: scale(1.03); }
+      50%     { transform: scale(1.08); }
+    }
+    @keyframes s123PopUp {
+      0%   { opacity: 0; transform: translate(-50%, 10%) scale(0.4); }
+      20%  { opacity: 1; transform: translate(-50%, -40%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+    }
+    .s123-tname {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(1.9rem, 9.5vw, 4.4rem);
+      line-height: 1.05; color: #10124a;
+      text-shadow: 0 3px 0 rgba(255,255,255,0.75);
+      word-break: break-word;
+      margin-top: 1vh;
+    }
+    .s123-players {
+      font-family: 'Nunito', sans-serif; font-weight: 900;
+      font-size: clamp(0.95rem, 4vw, 1.85rem);
+      color: rgba(16, 18, 74, 0.88);
+      margin-top: 0.8vh;
+      letter-spacing: 0.04em;
+    }
+    .s123-score-box {
+      margin: 4vh auto 0;
+      width: 92%;
+      padding: 3vh 2vw 2.4vh;
+      border-radius: 26px;
+      background: #0a0a14;
+      border: 6px solid #555;
+      box-shadow: inset 0 6px 24px rgba(0,0,0,0.85), 0 6px 0 rgba(0,0,0,0.35);
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(4.2rem, 23vw, 11.5rem);
+      line-height: 0.96;
+      color: #ffb000;
+      text-shadow: 0 0 28px #ff8a00, 0 0 8px #ffd060;
+      letter-spacing: 0.03em;
+    }
+    .s123-state {
+      display: none;
+      margin-top: 2.8vh;
+      padding: 1.1vh 4vw;
+      border-radius: 999px;
+      border: 4px solid #fff;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.95rem, 4vw, 1.8rem);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 0 rgba(0,0,60,0.45);
+    }
+    .s123-solo.hot {
+      transform: scale(1.05);
+      box-shadow: 0 14px 0 rgba(0,0,60,0.58), 0 0 0 6px #ffd93b, 0 0 90px var(--tc, #35c8ff);
+      animation: s123Pulse 0.72s ease-in-out infinite;
+    }
+    .s123-solo.hot .s123-bulb {
+      background: radial-gradient(#fff, #ffd93b 48%, #ff9d00);
+      box-shadow: 0 0 38px 14px #ffd93b, 0 0 90px 28px #ff9d00;
+    }
+    .s123-solo.hot .s123-state {
+      display: inline-block;
+      background: linear-gradient(#ffe86a, #f0a800);
+      color: #4a3000;
+    }
+    .s123-solo.lock {
+      filter: saturate(0.32) brightness(0.8);
+    }
+    .s123-solo.lock .s123-state {
+      display: inline-block;
+      background: linear-gradient(#ff7b90, #d11a3c);
+      color: #fff;
+    }
+    .s123-solo.out {
+      filter: grayscale(1) brightness(0.66);
+      opacity: 0.62;
+      transform: scale(0.95);
+    }
+    .s123-solo.out .s123-state {
+      display: inline-block;
+      background: #2b2b3d;
+      color: #fff;
+    }
+    .s123-xmark, .s123-skull {
+      position: absolute; inset: 0;
+      display: none; place-items: center;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(6rem, 30vw, 13rem);
+      pointer-events: none; z-index: 4;
+    }
+    .s123-solo.lock .s123-xmark {
+      display: grid; color: #ff3b5c;
+      text-shadow: 0 0 36px #ff3b5c, 0 8px 0 #6b0820;
+    }
+    .s123-solo.out .s123-skull {
+      display: grid; color: #fff;
+      text-shadow: 0 0 32px #000;
+    }
+    .s123-pop {
+      position: absolute; left: 50%; top: 44%;
+      z-index: 6; pointer-events: none;
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(3rem, 15vw, 7rem);
+      text-shadow: 0 6px 0 rgba(0,0,50,0.65), 0 0 28px currentColor;
+      white-space: nowrap;
+      animation: s123PopUp 1.5s ease-out forwards;
+    }
+    .s123-empty {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(1.2rem, 5vw, 2.2rem);
+      color: #ffe3f4; text-shadow: 0 4px 0 #0c2088;
+      text-align: center;
     }
     #stage123-overlay.visible { opacity: 1; }
     #stage123-overlay::before {
@@ -251,6 +411,24 @@
     @keyframes s123Spin { to { transform: rotate(360deg); } }
     @keyframes s123Grid { to { background-position: 0 60px; } }
     @keyframes s123Sway { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+
+    /* ═══ SPONSORS & INTERVALO ═══ */
+    #sponsors-blackout {
+      position: fixed; inset: 0; z-index: 26;
+      background: #000000;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sponsors-blackout.visible { opacity: 1; }
+    #sponsors-logo-overlay {
+      position: fixed; inset: 0; z-index: 27;
+      background: #000000 url('sponsors/8.png') center center / cover no-repeat;
+      opacity: 0; pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #sponsors-logo-overlay.visible { opacity: 1; transform: scale(1); }
   </style>
 </head>
 <body>
@@ -283,11 +461,16 @@
     <div class="ws-rays"></div>
   </div>
 
-  <!-- Extensão Limpa Estúdio 1-2-3 -->
+  <!-- Estúdio 1-2-3 — Placar Monumental (Dupla 1) -->
   <div id="stage123-overlay">
     <div class="s123-spot p"></div>
     <div class="s123-spot c"></div>
+    <div id="s123-team-wrap"></div>
   </div>
+
+  <!-- Sponsors & Intervalo (Desliga na intro/playlist; Ovelhas Coloridas no intervalo) -->
+  <div id="sponsors-blackout"></div>
+  <div id="sponsors-logo-overlay"></div>
 
   <script type="module">
     import { initializeApp }   from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -319,9 +502,129 @@
       applyMode();
     });
 
-    /* ─── ESTÚDIO 1-2-3 (Extensão visual limpa) ─── */
+    /* ─── ESTÚDIO 1-2-3 (Placar Monumental — Dupla 1) ─── */
+    const SLOT_IDX = 0;
+    let modo123 = false, s123Cfg = {}, s123Game = {};
+    let s123PrevScore = null, s123DisplayScore = null, s123RenderedId = null, s123Raf = null;
+
+    function esc123(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+    function animateScore123(el, from, to) {
+      cancelAnimationFrame(s123Raf);
+      const t0 = performance.now(), dur = 680;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);
+        const v = Math.round(from + (to - from) * e);
+        el.textContent = v;
+        s123DisplayScore = v;
+        if (p < 1) s123Raf = requestAnimationFrame(step);
+        else { el.textContent = to; s123DisplayScore = to; }
+      };
+      s123Raf = requestAnimationFrame(step);
+    }
+    function spawnPop123(card, delta) {
+      const pop = document.createElement('div');
+      pop.className = 's123-pop';
+      pop.textContent = (delta > 0 ? '+' : '−') + Math.abs(delta);
+      pop.style.color = delta > 0 ? '#7dff8a' : '#ff6b81';
+      card.appendChild(pop);
+      setTimeout(() => pop.remove(), 1550);
+    }
+    function renderS123Team() {
+      const wrap = document.getElementById('s123-team-wrap');
+      const raw = s123Cfg.teams;
+      const list = !raw ? [] : (Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw));
+      const t = list[SLOT_IDX];
+      if (!t) {
+        wrap.innerHTML = `<div class="s123-empty">Dupla ${SLOT_IDX + 1}<br>A aguardar…</div>`;
+        s123RenderedId = null;
+        s123PrevScore = null;
+        s123DisplayScore = null;
+        return;
+      }
+      const scores = s123Game.scores || {};
+      const out = s123Game.out || {};
+      const sc = s123Game.screen || 'lobby';
+      const q = s123Game.quiz || {};
+      const cl = s123Game.clip || {};
+      const who = s123Game.who || {};
+
+      const myScore = Number(scores[t.id] || 0);
+      const other = list[SLOT_IDX === 0 ? 1 : 0];
+      const otherScore = other ? Number(scores[other.id] || 0) : -Infinity;
+      const isOut = !!out[t.id];
+      const otherOut = other ? !!out[other.id] : true;
+      const isLead = !isOut && myScore > 0 && (otherOut || myScore > otherScore);
+      const isHot =
+        (sc === 'quiz' && q.buzz === t.id) ||
+        (sc === 'clips' && cl.buzz === t.id) ||
+        (sc === 'whoami' && who.tid === t.id && !who.result);
+      const isLock =
+        (sc === 'quiz' && !q.reveal && q.locked && q.locked[t.id] && !q.buzz) ||
+        (sc === 'clips' && !cl.reveal && cl.locked && cl.locked[t.id] && !cl.buzz);
+
+      const players = [t.p1, t.p2].filter(Boolean).join(' · ');
+      const stateTxt = isOut ? '☠ ELIMINADA' : isHot ? '🔔 A RESPONDER!' : isLock ? '🔒 BLOQUEADA' : '';
+
+      if (s123RenderedId !== t.id || !wrap.querySelector('.s123-solo')) {
+        s123RenderedId = t.id;
+        s123PrevScore = myScore;
+        s123DisplayScore = myScore;
+        wrap.innerHTML = `
+          <div class="s123-solo" style="--tc:${esc123(t.color || '#35c8ff')}">
+            <div class="s123-bulb"></div>
+            <div class="s123-crown">👑</div>
+            <div class="s123-tname"></div>
+            <div class="s123-players"></div>
+            <div class="s123-score-box">${myScore}</div>
+            <div class="s123-state"></div>
+            <div class="s123-xmark">✘</div>
+            <div class="s123-skull">☠</div>
+          </div>`;
+      }
+
+      const card = wrap.querySelector('.s123-solo');
+      card.style.setProperty('--tc', t.color || '#35c8ff');
+      card.classList.toggle('hot', !!isHot);
+      card.classList.toggle('lock', !!isLock);
+      card.classList.toggle('out', isOut);
+      card.querySelector('.s123-crown').classList.toggle('on', isLead);
+      card.querySelector('.s123-tname').textContent = t.name || `Dupla ${SLOT_IDX + 1}`;
+      const plEl = card.querySelector('.s123-players');
+      plEl.textContent = players;
+      plEl.style.display = players ? 'block' : 'none';
+      const stEl = card.querySelector('.s123-state');
+      stEl.textContent = stateTxt;
+
+      const scoreEl = card.querySelector('.s123-score-box');
+      if (s123PrevScore !== null && myScore !== s123PrevScore) {
+        const delta = myScore - s123PrevScore;
+        animateScore123(scoreEl, s123DisplayScore != null ? s123DisplayScore : s123PrevScore, myScore);
+        spawnPop123(card, delta);
+        s123PrevScore = myScore;
+      } else if (s123PrevScore === null) {
+        scoreEl.textContent = myScore;
+        s123PrevScore = myScore;
+        s123DisplayScore = myScore;
+      }
+    }
+
     onValue(ref(db, 'telas/modo123'), snap => {
-      document.getElementById('stage123-overlay').classList.toggle('visible', snap.val() === true);
+      modo123 = snap.val() === true;
+      document.getElementById('stage123-overlay').classList.toggle('visible', modo123);
+      if (modo123) renderS123Team();
+    });
+    onValue(ref(db, 'rooms/sala1/config'), snap => {
+      s123Cfg = snap.val() || {};
+      if (modo123) renderS123Team();
+    });
+    onValue(ref(db, 'rooms/sala1/game'), snap => {
+      s123Game = snap.val() || {};
+      if (modo123) renderS123Team();
     });
 
     /* ─── AWARDS OVERFLOW (> 6 nomeados) + HALO VENCEDOR ─── */
@@ -426,6 +729,14 @@
       document.getElementById('cat-name').textContent = cat?.name || '—';
       document.getElementById('cat-pts').textContent  = q ? `${q.value || (qi.questionIndex+1)*200}€` : '';
     }
+
+    /* ─── SPONSORS & INTERVALO ─── */
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      const sp = snap.val() || {};
+      const active = sp.active === true && sp.phase && sp.phase !== 'idle';
+      document.getElementById('sponsors-blackout').classList.toggle('visible', active);
+      document.getElementById('sponsors-logo-overlay').classList.toggle('visible', active && sp.phase === 'interval');
+    });
 
     window.initStageFX?.({ db, ref, onValue, screen: 'lateral_esq' });
   </script>

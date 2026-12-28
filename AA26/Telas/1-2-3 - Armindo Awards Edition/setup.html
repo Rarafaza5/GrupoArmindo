@@ -61,9 +61,12 @@ input[type=checkbox]{width:34px;height:34px;min-height:0;accent-color:#e0399f;pa
 </section>
 
 <section class="panel">
-  <h2>👥 DUPLAS</h2>
+  <h2>👥 DUPLAS <span class="dim" style="font-size:.85rem;font-weight:700">(2 duplas · 4 jogadores nas sub-laterais)</span></h2>
   <div id="teams"></div>
-  <button class="btn sm" id="addTeam">+ Dupla</button>
+  <div class="row" style="align-items:center;gap:10px">
+    <button class="btn sm" id="addTeam">+ Dupla</button>
+    <span id="teamsWarn" class="dim" style="font-size:.88rem"></span>
+  </div>
 </section>
 
 <section class="panel">
@@ -204,6 +207,9 @@ function draw(){
     <input value="${esc(q.lyrics||'')}" placeholder="${q.type==='musica'?'Continuação da letra':'—'}" data-k="clips.${i}.lyrics">
     <button class="btn r sm" data-del="clips.${i}">✕</button></div>`).join('');
   drawPlayerLinks();
+  const addB=$('addTeam'), tw=$('teamsWarn');
+  if(addB){ addB.disabled=C.teams.length>=2; addB.style.display=C.teams.length>=2?'none':''; }
+  if(tw){ tw.textContent=C.teams.length>2?'⚠ Este palco está otimizado para 2 duplas (remove as extras para o placar lateral ficar perfeito).':(C.teams.length===2?'✔ 2 duplas: Dupla 1 na Lateral Esq. · Dupla 2 na Lateral Dir.':'Adiciona 2 duplas.'); }
 }
 const setK=(k,v)=>{ const p=k.split('.'); let o=C; p.slice(0,-1).forEach(x=>o=o[x]); o[p[p.length-1]]=v; };
 document.addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k)return; dirty=true; let v=e.target.value;
@@ -215,13 +221,13 @@ document.addEventListener('click',e=>{
   const cp=e.target.closest('[data-copy]'); if(cp){ const u=cp.dataset.copy; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>flash('✔ Link copiado!')).catch(()=>{ prompt('Copia o link:',u); }); return; }
   const d=e.target.dataset.del; if(!d)return; dirty=true; const [a,i]=d.split('.'); C[a].splice(+i,1); draw();
 });
-$('addTeam').onclick=()=>{ if(C.teams.length>=6)return; dirty=true; const n=C.teams.length+1; C.teams.push({id:'t'+Date.now().toString(36),name:'Dupla '+n,color:COLORS[(n-1)%6],p1:'',p2:''}); G123.ensureTokens(C); draw(); };
+$('addTeam').onclick=()=>{ if(C.teams.length>=2)return; dirty=true; const n=C.teams.length+1; C.teams.push({id:'t'+Date.now().toString(36),name:'Dupla '+n,color:COLORS[(n-1)%6],p1:'',p2:''}); G123.ensureTokens(C); draw(); };
 $('addQ').onclick=()=>{ dirty=true; C.quiz.push({cat:'',q:'',a:'',t123:false}); draw(); };
 $('addS').onclick=()=>{ dirty=true; C.sudden.push({q:'',a:0}); draw(); };
 $('addW').onclick=()=>{ dirty=true; C.who.push({cat:'',name:''}); draw(); };
 $('addC').onclick=()=>{ dirty=true; C.clips.push({type:'som',answer:'',url:'',lyrics:''}); draw(); };
 $('rnd123').onclick=()=>{ dirty=true; C.quiz.forEach(q=>q.t123=false); [...C.quiz.keys()].sort(()=>Math.random()-.5).slice(0,3).forEach(i=>C.quiz[i].t123=true); draw(); };
-$('save').onclick=async()=>{ if(!C.teams.length){flash('Adiciona pelo menos 2 duplas.');return;} try{ lastSavedJson=JSON.stringify(C); await DB.set('config',C); dirty=false; pendingRemote=null; $('syncBanner').classList.add('hide'); flash('✔ Guardado na sala "'+DB.room+'"'); }catch(e){ flash('✘ Erro: '+e.message); alert('Não foi possível guardar: '+e.message+'\nVerifica as regras da Realtime Database.'); } };
+$('save').onclick=async()=>{ if(C.teams.length<1){flash('Adiciona as 2 duplas.');return;} if(C.teams.length>2&&!confirm('Tens mais de 2 duplas configuradas. O palco lateral mostra apenas as 2 primeiras. Guardar mesmo assim?'))return; try{ lastSavedJson=JSON.stringify(C); await DB.set('config',C); dirty=false; pendingRemote=null; $('syncBanner').classList.add('hide'); flash('✔ Guardado na sala "'+DB.room+'"'); }catch(e){ flash('✘ Erro: '+e.message); alert('Não foi possível guardar: '+e.message+'\nVerifica as regras da Realtime Database.'); } };
 $('ex').onclick=()=>{ if(confirm('Substituir tudo pelo exemplo?')){ dirty=true; C=norm(JSON.parse(JSON.stringify(EXAMPLE))); draw(); } };
 $('exp').onclick=()=>{ $('json').classList.remove('hide'); $('json').value=JSON.stringify(C,null,1); };
 $('imp').onclick=()=>{ $('json').classList.remove('hide'); $('applyJson').classList.remove('hide'); $('json').value=''; $('json').placeholder='Cola aqui o JSON…'; };

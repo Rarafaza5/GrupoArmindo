@@ -21,6 +21,10 @@
       "modo123": {
         ".validate": "newData.isBoolean()"
       },
+      "sponsors": {
+        "active": { ".validate": "newData.isBoolean()" },
+        "phase":  { ".validate": "newData.isString()" }
+      },
       "auto_cam": {
         ".validate": "newData.isBoolean()"
       },

@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Áudio VDO.Ninja · OBS — Armindo Awards '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07060a;
+      --surface: #121018;
+      --border: rgba(56, 189, 248, 0.25);
+      --gold: #e5b84b;
+      --gold-hi: #ffe799;
+      --green: #34d399;
+      --red: #f87171;
+      --cyan: #38bdf8;
+      --text: #f6f4ef;
+      --muted: rgba(246, 244, 239, 0.56);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 60% 35% at 50% -10%, rgba(56, 189, 248, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, sans-serif;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 34px; width: auto; display: block; }
+    .tag {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: #bae6fd;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid var(--border);
+    }
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+    .pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.38); }
+    .pill.ok .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .btn {
+      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #1b1824; color: var(--text);
+      font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--cyan); color: #e0f2fe; }
+    .btn.muted { background: rgba(248, 113, 113, 0.18); border-color: var(--red); color: #fecaca; }
+
+    .master-wrap {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 10px 14px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .master-lbl { font-size: 0.72rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .master-wrap input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .bus {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .bus.active { border-color: var(--cyan); box-shadow: 0 0 22px rgba(56, 189, 248, 0.16); }
+    .bus-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .bus-title { font-weight: 800; font-size: 0.96rem; }
+    .bus-badge {
+      font-size: 0.66rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); color: var(--muted);
+    }
+    .bus.active .bus-badge { background: var(--cyan); color: #051624; }
+    .bus-status { font-size: 0.82rem; color: var(--muted); min-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bus-ctrl { display: flex; align-items: center; gap: 10px; }
+    .bus-ctrl input[type="range"] { flex: 1; accent-color: var(--cyan); cursor: pointer; }
+    .bus-vol { font-size: 0.78rem; font-weight: 700; min-width: 36px; text-align: right; color: #bae6fd; }
+    .mini-mute {
+      padding: 4px 8px; border-radius: 7px; font-size: 0.74rem; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.16); background: #1a1724; color: var(--text); cursor: pointer;
+    }
+    .mini-mute.is-muted { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #fecaca; }
+    .p-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .p-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--muted);
+      cursor: pointer; transition: all 0.16s ease;
+    }
+    .p-chip.on { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.14); color: #d1fae5; }
+    .p-chip.muted { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.14); color: #fecaca; text-decoration: line-through; }
+
+    .log-panel {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .log-head {
+      font-size: 0.72rem; font-weight: 800; letter-spacing: 1.6px;
+      text-transform: uppercase; color: var(--cyan);
+    }
+    #log-list {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.76rem; color: rgba(246, 244, 239, 0.78);
+      display: flex; flex-direction: column; gap: 3px;
+      max-height: 180px; overflow-y: auto;
+    }
+    .hint { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    #media-bank {
+      position: fixed; left: -9999px; top: -9999px; width: 320px; height: 180px;
+      overflow: hidden; pointer-events: none; opacity: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img src="fundos/logo-armindo-awards.png" alt="armindo AWARDS">
+      <span class="tag">Áudio VDO.Ninja · OBS Studio</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btn-master-mute">🔇 Mutar Vozes</button>
+      <div class="pill" id="conn-pill"><span class="dot"></span><span id="conn-txt">A ligar…</span></div>
+    </div>
+  </header>
+
+  <div class="master-wrap">
+    <span class="master-lbl">Volume Geral Vozes (VDO.Ninja)</span>
+    <input type="range" id="vol-master" min="0" max="100" value="100" title="Volume Geral das Vozes">
+    <span class="bus-vol" id="lbl-master">100%</span>
+  </div>
+
+  <div class="grid">
+    <!-- Bus 1: Apresentador VDO.Ninja -->
+    <div class="bus" id="bus-host">
+      <div class="bus-head">
+        <span class="bus-title">🎙 Apresentador (VDO.Ninja)</span>
+        <span class="bus-badge" id="bdg-host">Off</span>
+      </div>
+      <div class="bus-status" id="st-host">armindo_cam_x7k29</div>
+      <div class="bus-ctrl">
+        <button class="mini-mute" id="mute-host" title="Mutar/Ativar Apresentador">🔊</button>
+        <input type="range" id="vol-host" min="0" max="100" value="100">
+        <span class="bus-vol" id="lbl-host">100%</span>
+      </div>
+    </div>
+
+    <!-- Bus 2: Discurso Vencedor VDO.Ninja -->
+    <div class="bus" id="bus-win">
+      <div class="bus-head">
+        <span class="bus-title">🎤 Vencedor (VDO.Ninja)</span>
+        <span class="bus-badge" id="bdg-win">Off</span>
+      </div>
+      <div class="bus-status" id="st-win">armindo_winner_w9m42</div>
+      <div class="bus-ctrl">
+        <button class="mini-mute" id="mute-win" title="Mutar/Ativar Vencedor">🔊</button>
+        <input type="range" id="vol-win" min="0" max="100" value="100">
+        <span class="bus-vol" id="lbl-win">100%</span>
+      </div>
+    </div>
+
+    <!-- Bus 3: Jogadores J1–J4 VDO.Ninja -->
+    <div class="bus" id="bus-players" style="grid-column: 1 / -1;">
+      <div class="bus-head">
+        <span class="bus-title">🎮 Jogadores J1–J4 (VDO.Ninja)</span>
+        <span class="bus-badge" id="bdg-players">Off</span>
+      </div>
+      <div class="bus-status" id="st-players">0/4 microfones ligados</div>
+      <div class="bus-ctrl">
+        <input type="range" id="vol-players" min="0" max="100" value="100">
+        <span class="bus-vol" id="lbl-players">100%</span>
+      </div>
+      <div class="p-chips" id="player-chips"></div>
+    </div>
+  </div>
+
+  <div class="log-panel">
+    <div class="log-head">Registo de Vozes VDO.Ninja (Tempo Real)</div>
+    <div id="log-list"><div>— A aguardar ligações VDO.Ninja…</div></div>
+  </div>
+
+  <div class="hint">
+    <b>Setup 2 Sliders no OBS Studio:</b><br>
+    • <b>Slider 1 (Vozes):</b> Browser Source → <code>audio-vdo.html</code> → ativa <b>Control audio via OBS</b> e desativa <b>Shutdown source when not visible</b>.<br>
+    • <b>Slider 2 (Evento):</b> Browser Source → <code>audio.html</code> (SFX 1-2-3, clips, sponsors e vídeos Awards) → ativa <b>Control audio via OBS</b>.<br>
+    Todas as 5 telas no Unreal Engine continuam 100% mudas (só vídeo).
+  </div>
+
+  <!-- Banco oculto de iframes VDO.Ninja só-áudio -->
+  <div id="media-bank">
+    <div id="aud-host-vdo"></div>
+    <div id="aud-win-vdo"></div>
+    <div id="aud-p1-vdo"></div>
+    <div id="aud-p2-vdo"></div>
+    <div id="aud-p3-vdo"></div>
+    <div id="aud-p4-vdo"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const FB_CFG = {
+      apiKey: "AIzaSyDtdvcsGJaHUW7X7hIGWXjp4paat82STKA",
+      authDomain: "armindo-news.firebaseapp.com",
+      databaseURL: "https://armindo-news-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "armindo-news",
+      storageBucket: "armindo-news.firebasestorage.app",
+      messagingSenderId: "907903605545",
+      appId: "1:907903605545:web:8d71781fb9a364efee7538",
+    };
+
+    const db = getDatabase(initializeApp(FB_CFG));
+    const qs = new URLSearchParams(location.search);
+    const ROOM = (qs.get('room') || 'sala1').toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'sala1';
+    const arr = x => !x ? [] : (Array.isArray(x) ? x.filter(Boolean) : Object.values(x));
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ─── LOG VISUAL ─── */
+    const logList = document.getElementById('log-list');
+    const logs = [];
+    function logEvt(tag, msg) {
+      const ts = new Date().toLocaleTimeString('pt-PT', { hour12: false });
+      logs.unshift(`${ts} · [${tag}] ${msg}`);
+      if (logs.length > 12) logs.pop();
+      logList.innerHTML = logs.map(l => `<div>${esc(l)}</div>`).join('');
+    }
+
+    /* ─── VOLUMES & MUTE (persistidos em localStorage) ─── */
+    const VOL_KEY = 'armindo_obs_vdo_vols_v1';
+    let vols = { master: 100, host: 100, win: 100, players: 100, muted: false };
+    try { Object.assign(vols, JSON.parse(localStorage.getItem(VOL_KEY) || '{}')); } catch (e) {}
+    function saveVols() { try { localStorage.setItem(VOL_KEY, JSON.stringify(vols)); } catch (e) {} }
+    function effVol(bus) { return vols.muted ? 0 : (vols.master / 100) * ((vols[bus] != null ? vols[bus] : 100) / 100); }
+
+    let hostLocalMute = false;
+    let winLocalMute = false;
+    let pLocalMute = { p1: false, p2: false, p3: false, p4: false };
+
+    const volMaster   = document.getElementById('vol-master');
+    const volHost     = document.getElementById('vol-host');
+    const volWin      = document.getElementById('vol-win');
+    const volPlayers  = document.getElementById('vol-players');
+    const btnMute     = document.getElementById('btn-master-mute');
+    const btnMuteHost = document.getElementById('mute-host');
+    const btnMuteWin  = document.getElementById('mute-win');
+
+    const PLAYER_VDO = [
+      { key: 'p1', id: 'armindo_jog1_p1k26', slotId: 'aud-p1-vdo' },
+      { key: 'p2', id: 'armindo_jog2_p2k26', slotId: 'aud-p2-vdo' },
+      { key: 'p3', id: 'armindo_jog3_p3k26', slotId: 'aud-p3-vdo' },
+      { key: 'p4', id: 'armindo_jog4_p4k26', slotId: 'aud-p4-vdo' },
+    ];
+    const hostSlot = document.getElementById('aud-host-vdo');
+    const winSlot  = document.getElementById('aud-win-vdo');
+
+    let C = {};
+    let hostCamOn = false;
+    let winCamOn = false;
+    let pCams = { ativo: false, p1: true, p2: true, p3: true, p4: true };
+
+    function applyVdoVolume(slotEl, busKey, localMuted) {
+      const ifr = slotEl && slotEl.querySelector('iframe');
+      if (!ifr || !ifr.contentWindow) return;
+      const muted = vols.muted || !!localMuted || effVol(busKey) <= 0;
+      const v = muted ? 0 : effVol(busKey);
+      try { ifr.contentWindow.postMessage({ volume: v, mute: muted }, '*'); } catch (e) {}
+    }
+
+    function applyAllVolumes() {
+      applyVdoVolume(hostSlot, 'host', hostLocalMute);
+      applyVdoVolume(winSlot, 'win', winLocalMute);
+      PLAYER_VDO.forEach(p => applyVdoVolume(document.getElementById(p.slotId), 'players', pLocalMute[p.key]));
+    }
+
+    function syncVolUI() {
+      volMaster.value  = vols.master;  document.getElementById('lbl-master').textContent  = vols.master + '%';
+      volHost.value    = vols.host;    document.getElementById('lbl-host').textContent    = vols.host + '%';
+      volWin.value     = vols.win;     document.getElementById('lbl-win').textContent     = vols.win + '%';
+      volPlayers.value = vols.players; document.getElementById('lbl-players').textContent = vols.players + '%';
+      btnMute.classList.toggle('muted', vols.muted);
+      btnMute.textContent = vols.muted ? '🔊 Ativar Vozes' : '🔇 Mutar Vozes';
+      btnMuteHost.classList.toggle('is-muted', hostLocalMute);
+      btnMuteHost.textContent = hostLocalMute ? '🔇' : '🔊';
+      btnMuteWin.classList.toggle('is-muted', winLocalMute);
+      btnMuteWin.textContent = winLocalMute ? '🔇' : '🔊';
+      applyAllVolumes();
+    }
+
+    volMaster.addEventListener('input',   () => { vols.master  = Number(volMaster.value);  saveVols(); syncVolUI(); });
+    volHost.addEventListener('input',     () => { vols.host    = Number(volHost.value);    saveVols(); syncVolUI(); });
+    volWin.addEventListener('input',      () => { vols.win     = Number(volWin.value);     saveVols(); syncVolUI(); });
+    volPlayers.addEventListener('input',  () => { vols.players = Number(volPlayers.value); saveVols(); syncVolUI(); });
+    btnMute.addEventListener('click',     () => { vols.muted   = !vols.muted;              saveVols(); syncVolUI(); });
+    btnMuteHost.addEventListener('click', () => { hostLocalMute = !hostLocalMute; syncVolUI(); });
+    btnMuteWin.addEventListener('click',  () => { winLocalMute  = !winLocalMute;  syncVolUI(); });
+
+    function syncVdoSlot(slotEl, streamId, shouldBeOn, busKey, label, localMuted) {
+      if (!slotEl) return;
+      if (shouldBeOn && !slotEl.firstChild) {
+        const ifr = document.createElement('iframe');
+        ifr.src = `https://vdo.ninja/?view=${streamId}&cleanoutput&codec=vp8&novideo`;
+        ifr.allow = 'autoplay';
+        ifr.addEventListener('load', () => {
+          applyVdoVolume(slotEl, busKey, localMuted);
+          setTimeout(() => applyVdoVolume(slotEl, busKey, localMuted), 1200);
+        });
+        slotEl.appendChild(ifr);
+        logEvt(label, `Áudio VDO.Ninja ligado (${streamId})`);
+      } else if (!shouldBeOn && slotEl.firstChild) {
+        slotEl.innerHTML = '';
+        logEvt(label, 'Áudio VDO.Ninja desligado');
+      } else if (shouldBeOn) {
+        applyVdoVolume(slotEl, busKey, localMuted);
+      }
+    }
+
+    function getPlayerLabel(idx) {
+      const teams = arr(C.teams);
+      const singleMode = teams.length >= 3 && teams.every(t => !String(t.p2 || '').trim());
+      const t = singleMode ? teams[idx] : teams[Math.floor(idx / 2)];
+      const pIdx = singleMode ? 0 : (idx % 2);
+      const pName = t && t[pIdx === 0 ? 'p1' : 'p2'];
+      return pName ? `J${idx + 1} · ${pName}` : `J${idx + 1}`;
+    }
+
+    function renderPlayerChips() {
+      const box = document.getElementById('player-chips');
+      box.innerHTML = PLAYER_VDO.map((p, idx) => {
+        const on = pCams.ativo === true && pCams[p.key] !== false;
+        const m = !!pLocalMute[p.key];
+        const cls = m ? 'muted' : (on ? 'on' : '');
+        return `<button type="button" class="p-chip ${cls}" data-pmute="${p.key}" title="Mutar/Ativar ${esc(getPlayerLabel(idx))}">
+          ${m ? '🔇' : (on ? '●' : '○')} ${esc(getPlayerLabel(idx))}
+        </button>`;
+      }).join('');
+      box.querySelectorAll('[data-pmute]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.pmute;
+          pLocalMute[k] = !pLocalMute[k];
+          const p = PLAYER_VDO.find(x => x.key === k);
+          if (p) applyVdoVolume(document.getElementById(p.slotId), 'players', pLocalMute[k]);
+          renderPlayerChips();
+        });
+      });
+    }
+
+    function updateBusUI() {
+      document.getElementById('bus-host').classList.toggle('active', hostCamOn);
+      document.getElementById('bdg-host').textContent = hostCamOn ? 'NO AR' : 'Off';
+
+      document.getElementById('bus-win').classList.toggle('active', winCamOn);
+      document.getElementById('bdg-win').textContent = winCamOn ? 'NO AR' : 'Off';
+
+      const pOnCount = pCams.ativo === true ? PLAYER_VDO.filter(p => pCams[p.key] !== false).length : 0;
+      document.getElementById('bus-players').classList.toggle('active', pOnCount > 0);
+      document.getElementById('bdg-players').textContent = pOnCount > 0 ? `${pOnCount}/4 NO AR` : 'Off';
+      document.getElementById('st-players').textContent = `${pOnCount}/4 microfones ligados`;
+    }
+
+    function applyAllVdoAudio() {
+      syncVdoSlot(hostSlot, 'armindo_cam_x7k29', hostCamOn, 'host', 'APRESENTADOR', hostLocalMute);
+      syncVdoSlot(winSlot, 'armindo_winner_w9m42', winCamOn, 'win', 'VENCEDOR', winLocalMute);
+      PLAYER_VDO.forEach((p, idx) => {
+        const on = pCams.ativo === true && pCams[p.key] !== false;
+        syncVdoSlot(document.getElementById(p.slotId), p.id, on, 'players', `J${idx + 1}`, pLocalMute[p.key]);
+      });
+      renderPlayerChips();
+      updateBusUI();
+    }
+
+    /* ─── FIREBASE LISTENERS ─── */
+    onValue(ref(db, '.info/connected'), s => {
+      const ok = s.val() === true;
+      document.getElementById('conn-pill').classList.toggle('ok', ok);
+      document.getElementById('conn-txt').textContent = ok ? 'Ligado · OBS Vozes' : 'Sem ligação';
+    });
+    onValue(ref(db, `rooms/${ROOM}/config`), s => {
+      C = s.val() || {};
+      renderPlayerChips();
+    });
+    onValue(ref(db, 'telas/camera'), s => {
+      hostCamOn = s.val() === true;
+      applyAllVdoAudio();
+    });
+    onValue(ref(db, 'telas/camera_winner'), s => {
+      winCamOn = s.val() === true;
+      applyAllVdoAudio();
+    });
+    onValue(ref(db, 'telas/cameras_jogadores'), s => {
+      const val = s.val() || {};
+      pCams = {
+        ativo: val.ativo === true,
+        p1: val.p1 !== false,
+        p2: val.p2 !== false,
+        p3: val.p3 !== false,
+        p4: val.p4 !== false,
+      };
+      applyAllVdoAudio();
+    });
+
+    syncVolUI();
+    renderPlayerChips();
+    updateBusUI();
+  </script>
+</body>
+</html>

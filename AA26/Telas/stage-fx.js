@@ -87,6 +87,7 @@
     const now = () => Date.now() + serverOffset;
 
     let modo123 = false;
+    let sponsorsPhase = 'idle'; // 'idle' | 'intro' | 'playlist' | 'interval'
     let awardsPhase = 'idle';
     let s123Teams = [];
     let lastAwardsSig = '';
@@ -478,6 +479,20 @@
       }
     });
 
+    onValue(ref(db, 'telas/sponsors'), snap => {
+      const sp = snap.val() || {};
+      sponsorsPhase = (sp.active === true && sp.phase) ? sp.phase : 'idle';
+      if (sponsorsPhase === 'intro' || sponsorsPhase === 'playlist') {
+        waves.length = 0;
+        ribbons.length = 0;
+        rings.length = 0;
+        flashes.length = 0;
+        fountainBursts.length = 0;
+        particles.length = 0;
+        confettiUntil = 0;
+      }
+    });
+
     onValue(ref(db, 'rooms/sala1/config'), snap => {
       const cfg = snap.val() || {};
       const raw = cfg.teams;
@@ -568,8 +583,19 @@
       let bloomRgb = GOLD_COLOR;
       let bloomAlpha = 0;
 
+      // Sponsors Intro / Playlist: telas laterais 100% apagadas e central sem distrações
+      if (sponsorsPhase === 'intro' || sponsorsPhase === 'playlist') {
+        if (dimmerEl && bloomEl) {
+          dimmerEl.style.opacity = '0';
+          bloomEl.style.opacity = '0';
+          currentDim = 0;
+        }
+        requestAnimationFrame(loop);
+        return;
+      }
+
       // 1) Pó luminoso ambiente muito subtil
-      const ambMult = (!modo123 && awardsPhase === 'idle') ? 0.55 : 1.0;
+      const ambMult = sponsorsPhase === 'interval' ? 0.45 : ((!modo123 && awardsPhase === 'idle') ? 0.55 : 1.0);
       for (const pt of ambient) {
         pt.y -= pt.vy;
         pt.x += pt.vx + Math.sin(t * 0.00045 + pt.p) * 0.00004;
@@ -585,7 +611,7 @@
       }
 
       // 2) Emoção de estado: batimento lub-dub em suspense (outro) ou respiração subtil
-      if (!modo123 && awardsPhase === 'outro') {
+      if (sponsorsPhase === 'idle' && !modo123 && awardsPhase === 'outro') {
         const delayMs = (0.5 - Math.abs(screenCenter - 0.5)) * 380;
         const phase = ((t - delayMs) % 2200 + 2200) % 2200;
         const lub = Math.exp(-Math.pow((phase - 140) / 85, 2));
@@ -596,11 +622,11 @@
           bloomAlpha = Math.max(bloomAlpha, beat * 0.46);
           lightFlare = Math.max(lightFlare, beat * 0.34);
         }
-      } else if (!modo123 && awardsPhase === 'winner') {
+      } else if (sponsorsPhase === 'idle' && !modo123 && awardsPhase === 'winner') {
         const glow = 0.28 + 0.14 * Math.sin(t * 0.003);
         bloomRgb = [255, 218, 108];
         bloomAlpha = Math.max(bloomAlpha, glow);
-      } else if (modo123 && activeBuzzColor) {
+      } else if (sponsorsPhase === 'idle' && modo123 && activeBuzzColor) {
         const pulse = 0.42 + 0.2 * Math.sin(t * 0.011);
         bloomRgb = activeBuzzColor;
         bloomAlpha = Math.max(bloomAlpha, pulse);
@@ -741,7 +767,7 @@
       // 10) Atualiza dimmer teatral e bloom unificado nos 4 ecrãs periféricos
       if (dimmerEl && bloomEl) {
         let targetDim = 0;
-        if (!modo123) {
+        if (!modo123 && sponsorsPhase === 'idle') {
           if (awardsPhase === 'outro') targetDim = 0.78;
           else if (awardsPhase === 'intro' || awardsPhase === 'nominee' || awardsPhase === 'all') targetDim = 0.54;
           else targetDim = 0;

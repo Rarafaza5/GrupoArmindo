@@ -741,6 +741,8 @@
     .st-screen.wide { aspect-ratio: 16 / 9; }
     .st-col.is-win .st-screen { border-color: rgba(245,213,118,0.65); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(245,213,118,0.28); }
     .st-col.is-123 .st-screen { border-color: rgba(53,224,255,0.55); box-shadow: 0 6px 18px rgba(0,0,0,0.7), 0 0 16px rgba(53,224,255,0.2); }
+    .st-col.is-sp .st-screen  { border-color: rgba(229,184,75,0.72); box-shadow: 0 8px 22px rgba(0,0,0,0.85), 0 0 18px rgba(229,184,75,0.22); }
+    .st-col.is-off .st-screen { border-color: rgba(255,255,255,0.06); box-shadow: none; }
 
     .st-bg {
       position: absolute; inset: 0;
@@ -883,6 +885,41 @@
     .mv-123-plate.out { opacity: 0.42; filter: grayscale(1); }
     .mv-123-plate .sc { background: #0a0a14; color: #ffb000; padding: 0 3px; border-radius: 2px; }
     .mv-123-plate .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mv-123-solo {
+      position: relative; width: 92%;
+      padding: 14% 7% 10%;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fff 0 24%, color-mix(in srgb, var(--tc, #35c8ff) 64%, #fff) 24%, var(--tc, #35c8ff));
+      border: 2px solid #fff;
+      box-shadow: 0 4px 0 rgba(0,0,60,0.55), 0 0 14px color-mix(in srgb, var(--tc, #35c8ff) 50%, transparent);
+      display: flex; flex-direction: column; align-items: center; gap: 6%;
+      text-align: center;
+    }
+    .mv-123-solo.hot { box-shadow: 0 4px 0 rgba(0,0,60,0.55), 0 0 0 2px #ffd93b, 0 0 18px var(--tc, #35c8ff); }
+    .mv-123-solo.out { filter: grayscale(1) brightness(0.68); opacity: 0.58; }
+    .mv-123-solo .cr {
+      position: absolute; left: 50%; top: -12px; transform: translateX(-50%);
+      font-size: clamp(0.62rem, 18cqw, 0.95rem); line-height: 1;
+      filter: drop-shadow(0 0 6px #ffb400);
+    }
+    .mv-123-solo .nm {
+      font-family: 'Lilita One', sans-serif; color: #10124a;
+      font-size: clamp(0.32rem, 11cqw, 0.62rem); line-height: 1.08;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mv-123-solo .sc {
+      width: 92%; padding: 6% 4%; border-radius: 6px;
+      background: #0a0a14; border: 1.5px solid #555;
+      font-family: 'Lilita One', sans-serif; color: #ffb000;
+      font-size: clamp(0.9rem, 32cqw, 1.85rem); line-height: 1;
+      text-shadow: 0 0 10px #ff8a00;
+    }
+    .mv-123-solo .st {
+      font-family: 'Lilita One', sans-serif;
+      font-size: clamp(0.24rem, 7cqw, 0.42rem);
+      color: #4a3000; background: #ffe86a; border: 1px solid #fff;
+      border-radius: 99px; padding: 1px 5px;
+    }
     .mv-123-qcard {
       background: linear-gradient(#fff,#e2ebff); color: #10198a;
       border: 2px solid #ff8fd0; border-radius: 8px;
@@ -1057,6 +1094,186 @@
       55%  { height: 48%; opacity: 0.9; }
       100% { height: 12%; opacity: 0; }
     }
+
+    /* ─── SPONSORS & INTERVALO (BOTÃO + MODAL + MULTIVIEW) ─── */
+    .sponsors-group { display: inline-flex; align-items: center; gap: 6px; }
+    #sponsors-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--surface); border: 1.5px solid rgba(229,184,75,0.42);
+      color: var(--gold-hi); font-size: 0.86rem; font-weight: 800;
+      transition: all 0.2s ease;
+    }
+    #sponsors-btn:hover:not(:disabled) { border-color: var(--gold-hi); background: rgba(229,184,75,0.14); transform: translateY(-1px); }
+    #sponsors-btn.active {
+      background: linear-gradient(135deg, #b88424, #e5b84b);
+      border-color: #fff3c7; color: #161004;
+      box-shadow: 0 0 22px rgba(229,184,75,0.42);
+    }
+    #sponsors-cfg-btn {
+      padding: 8px 11px; border-radius: 11px;
+      background: var(--surface); border: 1.5px solid rgba(255,255,255,0.16);
+      font-size: 0.85rem; color: var(--muted); transition: all 0.2s ease;
+    }
+    #sponsors-cfg-btn:hover { border-color: var(--gold-hi); color: var(--gold-hi); }
+
+    .sp-live-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(229,184,75,0.08); border: 1px solid rgba(229,184,75,0.32);
+    }
+    .sp-live-state {
+      display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.9rem; color: var(--gold-hi);
+    }
+    .sp-phase-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sp-grid-2 { display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
+    @media (max-width: 600px) { .sp-grid-2 { grid-template-columns: 1fr; } }
+    .sp-pl-list { display: flex; flex-direction: column; gap: 8px; }
+    .sp-pl-row {
+      display: grid; grid-template-columns: 28px 1fr 1.35fr auto; gap: 8px; align-items: center;
+      padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .sp-pl-row.playing { border-color: var(--gold); background: rgba(229,184,75,0.14); }
+    @media (max-width: 720px) { .sp-pl-row { grid-template-columns: 28px 1fr; } }
+    .sp-pl-num {
+      width: 26px; height: 26px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.08); font-size: 0.78rem; font-weight: 800; color: var(--muted);
+    }
+    .sp-pl-row.playing .sp-pl-num { background: var(--gold); color: #140e04; }
+    .sp-pl-row input {
+      width: 100%; padding: 7px 10px; border-radius: 8px;
+      background: #0c0b10; border: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.84rem;
+    }
+    .sp-pl-row input:focus { outline: none; border-color: var(--gold); }
+    .sp-hint { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+
+    .mv-off {
+      position: absolute; inset: 0; background: #000000;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(0.24rem, 6cqw, 0.44rem); font-weight: 800;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: rgba(255,255,255,0.26);
+    }
+    .mv-sp-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; background: #000; display: block;
+    }
+    .mv-sp-loop {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 46% 42% at 50% -6%, rgba(218,165,65,0.32) 0%, transparent 72%),
+        radial-gradient(ellipse 75% 20% at 50% 102%, rgba(196,145,55,0.18) 0%, transparent 72%),
+        #020201;
+      display: flex; align-items: center; justify-content: center;
+      padding: 5% 6.5%;
+    }
+    .mv-sp-loop.plain { background: #000; padding: 0; }
+    .mv-sp-rail {
+      position: absolute; top: 5%; bottom: 5%; width: 1px;
+      background: linear-gradient(180deg, rgba(212,175,55,0.15), rgba(212,175,55,0.72) 50%, rgba(212,175,55,0.15));
+      pointer-events: none;
+    }
+    .mv-sp-rail.l { left: 2.6%; }
+    .mv-sp-rail.r { right: 2.6%; }
+    .mv-sp-rail::before, .mv-sp-rail::after {
+      content: '✦'; position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: clamp(0.24rem, 1.5cqw, 0.45rem); color: #e8c76a; line-height: 1;
+    }
+    .mv-sp-rail.l::before { top: -3px; }
+    .mv-sp-rail.l::after  { content: '•'; bottom: -2px; }
+    .mv-sp-rail.r::before { content: '•'; top: -2px; }
+    .mv-sp-rail.r::after  { bottom: -3px; }
+    .mv-sp-loop-box {
+      position: relative; width: 100%; height: 100%;
+      border-radius: 5px; overflow: hidden;
+      border: 1.5px solid rgba(218,175,65,0.48); background: #0a0908;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 22px rgba(212,165,55,0.16), 0 8px 22px rgba(0,0,0,0.85);
+    }
+    .mv-sp-loop.plain .mv-sp-loop-box { border: 0; border-radius: 0; box-shadow: none; background: #000; }
+    .mv-sp-loop-box video,
+    .mv-sp-loop-box img.mv-sp-thumb {
+      width: 100%; height: 100%; object-fit: cover; display: block; background: #000;
+    }
+    .mv-sp-loop.plain .mv-sp-loop-box video { object-fit: contain; }
+    .mv-sp-vid-fb {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; text-align: center; padding: 6px;
+      background: #141312;
+      color: rgba(229,184,75,0.86);
+    }
+    .mv-sp-vid-fb b {
+      font-family: 'Montserrat', sans-serif; font-weight: 300;
+      font-size: clamp(0.46rem, 4.6cqw, 1.05rem); letter-spacing: 0.24em; text-transform: uppercase;
+    }
+    .mv-sp-vid-fb small {
+      font-size: clamp(0.26rem, 1.8cqw, 0.44rem); color: rgba(255,255,255,0.48);
+      max-width: 92%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mv-sp-tag {
+      position: absolute; right: 4px; bottom: 4px; z-index: 3;
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(5,4,3,0.78); border: 1px solid rgba(229,184,75,0.45);
+      font-size: clamp(0.24rem, 1.7cqw, 0.42rem); font-weight: 800;
+      color: #ffe799; letter-spacing: 0.08em; text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    /* Mini preview 5 ecrãs dentro do modal de Sponsors */
+    .sp-pv-card {
+      background: #060508;
+      border: 1px solid rgba(229,184,75,0.28);
+      border-radius: 14px;
+      padding: 10px 12px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sp-pv-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sp-pv-title {
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--gold);
+    }
+    .sp-pv-tabs {
+      display: inline-flex; gap: 4px; background: rgba(255,255,255,0.05);
+      padding: 3px; border-radius: 9px;
+    }
+    .sp-pv-tab {
+      padding: 4px 10px; border-radius: 7px; border: 0;
+      background: transparent; color: var(--muted);
+      font-size: 0.72rem; font-weight: 800; transition: all 0.16s ease;
+    }
+    .sp-pv-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .sp-pv-tab.active { background: var(--gold); color: #161004; }
+    .sp-pv-bay {
+      display: grid;
+      grid-template-columns: 0.432fr 0.432fr 1.778fr 0.432fr 0.432fr;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(229,184,75,0.08), #020203 75%);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+    .sp-pv-scr {
+      position: relative; width: 100%; overflow: hidden; border-radius: 5px;
+      background: #000; border: 1px solid rgba(255,255,255,0.14);
+      container-type: inline-size;
+    }
+    .sp-pv-scr.vert { aspect-ratio: 1080 / 2500; }
+    .sp-pv-scr.wide { aspect-ratio: 16 / 9; }
+    .sp-pv-scr.sp-on { border-color: rgba(229,184,75,0.72); box-shadow: 0 0 12px rgba(229,184,75,0.22); }
+    .sp-pv-scr.sp-off { border-color: rgba(255,255,255,0.05); }
+    #btn-preview-sponsors.active {
+      border-color: var(--gold-hi); background: rgba(229,184,75,0.2); color: var(--gold-hi);
+    }
+    .sp-pl-row {
+      grid-template-columns: 28px 1fr 1.25fr auto;
+    }
   </style>
 </head>
 <body>
@@ -1072,6 +1289,12 @@
           <span>🎲 Jogar 1-2-3</span>
         </button>
         <button id="prep123-btn" title="Preparar / Configurar o 1-2-3 antes de ir para o ar">⚙</button>
+      </div>
+      <div class="sponsors-group">
+        <button id="sponsors-btn" title="Ativar ou sair do modo Sponsors &amp; Intervalo">
+          <span>📺 Sponsors</span>
+        </button>
+        <button id="sponsors-cfg-btn" title="Gerir playlist de vídeos, sponsors e intervalo.mp4">⚙</button>
       </div>
       <button id="cam-btn" disabled title="Atalho: tecla C">
         <span class="cam-dot"></span>
@@ -1099,6 +1322,7 @@
       </div>
       <div class="stage-deck-right">
         <div id="stage-cams-summary"></div>
+        <button type="button" class="btn btn-sm" id="btn-preview-sponsors" title="Pré-visualizar os Sponsors nas 5 telas sem pôr no ar" style="padding:4px 10px; font-size:0.74rem;">👁 Ver Sponsors</button>
         <button type="button" class="btn btn-sm" id="btn-toggle-stage" style="padding:4px 10px; font-size:0.74rem;">▾ Minimizar</button>
       </div>
     </div>
@@ -1248,6 +1472,14 @@
         <button type="button" class="btn btn-sm" id="btn-open-pcams-main" style="align-self:flex-start;">
           🎮 4 Links VDO.Ninja dos Jogadores (Sub-Laterais)
         </button>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <a class="vdo-link" style="color:var(--green);" href="audio.html" target="_blank">
+            🔊 Áudio Evento — OBS (1-2-3, Sponsors &amp; Vídeos) ↗
+          </a>
+          <a class="vdo-link" style="color:var(--cyan);" href="audio-vdo.html" target="_blank">
+            🎙 Áudio Vozes — OBS (VDO.Ninja: Apres., Venc. &amp; Jogadores) ↗
+          </a>
+        </div>
       </div>
     </section>
   </main>
@@ -1334,8 +1566,99 @@
     </div>
   </div>
 
+  <!-- MODAL SPONSORS & INTERVALO -->
+  <div class="modal-backdrop" id="sponsors-modal">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:780px;">
+      <div class="modal-head">
+        <h2>📺 Sponsors &amp; Intervalo</h2>
+        <button class="btn btn-icon" id="btn-sp-close" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <!-- Preview em tempo real dos 5 ecrãs (não interfere com o palco ao vivo) -->
+        <div class="sp-pv-card">
+          <div class="sp-pv-head">
+            <span class="sp-pv-title" id="sp-pv-label">👁 Pré-Visualização do Palco (Local · Não está no ar)</span>
+            <div class="sp-pv-tabs">
+              <button type="button" class="sp-pv-tab" data-sp-pv="intro">Intro</button>
+              <button type="button" class="sp-pv-tab" data-sp-pv="playlist">Playlist</button>
+              <button type="button" class="sp-pv-tab active" data-sp-pv="interval">Intervalo</button>
+            </div>
+          </div>
+          <div class="sp-pv-bay">
+            <div class="sp-pv-scr vert" id="sp-pv-sub-esq"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-lat-esq"></div>
+            <div class="sp-pv-scr wide" id="sp-pv-central"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-lat-dir"></div>
+            <div class="sp-pv-scr vert" id="sp-pv-sub-dir"></div>
+          </div>
+        </div>
+
+        <div class="sp-live-bar">
+          <div class="sp-live-state" id="sp-status-text">Estado: Desligado</div>
+          <div class="sp-phase-btns">
+            <button type="button" class="btn btn-gold btn-sm" id="btn-sp-start">▶ Iniciar Sequência</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-intro">Intro</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-play">Playlist</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-phase-int">Intervalo</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-sp-stop">⏹ Sair</button>
+          </div>
+        </div>
+
+        <div class="sp-phase-btns" style="align-items:center; justify-content:space-between;">
+          <div class="sp-phase-btns">
+            <button type="button" class="btn btn-sm" id="btn-sp-prev">⏮ Anterior</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-pause">⏸ Pausa</button>
+            <button type="button" class="btn btn-sm" id="btn-sp-next">⏭ Próximo</button>
+          </div>
+          <div class="sp-phase-btns">
+            <label class="check-label" style="font-size:0.8rem;">
+              <input type="checkbox" id="sp-chk-muted"> Mutar playlist
+            </label>
+            <label class="check-label" style="font-size:0.8rem;">
+              <input type="checkbox" id="sp-chk-loop-muted" checked> Mutar intervalo.mp4
+            </label>
+          </div>
+        </div>
+
+        <div class="sp-grid-2">
+          <div class="field">
+            <label>Duração Intro (seg.)</label>
+            <input type="number" id="sp-intro-sec" min="1" max="60" value="5">
+          </div>
+          <div class="field">
+            <label>Vídeo de Intervalo em Loop</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="sp-loop-url" placeholder="intervalo.mp4" style="flex:1;">
+              <button type="button" class="btn btn-sm" id="btn-sp-pick-loop" title="Escolher ficheiro de vídeo">📁</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+            <label style="margin:0;">Playlist de Vídeos dos Patrocinadores (ordem automática)</label>
+            <button type="button" class="btn btn-sm" id="btn-sp-add">+ Adicionar vídeo</button>
+          </div>
+          <div class="sp-pl-list" id="sp-playlist-editor"></div>
+          <div class="sp-hint" style="margin-top:8px;">
+            Fluxo automático: <b>Intro</b> (<code>sponsors/7.png</code>, laterais desligadas) → <b>Playlist</b> (vídeos um a seguir ao outro, laterais desligadas) → <b>Intervalo</b> (loop de <code>intervalo.mp4</code> + Joca News, Ovelhas Coloridas, Verdade Jovem e Servidor das Andorinhas nas 4 laterais).<br>
+            Coloca os MP4 na pasta <code>Telas/sponsors/</code> (ex.: <code>sponsors/video1.mp4</code>) e o <code>intervalo.mp4</code> em <code>Telas/</code> (ou <code>Telas/sponsors/</code>), ou cola um link direto / YouTube.
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:0.78rem; color:var(--muted);">Alterações sincronizadas em tempo real</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" type="button" id="btn-sp-cancel">Fechar</button>
+          <button class="btn btn-gold btn-sm" type="button" id="btn-sp-save">💾 Guardar Playlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Input oculto para escolher foto do PC -->
   <input type="file" id="photo-picker" accept="image/*" style="display:none;">
+  <input type="file" id="sp-file-picker" accept="video/*" style="display:none;">
   <div class="toast" id="toast"></div>
 
   <script type="module">
@@ -1360,6 +1683,7 @@
     const opsRef       = ref(db, 'telas/operadores');
     const palcoFxRef   = ref(db, 'telas/palco_fx');
     const modo123Ref   = ref(db, 'telas/modo123');
+    const sponsorsRef  = ref(db, 'telas/sponsors');
     const catsRef      = ref(db, 'awards/categories');
     const liveRef      = ref(db, 'awards/live');
     const OP_ID        = 'op_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
@@ -1383,6 +1707,16 @@
     let s123Cfg         = {};
     let s123Game        = {};
     let modo123         = false;
+    let sponsorsState   = { active: false, phase: 'idle', introDuration: 5, videoIndex: 0, playing: true, loopUrl: 'intervalo.mp4', muted: false, loopMuted: true, playlist: [] };
+    let spDraftPlaylist = [];
+    let spIntroTimer    = null;
+    let spPickTarget    = null; // 'loop' | number
+    let spModalDirty    = false;
+    let spPreviewPhase  = null; // null | 'intro' | 'playlist' | 'interval' (preview local no stage-deck)
+    let spModalPvPhase  = 'interval'; // fase selecionada na mini-preview do modal
+    let spModalPvIdx    = 0;
+    let mvSpCentralKey  = '';
+    let modalSpCenKey   = '';
     let prep123Open     = false;
     let activeTab123    = 'cmd';
     let categories      = [];
@@ -1393,6 +1727,17 @@
 
     const mode123Btn    = document.getElementById('mode123-btn');
     const prep123Btn    = document.getElementById('prep123-btn');
+    const sponsorsBtn   = document.getElementById('sponsors-btn');
+    const sponsorsCfgB  = document.getElementById('sponsors-cfg-btn');
+    const spModal       = document.getElementById('sponsors-modal');
+    const spStatusText  = document.getElementById('sp-status-text');
+    const spIntroInput  = document.getElementById('sp-intro-sec');
+    const spLoopInput   = document.getElementById('sp-loop-url');
+    const spChkMuted    = document.getElementById('sp-chk-muted');
+    const spChkLoopMut  = document.getElementById('sp-chk-loop-muted');
+    const spPlEditor    = document.getElementById('sp-playlist-editor');
+    const spFilePicker  = document.getElementById('sp-file-picker');
+    const btnPvSponsors = document.getElementById('btn-preview-sponsors');
     const workspace123  = document.getElementById('workspace-123');
     const ws123Bar      = document.getElementById('ws123-bar');
     const ws123Text     = document.getElementById('ws123-status-text');
@@ -1552,6 +1897,489 @@
       renderStagePreview();
     });
 
+    function normalizeSpList(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw.filter(Boolean) : Object.values(raw);
+      return arr.map((item, i) => ({
+        id: item.id || ('sp_' + i),
+        name: String(item.name || ''),
+        url: String(item.url || '')
+      }));
+    }
+
+    function isSponsorsActive() {
+      return sponsorsState.active === true && sponsorsState.phase && sponsorsState.phase !== 'idle';
+    }
+
+    onValue(sponsorsRef, snap => {
+      const val = snap.val() || {};
+      sponsorsState = {
+        active: val.active === true,
+        phase: val.phase || 'idle',
+        introDuration: Math.max(1, Math.min(60, Number(val.introDuration) || 5)),
+        videoIndex: Number(val.videoIndex) || 0,
+        playing: val.playing !== false,
+        loopUrl: (val.loopUrl != null && String(val.loopUrl).trim()) ? String(val.loopUrl).trim() : 'intervalo.mp4',
+        muted: val.muted === true,
+        loopMuted: val.loopMuted !== false,
+        playlist: normalizeSpList(val.playlist),
+        startedAt: val.startedAt || 0,
+        updatedAt: val.updatedAt || 0
+      };
+      if (!spModal.classList.contains('open') || !spModalDirty) {
+        spIntroInput.value = sponsorsState.introDuration;
+        spLoopInput.value  = sponsorsState.loopUrl;
+        spChkMuted.checked = sponsorsState.muted;
+        spChkLoopMut.checked = sponsorsState.loopMuted;
+        spDraftPlaylist = sponsorsState.playlist.map(x => ({ ...x }));
+        if (spModal.classList.contains('open')) renderSpPlaylistEditor();
+      }
+      if (isSponsorsActive()) spPreviewPhase = null;
+      scheduleSpIntroAdvance();
+      updateSponsorsUI();
+      renderSpModalPreview();
+      renderStagePreview();
+    });
+
+    function scheduleSpIntroAdvance() {
+      clearTimeout(spIntroTimer);
+      spIntroTimer = null;
+      if (!(sponsorsState.active === true && sponsorsState.phase === 'intro')) return;
+      const durMs = (sponsorsState.introDuration || 5) * 1000;
+      const started = sponsorsState.startedAt || nowServer();
+      const remaining = Math.max(120, (started + durMs) - nowServer());
+      spIntroTimer = setTimeout(() => {
+        runTransaction(sponsorsRef, cur => {
+          if (!cur || !cur.active || cur.phase !== 'intro') return;
+          if ((cur.startedAt || 0) !== (sponsorsState.startedAt || 0)) return;
+          const list = normalizeSpList(cur.playlist).filter(x => x.url.trim());
+          if (list.length > 0) {
+            return { ...cur, phase: 'playlist', videoIndex: 0, playing: true, updatedAt: nowServer() };
+          }
+          return { ...cur, phase: 'interval', playing: true, updatedAt: nowServer() };
+        }).catch(() => {});
+      }, remaining);
+    }
+
+    function updateSponsorsUI() {
+      const act = isSponsorsActive();
+      const p = sponsorsState.phase;
+      sponsorsBtn.classList.toggle('active', act);
+      if (!act) {
+        sponsorsBtn.innerHTML = '<span>📺 Sponsors</span>';
+        spStatusText.textContent = 'Estado: Desligado';
+      } else if (p === 'intro') {
+        sponsorsBtn.innerHTML = '<span>📺 Sponsors: Intro</span>';
+        spStatusText.textContent = `No ar: Intro ("Patrocinado por…") · ${sponsorsState.introDuration}s`;
+      } else if (p === 'playlist') {
+        const total = sponsorsState.playlist.filter(x => x.url.trim()).length;
+        const curIdx = (sponsorsState.videoIndex || 0) + 1;
+        sponsorsBtn.innerHTML = `<span>📺 Vídeo ${curIdx}/${total || 1}</span>`;
+        spStatusText.textContent = `No ar: Playlist · Vídeo ${curIdx} de ${total || 1}${sponsorsState.playing ? '' : ' (Pausa)'}`;
+      } else if (p === 'interval') {
+        sponsorsBtn.innerHTML = '<span>📺 Intervalo (Loop)</span>';
+        spStatusText.textContent = `No ar: Intervalo em loop (${sponsorsState.loopUrl})${sponsorsState.playing ? '' : ' (Pausa)'}`;
+      }
+      document.getElementById('btn-sp-pause').textContent = sponsorsState.playing ? '⏸ Pausa' : '▶ Retomar';
+      document.getElementById('btn-sp-stop').disabled = !act;
+      document.getElementById('btn-sp-prev').disabled = !(act && p === 'playlist');
+      document.getElementById('btn-sp-next').disabled = !(act && p === 'playlist');
+      btnPvSponsors.classList.toggle('active', !act && Boolean(spPreviewPhase));
+      btnPvSponsors.style.display = act ? 'none' : 'inline-flex';
+      btnPvSponsors.textContent = spPreviewPhase ? '✕ Sair da Preview' : '👁 Ver Sponsors';
+    }
+
+    function extractYtId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function buildSpCentralHtml(phase, item, loopUrl, opts = {}) {
+      const isLiveMode = !!opts.isLive;
+      const isPaused = !!opts.paused;
+      if (phase === 'intro') {
+        return { key: 'intro', html: `<img class="mv-sp-img" src="sponsors/7.png" alt="Este evento é patrocinado por">` };
+      }
+      if (phase === 'playlist') {
+        const url = String((item && item.url) || '').trim();
+        const name = String((item && item.name) || url || 'VÍDEO').trim();
+        const tag = `${opts.idxLabel || '1/1'}${isLiveMode && isPaused ? ' · PAUSA' : ''}`;
+        const ytId = extractYtId(url);
+        if (ytId) {
+          return {
+            key: `pl-yt|${ytId}|${tag}`,
+            html: `<div class="mv-sp-loop plain"><div class="mv-sp-loop-box">
+              <img class="mv-sp-thumb" src="https://img.youtube.com/vi/${esc(ytId)}/hqdefault.jpg" alt="">
+              <span class="mv-sp-tag">YT · ${esc(tag)}</span>
+            </div></div>`
+          };
+        }
+        return {
+          key: `pl-v|${url}`,
+          isVideo: true,
+          url,
+          fallbackUrl: '',
+          label: name,
+          tag: `🎬 ${tag}`,
+          html: `<div class="mv-sp-loop plain"><div class="mv-sp-loop-box">
+            ${url ? `<video autoplay muted loop playsinline src="${esc(url)}"></video>` : ''}
+            <div class="mv-sp-vid-fb" style="display:${url ? 'none' : 'flex'};">
+              <b>${esc(name)}</b>
+              <small>${esc(url || 'Sem ficheiro selecionado')}</small>
+            </div>
+            <span class="mv-sp-tag">${esc(tag)}</span>
+          </div></div>`
+        };
+      }
+      // interval
+      const lUrl = String(loopUrl || 'intervalo.mp4').trim() || 'intervalo.mp4';
+      const tag = `LOOP${isLiveMode && isPaused ? ' · PAUSA' : ''}`;
+      return {
+        key: `int-v|${lUrl}`,
+        isVideo: true,
+        url: lUrl,
+        fallbackUrl: lUrl === 'intervalo.mp4' ? 'sponsors/intervalo.mp4' : '',
+        label: 'VIDEO',
+        tag,
+        html: `<div class="mv-sp-loop">
+          <div class="mv-sp-rail l"></div>
+          <div class="mv-sp-rail r"></div>
+          <div class="mv-sp-loop-box">
+            <video autoplay muted loop playsinline src="${esc(lUrl)}"></video>
+            <div class="mv-sp-vid-fb" style="display:none;">
+              <b>VIDEO</b>
+              <small>${esc(lUrl)} (coloca em Telas/ ou Telas/sponsors/)</small>
+            </div>
+            <span class="mv-sp-tag">${esc(tag)}</span>
+          </div>
+        </div>`
+      };
+    }
+
+    function wireSpPreviewVideo(container, spec, paused) {
+      if (!spec.isVideo) return;
+      const v = container.querySelector('video');
+      const fb = container.querySelector('.mv-sp-vid-fb');
+      if (!v) return;
+      let triedFb = false;
+      v.addEventListener('error', () => {
+        if (!triedFb && spec.fallbackUrl) {
+          triedFb = true;
+          v.src = spec.fallbackUrl;
+          v.load();
+          if (!paused) v.play().catch(() => {});
+        } else {
+          v.style.display = 'none';
+          if (fb) fb.style.display = 'flex';
+        }
+      });
+      v.addEventListener('loadeddata', () => {
+        v.style.display = 'block';
+        if (fb) fb.style.display = 'none';
+        if (!paused) v.play().catch(() => {});
+      });
+      if (paused) v.pause();
+      else v.play().catch(() => {});
+    }
+
+    function renderSpModalPreview() {
+      if (!spModal.classList.contains('open')) return;
+      const act = isSponsorsActive();
+      const phase = act ? sponsorsState.phase : spModalPvPhase;
+      document.querySelectorAll('[data-sp-pv]').forEach(b => {
+        b.classList.toggle('active', b.dataset.spPv === phase);
+      });
+      const lbl = document.getElementById('sp-pv-label');
+      lbl.textContent = act
+        ? `🔴 NO AR · ${phase === 'intro' ? 'Intro' : phase === 'playlist' ? 'Playlist' : 'Intervalo'}`
+        : `👁 Pré-Visualização Local (${phase === 'intro' ? 'Intro' : phase === 'playlist' ? 'Playlist' : 'Intervalo'} · Não está no ar)`;
+
+      const sE = document.getElementById('sp-pv-sub-esq');
+      const lE = document.getElementById('sp-pv-lat-esq');
+      const cE = document.getElementById('sp-pv-central');
+      const lD = document.getElementById('sp-pv-lat-dir');
+      const sD = document.getElementById('sp-pv-sub-dir');
+
+      const offHtml = '<div class="mv-off">OFF</div>';
+      if (phase === 'interval') {
+        sE.innerHTML = '<img class="mv-sp-img" src="sponsors/10.png" alt="Joca News">';
+        lE.innerHTML = '<img class="mv-sp-img" src="sponsors/8.png" alt="Ovelhas Coloridas">';
+        lD.innerHTML = '<img class="mv-sp-img" src="sponsors/9.png" alt="Verdade Jovem">';
+        sD.innerHTML = '<img class="mv-sp-img" src="sponsors/11.png" alt="Servidor das Andorinhas">';
+        [sE, lE, lD, sD].forEach(el => { el.classList.add('sp-on'); el.classList.remove('sp-off'); });
+      } else {
+        [sE, lE, lD, sD].forEach(el => { el.innerHTML = offHtml; el.classList.remove('sp-on'); el.classList.add('sp-off'); });
+      }
+
+      const list = (spModalDirty ? spDraftPlaylist : (act ? sponsorsState.playlist : spDraftPlaylist)).filter(x => (x.url || '').trim());
+      const idx = act ? Math.max(0, Math.min(sponsorsState.videoIndex || 0, Math.max(0, list.length - 1)))
+                      : Math.max(0, Math.min(spModalPvIdx, Math.max(0, list.length - 1)));
+      const loopUrl = (spLoopInput.value || sponsorsState.loopUrl || 'intervalo.mp4').trim();
+      const spec = buildSpCentralHtml(phase, list[idx] || null, loopUrl, {
+        isLive: act,
+        paused: act && !sponsorsState.playing,
+        idxLabel: list.length ? `${idx + 1}/${list.length}` : '0/0'
+      });
+
+      if (spec.key !== modalSpCenKey) {
+        modalSpCenKey = spec.key;
+        cE.innerHTML = spec.html;
+        wireSpPreviewVideo(cE, spec, act && !sponsorsState.playing);
+      } else if (spec.isVideo) {
+        const v = cE.querySelector('video');
+        if (v) { if (act && !sponsorsState.playing) v.pause(); else if (v.paused && v.style.display !== 'none') v.play().catch(() => {}); }
+        const t = cE.querySelector('.mv-sp-tag');
+        if (t && spec.tag) t.textContent = spec.tag;
+      }
+      cE.classList.toggle('sp-on', phase === 'interval' || phase === 'intro');
+    }
+
+    function syncSpDraftFromDOM() {
+      spPlEditor.querySelectorAll('[data-sp-name]').forEach(inp => {
+        const i = Number(inp.dataset.spName);
+        if (spDraftPlaylist[i]) spDraftPlaylist[i].name = inp.value;
+      });
+      spPlEditor.querySelectorAll('[data-sp-url]').forEach(inp => {
+        const i = Number(inp.dataset.spUrl);
+        if (spDraftPlaylist[i]) spDraftPlaylist[i].url = inp.value;
+      });
+    }
+
+    function renderSpPlaylistEditor() {
+      if (!spDraftPlaylist.length) {
+        spPlEditor.innerHTML = '<div class="empty-box" style="padding:14px;">Sem vídeos na playlist — ao terminar a Intro salta direto para o loop de <b>intervalo.mp4</b>.</div>';
+        return;
+      }
+      const isPlay = isSponsorsActive() && sponsorsState.phase === 'playlist';
+      spPlEditor.innerHTML = spDraftPlaylist.map((item, i) => `
+        <div class="sp-pl-row ${isPlay && sponsorsState.videoIndex === i ? 'playing' : ''}">
+          <div class="sp-pl-num">${i + 1}</div>
+          <input type="text" data-sp-name="${i}" value="${esc(item.name)}" placeholder="Nome do sponsor">
+          <input type="text" data-sp-url="${i}" value="${esc(item.url)}" placeholder="sponsors/video.mp4 ou link YouTube">
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="btn btn-icon" data-sp-peek="${i}" title="Pré-visualizar este vídeo">👁</button>
+            <button type="button" class="btn btn-icon" data-sp-pick="${i}" title="Escolher ficheiro MP4 (coloca em sponsors/)">📁</button>
+            <button type="button" class="btn btn-icon" data-sp-up="${i}" ${i === 0 ? 'disabled' : ''} title="Subir">↑</button>
+            <button type="button" class="btn btn-icon" data-sp-dn="${i}" ${i === spDraftPlaylist.length - 1 ? 'disabled' : ''} title="Descer">↓</button>
+            <button type="button" class="btn btn-icon btn-danger" data-sp-del="${i}" title="Remover">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      spPlEditor.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', () => { spModalDirty = true; });
+      });
+      spPlEditor.querySelectorAll('[data-sp-peek]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM();
+          spModalPvIdx = Number(b.dataset.spPeek);
+          spModalPvPhase = 'playlist';
+          if (!isSponsorsActive()) { spPreviewPhase = 'playlist'; updateSponsorsUI(); renderStagePreview(); }
+          renderSpModalPreview();
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-pick]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM();
+          spPickTarget = Number(b.dataset.spPick);
+          spFilePicker.value = '';
+          spFilePicker.click();
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-up]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          const i = Number(b.dataset.spUp);
+          if (i > 0) { [spDraftPlaylist[i - 1], spDraftPlaylist[i]] = [spDraftPlaylist[i], spDraftPlaylist[i - 1]]; renderSpPlaylistEditor(); }
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-dn]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          const i = Number(b.dataset.spDn);
+          if (i < spDraftPlaylist.length - 1) { [spDraftPlaylist[i + 1], spDraftPlaylist[i]] = [spDraftPlaylist[i], spDraftPlaylist[i + 1]]; renderSpPlaylistEditor(); }
+        });
+      });
+      spPlEditor.querySelectorAll('[data-sp-del]').forEach(b => {
+        b.addEventListener('click', () => {
+          syncSpDraftFromDOM(); spModalDirty = true;
+          spDraftPlaylist.splice(Number(b.dataset.spDel), 1);
+          renderSpPlaylistEditor();
+        });
+      });
+    }
+
+    function openSponsorsModal() {
+      spModalDirty = false;
+      modalSpCenKey = '';
+      spIntroInput.value = sponsorsState.introDuration;
+      spLoopInput.value  = sponsorsState.loopUrl;
+      spChkMuted.checked = sponsorsState.muted;
+      spChkLoopMut.checked = sponsorsState.loopMuted;
+      spDraftPlaylist = sponsorsState.playlist.map(x => ({ ...x }));
+      spModalPvPhase = isSponsorsActive() ? sponsorsState.phase : (spPreviewPhase || 'interval');
+      renderSpPlaylistEditor();
+      updateSponsorsUI();
+      spModal.classList.add('open');
+      renderSpModalPreview();
+    }
+
+    function closeSponsorsModal() {
+      const cE = document.getElementById('sp-pv-central');
+      const v = cE && cE.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      modalSpCenKey = '';
+      spModal.classList.remove('open');
+      spModalDirty = false;
+    }
+
+    async function saveSponsorsConfig(silent = false) {
+      syncSpDraftFromDOM();
+      const cleaned = spDraftPlaylist
+        .map((it, idx) => ({ id: it.id || ('sp_' + Date.now().toString(36) + '_' + idx), name: it.name.trim(), url: it.url.trim() }))
+        .filter(it => it.url || it.name);
+      const introDuration = Math.max(1, Math.min(60, Number(spIntroInput.value) || 5));
+      const loopUrl = spLoopInput.value.trim() || 'intervalo.mp4';
+      await update(sponsorsRef, {
+        introDuration,
+        loopUrl,
+        muted: spChkMuted.checked,
+        loopMuted: spChkLoopMut.checked,
+        playlist: cleaned,
+        updatedAt: nowServer()
+      });
+      spModalDirty = false;
+      if (!silent) showToast('Playlist de sponsors guardada!');
+    }
+
+    async function startSponsorsSequence(targetPhase = 'intro') {
+      try {
+        if (spModal.classList.contains('open')) await saveSponsorsConfig(true);
+        // Desliga outros modos ativos para um palco limpo
+        if (modo123) await set(modo123Ref, false);
+        if (winnerCamOn) await set(winnerCamRef, false);
+        if (isLive()) await stopLive();
+        if (pCams.ativo) await update(pCamsRef, { ativo: false });
+
+        const list = (spModal.classList.contains('open') ? spDraftPlaylist : sponsorsState.playlist).filter(x => (x.url || '').trim());
+        let phase = targetPhase;
+        if (phase === 'playlist' && !list.length) phase = 'interval';
+
+        const ts = nowServer();
+        await update(sponsorsRef, {
+          active: true,
+          phase,
+          videoIndex: 0,
+          playing: true,
+          introDuration: sponsorsState.introDuration || 5,
+          loopUrl: sponsorsState.loopUrl || 'intervalo.mp4',
+          muted: sponsorsState.muted === true,
+          loopMuted: sponsorsState.loopMuted !== false,
+          startedAt: ts,
+          updatedAt: ts
+        });
+        showToast(phase === 'intro' ? '📺 Sponsors iniciados!' : phase === 'playlist' ? '▶ Playlist iniciada!' : '🔁 Intervalo em loop!');
+      } catch (err) {
+        showToast('Erro Sponsors: ' + err.message);
+      }
+    }
+
+    async function stopSponsors() {
+      await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
+      showToast('Sponsors encerrados — palco restaurado');
+    }
+
+    sponsorsBtn.addEventListener('click', () => {
+      if (isSponsorsActive()) stopSponsors();
+      else openSponsorsModal();
+    });
+    sponsorsCfgB.addEventListener('click', openSponsorsModal);
+    document.getElementById('btn-sp-close').addEventListener('click', closeSponsorsModal);
+    document.getElementById('btn-sp-cancel').addEventListener('click', closeSponsorsModal);
+    spModal.addEventListener('click', e => { if (e.target === spModal) closeSponsorsModal(); });
+    document.getElementById('btn-sp-save').addEventListener('click', () => saveSponsorsConfig(false).catch(err => showToast('Erro: ' + err.message)));
+    document.getElementById('btn-sp-start').addEventListener('click', () => startSponsorsSequence('intro'));
+    document.getElementById('btn-sp-phase-intro').addEventListener('click', () => startSponsorsSequence('intro'));
+    document.getElementById('btn-sp-phase-play').addEventListener('click', () => startSponsorsSequence('playlist'));
+    document.getElementById('btn-sp-phase-int').addEventListener('click', () => startSponsorsSequence('interval'));
+    document.getElementById('btn-sp-stop').addEventListener('click', stopSponsors);
+    document.getElementById('btn-sp-pause').addEventListener('click', () => {
+      if (!isSponsorsActive()) return;
+      update(sponsorsRef, { playing: !sponsorsState.playing, updatedAt: nowServer() });
+    });
+    document.getElementById('btn-sp-prev').addEventListener('click', () => {
+      runTransaction(sponsorsRef, cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const idx = Math.max(0, (Number(cur.videoIndex) || 0) - 1);
+        return { ...cur, videoIndex: idx, playing: true, updatedAt: nowServer() };
+      });
+    });
+    document.getElementById('btn-sp-next').addEventListener('click', () => {
+      runTransaction(sponsorsRef, cur => {
+        if (!cur || !cur.active || cur.phase !== 'playlist') return;
+        const list = normalizeSpList(cur.playlist).filter(x => x.url.trim());
+        const nextIdx = (Number(cur.videoIndex) || 0) + 1;
+        if (nextIdx < list.length) return { ...cur, videoIndex: nextIdx, playing: true, updatedAt: nowServer() };
+        return { ...cur, phase: 'interval', playing: true, updatedAt: nowServer() };
+      });
+    });
+    spChkMuted.addEventListener('change', () => {
+      if (!isSponsorsActive()) { spModalDirty = true; return; }
+      update(sponsorsRef, { muted: spChkMuted.checked, updatedAt: nowServer() });
+    });
+    spChkLoopMut.addEventListener('change', () => {
+      if (!isSponsorsActive()) { spModalDirty = true; return; }
+      update(sponsorsRef, { loopMuted: spChkLoopMut.checked, updatedAt: nowServer() });
+    });
+    spIntroInput.addEventListener('input', () => { spModalDirty = true; });
+    spLoopInput.addEventListener('input', () => { spModalDirty = true; renderSpModalPreview(); if (!isSponsorsActive() && spPreviewPhase === 'interval') renderStagePreview(); });
+    document.querySelectorAll('[data-sp-pv]').forEach(b => {
+      b.addEventListener('click', () => {
+        spModalPvPhase = b.dataset.spPv;
+        if (!isSponsorsActive()) {
+          spPreviewPhase = spModalPvPhase;
+          updateSponsorsUI();
+          renderStagePreview();
+        }
+        renderSpModalPreview();
+      });
+    });
+    btnPvSponsors.addEventListener('click', () => {
+      if (isSponsorsActive()) return;
+      spPreviewPhase = spPreviewPhase ? null : 'interval';
+      mvSpCentralKey = '';
+      updateSponsorsUI();
+      renderStagePreview();
+      if (spPreviewPhase) showToast('👁 Pré-visualização dos Sponsors (não está no ar)');
+    });
+    document.getElementById('btn-sp-add').addEventListener('click', () => {
+      syncSpDraftFromDOM(); spModalDirty = true;
+      spDraftPlaylist.push({ id: 'sp_' + Date.now().toString(36), name: '', url: '' });
+      renderSpPlaylistEditor();
+    });
+    document.getElementById('btn-sp-pick-loop').addEventListener('click', () => {
+      spPickTarget = 'loop';
+      spFilePicker.value = '';
+      spFilePicker.click();
+    });
+    spFilePicker.addEventListener('change', () => {
+      const file = spFilePicker.files?.[0];
+      if (!file || spPickTarget == null) return;
+      spModalDirty = true;
+      if (spPickTarget === 'loop') {
+        spLoopInput.value = file.name;
+        showToast(`Usa "${file.name}" na pasta Telas/`);
+      } else if (spDraftPlaylist[spPickTarget]) {
+        spDraftPlaylist[spPickTarget].url = `sponsors/${file.name}`;
+        if (!spDraftPlaylist[spPickTarget].name) {
+          spDraftPlaylist[spPickTarget].name = file.name.replace(/\.[^.]+$/, '');
+        }
+        renderSpPlaylistEditor();
+        showToast(`Adicionado: sponsors/${file.name}`);
+      }
+      spPickTarget = null;
+    });
+
     onValue(catsRef, snap => {
       const data = snap.val() || {};
       categories = Object.entries(data)
@@ -1699,6 +2527,7 @@
 
     async function startMode123() {
       try {
+        if (isSponsorsActive()) await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
         if (winnerCamOn) await set(winnerCamRef, false);
         if (autoCamChk.checked && !camOn) await set(camRef, true);
         if (autoCamChk.checked) {
@@ -1706,8 +2535,10 @@
         }
         activeTab123 = 'cmd';
         setTab123('cmd');
+        // Garante que o 1-2-3 entra sempre com as cortinas fechadas no lobby (sem apagar pontuações)
+        await update(ref(db, 'rooms/sala1/game'), { screen: 'lobby', curtain: null });
         await set(modo123Ref, true);
-        showToast('🎲 Palco transformado para o 1-2-3!');
+        showToast('🎲 1-2-3 pronto — cortinas fechadas! Carrega em Abrir Cortinas para revelar a intro.');
       } catch (err) {
         showToast('Erro ao ativar 1-2-3: ' + err.message);
       }
@@ -1859,6 +2690,7 @@
     }
 
     async function startCategory(cat) {
+      if (isSponsorsActive()) await update(sponsorsRef, { active: false, phase: 'idle', updatedAt: nowServer() });
       if (autoCamChk.checked && !camOn) set(camRef, true).catch(() => {});
       await pushLive({
         active: true,
@@ -2054,8 +2886,18 @@
       const s123Who = (s123Sc === 'whoami' && s123Game.who && !s123Game.who.result) ? s123Game.who : null;
 
       // Global mode pill + summary
-      stageDeck.classList.toggle('is-123-bay', modo123);
-      if (winnerCamOn) {
+      const spAct = isSponsorsActive();
+      const spShowPv = !spAct && Boolean(spPreviewPhase);
+      const spRender = spAct || spShowPv;
+      const spPh = spAct ? sponsorsState.phase : spPreviewPhase;
+      stageDeck.classList.toggle('is-123-bay', modo123 && !spRender);
+      if (spAct) {
+        stageModePill.className = 'stage-mode-pill winner';
+        stageModePill.textContent = spPh === 'intro' ? '📺 Sponsors · Intro' : spPh === 'playlist' ? '📺 Sponsors · Playlist' : '🔁 Intervalo & Sponsors';
+      } else if (spShowPv) {
+        stageModePill.className = 'stage-mode-pill awards';
+        stageModePill.textContent = `👁 PREVIEW · ${spPh === 'intro' ? 'Intro' : spPh === 'playlist' ? 'Playlist' : 'Intervalo'} (Fora do ar)`;
+      } else if (winnerCamOn) {
         stageModePill.className = 'stage-mode-pill speech';
         stageModePill.textContent = '🎤 Discurso do Vencedor (Tela Cheia)';
       } else if (modo123) {
@@ -2074,16 +2916,20 @@
 
       const pCount = PLAYER_STREAMS.filter(s => pCams[s.key] !== false).length;
       const hostDest = !camOn ? 'Off' : ((active || modo123) ? 'Sub-Dir' : (winnerCamOn ? 'Oculta' : 'Central'));
-      stageCamsSum.innerHTML =
-        `<span>📹 Apres.: <b>${hostDest}</b></span>` +
-        `<span>· 🎮 Jogadores: <b>${pCams.ativo ? pCount + '/4' : 'Off'}</b></span>` +
-        `<span>· 🎤 Venc.: <b>${winnerCamOn ? 'TELA CHEIA' : 'Off'}</b></span>`;
+      stageCamsSum.innerHTML = spRender
+        ? (spAct
+            ? `<span>📺 Sponsors no ar · <b>Câmaras ocultas</b></span>`
+            : `<span>👁 Pré-visualização local · <b>Palco real inalterado</b></span>`)
+        : (`<span>📹 Apres.: <b>${hostDest}</b></span>` +
+           `<span>· 🎮 Jogadores: <b>${pCams.ativo ? pCount + '/4' : 'Off'}</b></span>` +
+           `<span>· 🎤 Venc.: <b>${winnerCamOn ? 'TELA CHEIA' : 'Off'}</b></span>`);
 
       // Reset column highlight classes
       ['sub-esq','lat-esq','central','lat-dir','sub-dir'].forEach(k => {
         const col = document.getElementById('st-col-' + k);
-        col.classList.toggle('is-win', isWin && !modo123);
-        col.classList.toggle('is-123', modo123);
+        col.classList.toggle('is-win', isWin && !modo123 && !spRender);
+        col.classList.toggle('is-123', modo123 && !spRender);
+        col.classList.remove('is-sp', 'is-off');
       });
 
       const bodySubEsq  = document.getElementById('st-body-sub-esq');
@@ -2091,6 +2937,62 @@
       const bodyCentral = document.getElementById('st-body-central');
       const bodyLatDir  = document.getElementById('st-body-lat-dir');
       const bodySubDir  = document.getElementById('st-body-sub-dir');
+
+      // ─── MODO SPONSORS & INTERVALO (NO AR OU PREVIEW LOCAL) ───
+      if (spRender) {
+        const periphCols = ['sub-esq','lat-esq','lat-dir','sub-dir'];
+        if (spPh === 'intro' || spPh === 'playlist') {
+          const offH = '<div class="mv-off">OFF</div>';
+          bodySubEsq.innerHTML = offH;
+          bodyLatEsq.innerHTML = offH;
+          bodyLatDir.innerHTML = offH;
+          bodySubDir.innerHTML = offH;
+          periphCols.forEach(k => {
+            document.getElementById('st-col-' + k).classList.add('is-off');
+            setStBadge('st-badge-' + k, 'Off', '');
+          });
+          document.getElementById('st-col-central').classList.add('is-sp');
+          setStBadge('st-badge-central', spPh === 'intro' ? (spAct ? 'Intro' : 'Pv Intro') : (spAct ? 'Vídeo' : 'Pv Vídeo'), spPh === 'intro' ? 'win' : 'live');
+        } else {
+          // Intervalo: réplica fiel da print com os 4 PNGs reais + vídeo em loop
+          bodySubEsq.innerHTML = `<img class="mv-sp-img" src="sponsors/10.png" alt="Joca News">`;
+          bodyLatEsq.innerHTML = `<img class="mv-sp-img" src="sponsors/8.png" alt="Ovelhas Coloridas">`;
+          bodyLatDir.innerHTML = `<img class="mv-sp-img" src="sponsors/9.png" alt="Verdade Jovem">`;
+          bodySubDir.innerHTML = `<img class="mv-sp-img" src="sponsors/11.png" alt="Servidor das Andorinhas">`;
+          ['sub-esq','lat-esq','central','lat-dir','sub-dir'].forEach(k => {
+            document.getElementById('st-col-' + k).classList.add('is-sp');
+          });
+          periphCols.forEach(k => setStBadge('st-badge-' + k, 'Sponsor', 'win'));
+          setStBadge('st-badge-central', spAct ? 'Loop' : 'Pv Loop', 'win');
+        }
+
+        const list = (spAct ? sponsorsState.playlist : (spModalDirty ? spDraftPlaylist : sponsorsState.playlist)).filter(x => (x.url || '').trim());
+        const idx = spAct
+          ? Math.max(0, Math.min(sponsorsState.videoIndex || 0, Math.max(0, list.length - 1)))
+          : Math.max(0, Math.min(spModalPvIdx, Math.max(0, list.length - 1)));
+        const loopUrl = (spShowPv && spModal.classList.contains('open') ? spLoopInput.value : sponsorsState.loopUrl) || 'intervalo.mp4';
+        const spec = buildSpCentralHtml(spPh, list[idx] || null, loopUrl, {
+          isLive: spAct,
+          paused: spAct && !sponsorsState.playing,
+          idxLabel: list.length ? `${idx + 1}/${list.length}` : '0/0'
+        });
+        if (spec.key !== mvSpCentralKey) {
+          mvSpCentralKey = spec.key;
+          bodyCentral.innerHTML = spec.html;
+          wireSpPreviewVideo(bodyCentral, spec, spAct && !sponsorsState.playing);
+        } else if (spec.isVideo) {
+          const v = bodyCentral.querySelector('video');
+          if (v) { if (spAct && !sponsorsState.playing) v.pause(); else if (v.paused && v.style.display !== 'none') v.play().catch(() => {}); }
+          const t = bodyCentral.querySelector('.mv-sp-tag');
+          if (t && spec.tag) t.textContent = spec.tag;
+        }
+        return;
+      }
+      if (mvSpCentralKey) {
+        const oldV = bodyCentral.querySelector('video');
+        if (oldV) { oldV.pause(); oldV.removeAttribute('src'); oldV.load(); }
+        mvSpCentralKey = '';
+      }
 
       const showJ1 = pCams.ativo && pCams.p1;
       const showJ2 = pCams.ativo && pCams.p2;
@@ -2166,10 +3068,29 @@
       }
       bodySubDir.innerHTML = subDirHtml;
 
+      const sideScore123Html = (slotIdx) => {
+        const t = s123Teams[slotIdx];
+        if (!t) return `<div style="font-size:clamp(0.3rem,9cqw,0.52rem);color:#ffe3f4;font-family:'Lilita One',sans-serif;">Dupla ${slotIdx + 1}</div>`;
+        const other = s123Teams[slotIdx === 0 ? 1 : 0];
+        const mySc = Number(s123Scores[t.id] || 0);
+        const otSc = other ? Number(s123Scores[other.id] || 0) : -Infinity;
+        const isOut = !!s123Out[t.id];
+        const otOut = other ? !!s123Out[other.id] : true;
+        const isLead = !isOut && mySc > 0 && (otOut || mySc > otSc);
+        const isHot = Boolean(s123BuzzTid === t.id || (s123Who && s123Who.tid === t.id));
+        return `<div class="mv-123-solo ${isHot ? 'hot' : ''} ${isOut ? 'out' : ''}" style="--tc:${esc(t.color || (slotIdx === 0 ? '#35c8ff' : '#ff4fb0'))}">
+          ${isLead ? '<span class="cr">👑</span>' : ''}
+          <div class="nm">${esc(t.name || `Dupla ${slotIdx + 1}`)}</div>
+          <div class="sc">${mySc}</div>
+          ${isOut ? '<div class="st" style="background:#333;color:#fff;">☠ OUT</div>' : isHot ? '<div class="st">🔔 VEZ</div>' : ''}
+        </div>`;
+      };
+
       // ─── LATERAL ESQUERDA ───
       if (modo123) {
-        bodyLatEsq.innerHTML = `<div class="mv-123"></div>`;
-        setStBadge('st-badge-lat-esq', 'Estúdio', 'b123');
+        const t0 = s123Teams[0];
+        bodyLatEsq.innerHTML = `<div class="mv-123">${sideScore123Html(0)}</div>`;
+        setStBadge('st-badge-lat-esq', t0 ? `${s123Scores[t0.id] || 0} pts` : 'Dupla 1', 'b123');
       } else if (isWin) {
         bodyLatEsq.innerHTML = `<div class="mv-halo"></div>`;
         setStBadge('st-badge-lat-esq', 'Halo', 'win');
@@ -2194,8 +3115,9 @@
 
       // ─── LATERAL DIREITA ───
       if (modo123) {
-        bodyLatDir.innerHTML = `<div class="mv-123"></div>`;
-        setStBadge('st-badge-lat-dir', 'Estúdio', 'b123');
+        const t1 = s123Teams[1];
+        bodyLatDir.innerHTML = `<div class="mv-123">${sideScore123Html(1)}</div>`;
+        setStBadge('st-badge-lat-dir', t1 ? `${s123Scores[t1.id] || 0} pts` : 'Dupla 2', 'b123');
       } else if (isWin) {
         bodyLatDir.innerHTML = `<div class="mv-halo"></div>`;
         setStBadge('st-badge-lat-dir', 'Halo', 'win');
@@ -2233,9 +3155,7 @@
         const qList = !s123Cfg.quiz ? [] : (Array.isArray(s123Cfg.quiz) ? s123Cfg.quiz.filter(Boolean) : Object.values(s123Cfg.quiz));
         const sdList = !s123Cfg.sudden ? [] : (Array.isArray(s123Cfg.sudden) ? s123Cfg.sudden.filter(Boolean) : Object.values(s123Cfg.sudden));
         const clList = !s123Cfg.clips ? [] : (Array.isArray(s123Cfg.clips) ? s123Cfg.clips.filter(Boolean) : Object.values(s123Cfg.clips));
-        const miniBoard = s123Teams.length && !['lobby','sd','scores','final'].includes(s123Sc)
-          ? `<div class="mv-123-mini-board">${s123Teams.map(t => `<div class="mv-123-mp ${(s123BuzzTid === t.id) ? 'hot' : ''} ${s123Out[t.id] ? 'out' : ''}" style="--tc:${esc(t.color || '#35c8ff')}"><span>${esc(t.name || '?')}</span><span class="sc">${s123Scores[t.id] || 0}</span></div>`).join('')}</div>`
-          : '';
+        const miniBoard = '';
 
         if (curtainsClosed) {
           centralHtml = `<div class="mv-123 curtains">
@@ -2712,6 +3632,10 @@
       }
       if (pCamsModal.classList.contains('open')) {
         if (e.key === 'Escape') closePCamsModal();
+        return;
+      }
+      if (spModal.classList.contains('open')) {
+        if (e.key === 'Escape') closeSponsorsModal();
         return;
       }
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
