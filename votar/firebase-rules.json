@@ -16,6 +16,14 @@
       ".read": true,
       ".write": "auth != null"
     },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "companies": {
+      ".read": true,
+      ".write": "auth != null"
+    },
     "votes": {
       ".read": true,
       ".write": "auth != null",

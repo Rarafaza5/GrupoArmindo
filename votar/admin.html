@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin — Votação</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0f'/%3E%3Cpath d='M20 32l8 8 16-16' fill='none' stroke='%238b7fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -935,22 +936,23 @@
       <p>Gere a votação em tempo real com consumo mínimo de Firebase.</p>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabLocal" onclick="setAuthTab('local')">Password Rápida</button>
-        <button type="button" class="auth-tab" id="tabFirebase" onclick="setAuthTab('firebase')">Firebase Auth</button>
+        <button type="button" class="auth-tab active" id="tabFirebase" onclick="setAuthTab('firebase')">Firebase Auth</button>
+        <button type="button" class="auth-tab" id="tabLocal" onclick="setAuthTab('local')">Password Rápida</button>
       </div>
 
       <p id="authError"></p>
 
-      <div id="authLocalForm">
-        <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" />
-        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="doLocalLogin()">Entrar (Modo Local)</button>
-        <p style="font-size:0.72rem;margin:12px 0 0;color:var(--text-muted)">Dica: ativa Firebase Auth (Email/Password) para proteger as regras contra apagamentos externos.</p>
-      </div>
-
-      <div id="authFirebaseForm" style="display:none">
+      <div id="authFirebaseForm">
         <input type="email" id="fbEmail" placeholder="email@dominio.pt" autocomplete="email" />
         <input type="password" id="fbPassword" placeholder="Password Firebase" autocomplete="current-password" />
         <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="doFirebaseLogin()">Entrar com Firebase</button>
+        <p style="font-size:0.72rem;margin:12px 0 0;color:var(--text-muted)">Recomendado: necessário para guardar alterações quando as regras <code>auth != null</code> estão ativas.</p>
+      </div>
+
+      <div id="authLocalForm" style="display:none">
+        <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" />
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="doLocalLogin()">Entrar (Modo Local)</button>
+        <p style="font-size:0.72rem;margin:12px 0 0;color:var(--text-muted)">Aviso: com as regras <code>auth != null</code> ativas, o modo local permite apenas leitura (não guarda alterações).</p>
       </div>
     </div>
   </div>
@@ -984,6 +986,7 @@
         <div class="nav-section">
           <div class="nav-label">Controlo</div>
           <button class="nav-item active" onclick="showSection('control',this)"><span class="icon">⚡</span> Votação & Banda</button>
+          <button class="nav-item" onclick="showSection('categories',this)"><span class="icon">🏆</span> Categorias AA26</button>
           <button class="nav-item" onclick="showSection('results',this)"><span class="icon">📊</span> Resultados</button>
           <button class="nav-item" onclick="showSection('archives',this)"><span class="icon">🗂</span> Histórico / Arquivo</button>
         </div>
@@ -1024,6 +1027,12 @@
       <!-- CONTENT -->
       <main class="main-content">
 
+        <!-- BANNER MODO LOCAL (SEM FIREBASE AUTH) -->
+        <div id="localAuthBanner" class="alert-banner warning" style="display:none">
+          <div><strong>⚠️ Modo só de leitura (sem Firebase Auth):</strong> As regras de segurança exigem sessão <strong>Firebase Auth</strong> para guardar alterações em <code>/meta</code>, <code>/candidates</code> e <code>/archives</code>. Entra com o teu email e password Firebase.</div>
+          <button class="btn btn-primary btn-sm" onclick="switchToFirebaseAuth()">Entrar com Firebase Auth</button>
+        </div>
+
         <!-- BANNER MIGRAÇÃO LEGADO -->
         <div id="legacyBanner" class="alert-banner warning" style="display:none">
           <div><strong>⚠️ Estrutura antiga detetada (<code>/config</code>):</strong> Foi encontrada configuração legada na base de dados. Migra para o novo formato otimizado (<code>/meta</code> + <code>/candidates</code>) para reduzir o consumo em &gt;99%.</div>
@@ -1050,9 +1059,14 @@
               </label>
               <span id="toggleLabel" style="font-size:0.95rem;font-weight:600">Abrir Votação</span>
               <span id="votingBadge" class="badge closed">FECHADA</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="nextCatBtn" onclick="activateNextCategory()" style="display:none;margin-left:auto">⏭ Próxima Categoria</button>
             </div>
 
             <div class="session-info">
+              <div class="session-info-item">
+                <span class="label">Categoria Ativa</span>
+                <span class="value" id="currentActiveCat">—</span>
+              </div>
               <div class="session-info-item">
                 <span class="label">Sessão Ativa</span>
                 <span class="value" id="currentSessionId">—</span>
@@ -1154,6 +1168,21 @@
           <div class="card">
             <div class="card-title">Rankings</div>
             <div id="resultsArea"></div>
+          </div>
+        </div>
+
+        <!-- SECTION: CATEGORIES AA26 -->
+        <div id="sec_categories" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Categorias AA26</h1>
+              <p>Carrega /categories sob demanda e ativa qualquer categoria em 1 clique (arquiva automaticamente os votos anteriores)</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadCategoriesSection()">🔄 Atualizar</button>
+          </div>
+          <div class="card">
+            <div class="card-title">13 Categorias do Evento</div>
+            <div id="categoriesArea"><div class="empty-list">Clica em Atualizar para carregar as categorias do Firebase.</div></div>
           </div>
         </div>
 
@@ -1509,6 +1538,14 @@
       ".read": true,
       ".write": "auth != null"
     },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "companies": {
+      ".read": true,
+      ".write": "auth != null"
+    },
     "votes": {
       ".read": true,
       ".write": "auth != null",
@@ -1554,7 +1591,7 @@
     function safeImgSrc(url) {
       if (!url || typeof url !== 'string') return null;
       const t = url.trim();
-      if (/^(https?:\/\/|\.\/|\/)/i.test(t)) return t;
+      if (/^(https?:\/\/|\.\/|\.\.\/|\/)/i.test(t)) return t;
       if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(t)) return t;
       return null;
     }
@@ -1587,6 +1624,10 @@
 
     function safeKey(s) {
       return String(s || 'session').replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function makeRev(sessionId, isOpen, candVersion) {
+      return `${safeKey(sessionId || meta.votingSessionId || 'default')}|${isOpen ? 1 : 0}|${candVersion || meta.candidatesVersion || 0}|${Date.now().toString(36)}`;
     }
 
     function showToast(msg) {
@@ -1697,14 +1738,40 @@
       }
     });
 
+    window.switchToFirebaseAuth = async function () {
+      sessionStorage.removeItem('admin_auth');
+      if (auth.currentUser) {
+        try { await signOut(auth); } catch (e) { /* ignora */ }
+      }
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('authWall').style.display = 'flex';
+      window.setAuthTab('firebase');
+      document.getElementById('fbEmail')?.focus();
+    };
+
+    function handleWriteError(context, err) {
+      const code = String((err && err.code) || '').toLowerCase();
+      const msg = String((err && err.message) || err || '');
+      if (code.includes('permission') || msg.toLowerCase().includes('permission_denied')) {
+        const text = `Sem permissão para ${context}.\n\nAs regras do Firebase exigem autenticação real (auth != null).\nNo Firebase Console (aawards): ativa Authentication → Email/Password, cria um utilizador admin e entra pela aba "Firebase Auth" neste painel.`;
+        showToast('🔒 Entra com Firebase Auth para guardar alterações.');
+        alert(text);
+        return;
+      }
+      alert(`Erro ao ${context}: ${msg}`);
+    }
+
     function enterApp() {
       document.getElementById('authWall').style.display = 'none';
       document.getElementById('mainApp').style.display = 'block';
       document.getElementById('rulesPreview').textContent = RECOMMENDED_RULES;
-      document.getElementById('authModeLabel').textContent = auth.currentUser ? '🔒 Auth' : 'Local';
-      document.getElementById('secAuthStatus').innerHTML = auth.currentUser
+      const isFbAuth = Boolean(auth.currentUser);
+      document.getElementById('authModeLabel').textContent = isFbAuth ? '🔒 Auth' : 'Local (RO)';
+      const localBanner = document.getElementById('localAuthBanner');
+      if (localBanner) localBanner.style.display = isFbAuth ? 'none' : 'flex';
+      document.getElementById('secAuthStatus').innerHTML = isFbAuth
         ? `✓ Autenticado via Firebase Auth como <strong>${escapeHtml(auth.currentUser.email)}</strong>. Podes usar regras com <code>auth != null</code>.`
-        : `⚠️ Estás no modo de password local (<code>admin1234</code>). Se ativares regras com <code>auth != null</code>, entra pela aba <strong>Firebase Auth</strong> para poderes editar.`;
+        : `⚠️ Estás no modo de password local (<code>admin1234</code>). Com as regras <code>auth != null</code> ativas, o modo local não tem permissão de escrita — entra pela aba <strong>Firebase Auth</strong> para poderes editar.`;
       loadAuditLog();
       renderSnapshots();
       if (!listenersStarted) {
@@ -1720,14 +1787,6 @@
         const val = snap.val();
         if (!val) {
           meta = {};
-          // Verifica uma única vez se existe /config legado
-          try {
-            const cSnap = await get(ref(db, 'config'));
-            if (cSnap.exists() && cSnap.val()) {
-              legacyConfig = cSnap.val();
-              document.getElementById('legacyBanner').style.display = 'flex';
-            }
-          } catch (e) { /* sem acesso a config */ }
         } else {
           meta = val;
           document.getElementById('legacyBanner').style.display = 'none';
@@ -1776,13 +1835,17 @@
 
     window.migrateLegacyConfig = async function () {
       if (!legacyConfig) return;
+      const sid = legacyConfig.votingSessionId || ('session_' + Date.now());
+      const ver = Date.now();
+      const open = Boolean(legacyConfig.votingOpen);
       const newMeta = {
         title: legacyConfig.title || 'Votação',
         subtitle: legacyConfig.subtitle || '',
         description: legacyConfig.description || '',
-        votingOpen: Boolean(legacyConfig.votingOpen),
-        votingSessionId: legacyConfig.votingSessionId || ('session_' + Date.now()),
-        candidatesVersion: Date.now(),
+        votingOpen: open,
+        votingSessionId: sid,
+        candidatesVersion: ver,
+        rev: makeRev(sid, open, ver),
         theme: legacyConfig.theme || {}
       };
       const newCands = normalizeCandidates(legacyConfig.candidates);
@@ -1885,7 +1948,47 @@
     function updateSessionInfo() {
       document.getElementById('currentSessionId').textContent = meta.votingSessionId || '—';
       document.getElementById('currentCandVersion').textContent = meta.candidatesVersion || '—';
+      const activeCatEl = document.getElementById('currentActiveCat');
+      if (activeCatEl) {
+        activeCatEl.textContent = meta.activeCategoryId ? `${meta.activeCategoryId} · ${meta.subtitle || ''}`.trim() : (meta.subtitle || '—');
+      }
+      updateNextCategoryBtn();
+      if (meta.activeCategoryId && !Object.keys(cachedCategories).length && !updateSessionInfo._catsTried) {
+        updateSessionInfo._catsTried = true;
+        Promise.all([get(ref(db, 'categories')), get(ref(db, 'companies'))])
+          .then(([cs, ps]) => {
+            cachedCategories = cs.val() || {};
+            cachedCompanies = ps.val() || {};
+            updateNextCategoryBtn();
+          }).catch(() => {});
+      }
     }
+
+    function getNextCategory() {
+      const list = Object.values(cachedCategories).sort((a, b) => (a.order || 99) - (b.order || 99));
+      if (!list.length) return null;
+      const idx = list.findIndex((c) => c.id === meta.activeCategoryId);
+      if (idx === -1) return list[0];
+      return idx + 1 < list.length ? list[idx + 1] : null;
+    }
+
+    function updateNextCategoryBtn() {
+      const btn = document.getElementById('nextCatBtn');
+      if (!btn) return;
+      const next = getNextCategory();
+      if (next) {
+        btn.style.display = 'inline-flex';
+        btn.textContent = `⏭ Próxima: ${next.name}`;
+      } else {
+        btn.style.display = 'none';
+      }
+    }
+
+    window.activateNextCategory = function () {
+      const next = getNextCategory();
+      if (!next) { showToast('Não há mais categorias na fila.'); return; }
+      window.activateCategory(next.id);
+    };
 
     function updateToggleLabel(isOpen) {
       const lbl = document.getElementById('toggleLabel');
@@ -1903,9 +2006,10 @@
     // ── VOTING CONTROL ──
     window.toggleVoting = async function () {
       const isOpen = document.getElementById('votingToggle').checked;
-      const patch = { votingOpen: isOpen };
+      const sid = meta.votingSessionId || ('session_' + Date.now());
+      const patch = { votingOpen: isOpen, rev: makeRev(sid, isOpen, meta.candidatesVersion) };
       if (isOpen && !meta.votingSessionId) {
-        patch.votingSessionId = 'session_' + Date.now();
+        patch.votingSessionId = sid;
       }
       try {
         await update(ref(db, 'meta'), patch);
@@ -1914,20 +2018,23 @@
         showToast(isOpen ? '✅ Votação Aberta!' : '🔒 Votação Fechada');
       } catch (err) {
         document.getElementById('votingToggle').checked = !isOpen;
-        alert('Erro ao alterar estado: ' + err.message);
+        handleWriteError('alterar o estado da votação', err);
       }
     };
 
     window.emergencyStop = async function () {
       if (!confirm('⚠️ PARAGEM DE EMERGÊNCIA\n\nIsto irá fechar a votação imediatamente.\nTens a certeza?')) return;
       try {
-        await set(ref(db, 'meta/votingOpen'), false);
+        await update(ref(db, 'meta'), {
+          votingOpen: false,
+          rev: makeRev(meta.votingSessionId, false, meta.candidatesVersion)
+        });
         document.getElementById('votingToggle').checked = false;
         updateToggleLabel(false);
         logAction('⚠️ PARAGEM DE EMERGÊNCIA');
         showToast('🛑 Votação parada de emergência!');
       } catch (err) {
-        alert('Erro: ' + err.message);
+        handleWriteError('parar a votação', err);
       }
     };
 
@@ -1938,17 +2045,20 @@
         logAction(`totals/all sincronizado para ${sum}`);
         showToast(`🔄 totals/all atualizado para ${sum}`);
       } catch (err) {
-        alert('Erro ao sincronizar: ' + err.message);
+        handleWriteError('sincronizar totals/all', err);
       }
     };
 
     window.saveEventInfo = async function () {
+      const sid = meta.votingSessionId || ('session_' + Date.now());
+      const isOpen = meta.votingOpen !== undefined ? Boolean(meta.votingOpen) : false;
       const patch = {
         title: document.getElementById('f_title').value.trim(),
         subtitle: document.getElementById('f_subtitle').value.trim(),
-        description: document.getElementById('f_description').value.trim()
+        description: document.getElementById('f_description').value.trim(),
+        rev: makeRev(sid, isOpen, meta.candidatesVersion)
       };
-      if (!meta.votingSessionId) patch.votingSessionId = 'session_' + Date.now();
+      if (!meta.votingSessionId) patch.votingSessionId = sid;
       if (meta.votingOpen === undefined) patch.votingOpen = false;
       try {
         await update(ref(db, 'meta'), patch);
@@ -1956,7 +2066,7 @@
         logAction('Informação do evento atualizada');
         showToast('✅ Informação guardada!');
       } catch (err) {
-        alert('Erro ao guardar: ' + err.message);
+        handleWriteError('guardar informação do evento', err);
       }
     };
 
@@ -1974,11 +2084,14 @@
         bgImage: document.getElementById('t_bgImage').value.trim() || null
       };
       try {
-        await set(ref(db, 'meta/theme'), theme);
+        await update(ref(db, 'meta'), {
+          theme,
+          rev: makeRev(meta.votingSessionId, meta.votingOpen, meta.candidatesVersion)
+        });
         logAction('Tema visual atualizado');
         showToast('🎨 Tema guardado!');
       } catch (err) {
-        alert('Erro ao guardar tema: ' + err.message);
+        handleWriteError('guardar o tema', err);
       }
     };
 
@@ -2005,7 +2118,8 @@
       const version = Date.now();
       await update(ref(db), {
         candidates: newList,
-        'meta/candidatesVersion': version
+        'meta/candidatesVersion': version,
+        'meta/rev': makeRev(meta.votingSessionId, meta.votingOpen, version)
       });
       candidates = newList;
       lastCandidatesVersion = String(version);
@@ -2025,6 +2139,7 @@
       }
       list.innerHTML = candidates.map((c, i) => {
         const imgSrc = safeImgSrc(c.photo);
+        const initialChar = escapeHtml((c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?');
         const isInline = typeof c.photo === 'string' && c.photo.startsWith('data:');
         const kb = isInline ? (c.photo.length / 1024).toFixed(1) : 0;
         const sizeBadge = !c.photo
@@ -2038,8 +2153,8 @@
             <div class="c-num">${String(i + 1).padStart(2, '0')}</div>
             <div class="c-thumb">
               ${imgSrc
-                ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" loading="lazy" />`
-                : `<div class="c-initial">${escapeHtml((c.name || '?').charAt(0).toUpperCase())}</div>`}
+                ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;c-initial&quot;>${initialChar}</div>'" />`
+                : `<div class="c-initial">${initialChar}</div>`}
             </div>
             <div class="c-info">
               <div class="c-name">${escapeHtml(c.name)}${sizeBadge}</div>
@@ -2065,7 +2180,7 @@
       try {
         await persistCandidates(copy, `Candidato reordenado: ${item.name}`);
       } catch (err) {
-        alert('Erro ao reordenar: ' + err.message);
+        handleWriteError('reordenar candidato', err);
       }
     };
 
@@ -2091,10 +2206,11 @@
       area.innerHTML = sorted.map((c, i) => {
         const pct = total ? Math.round((c.count / total) * 100) : 0;
         const imgSrc = safeImgSrc(c.photo);
+        const initChar = escapeHtml((c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?');
         return `
           <div class="result-row${i === 0 && c.count > 0 ? ' leader' : ''}">
             <div class="result-rank">#${i + 1}</div>
-            <div class="result-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" />` : `<div class="c-initial">${escapeHtml((c.name || '?').charAt(0))}</div>`}</div>
+            <div class="result-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;c-initial&quot;>${initChar}</div>'" />` : `<div class="c-initial">${initChar}</div>`}</div>
             <div class="result-info">
               <div class="result-name">${escapeHtml(c.name)}</div>
               <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%"></div></div>
@@ -2258,7 +2374,7 @@
         await persistCandidates(copy, `Candidato removido: ${removedName}`);
         showToast(`Candidato "${removedName}" removido.`);
       } catch (err) {
-        alert('Erro ao remover: ' + err.message);
+        handleWriteError('remover candidato', err);
       }
     };
 
@@ -2282,7 +2398,7 @@
         closeModal('candidateModal');
         showToast('✅ Candidato guardado!');
       } catch (err) {
-        alert('Erro ao guardar candidato: ' + err.message);
+        handleWriteError('guardar candidato', err);
       }
     };
 
@@ -2324,7 +2440,8 @@
         'totals/all': 0,
         voted_fingerprints: null,
         'meta/votingSessionId': newSessionId,
-        'meta/votingOpen': false
+        'meta/votingOpen': false,
+        'meta/rev': makeRev(newSessionId, false, meta.candidatesVersion)
       };
       if (record.totalVotes > 0 || candidates.length > 0) {
         updates[`archives/${record.sessionId}`] = record;
@@ -2334,7 +2451,7 @@
         logAction(`🗑 Sessão arquivada (${record.sessionId}) — Nova: ${newSessionId}`);
         showToast('✅ Resultados arquivados e nova sessão criada!');
       } catch (err) {
-        alert('Erro no reset: ' + err.message);
+        handleWriteError('arquivar e reiniciar a sessão', err);
       }
     };
 
@@ -2384,8 +2501,9 @@
       if (!confirm(`Restaurar snapshot de ${new Date(s.createdAt).toLocaleString('pt-PT')}?\nIsto substitui meta, candidates, votes e totals/all.`)) return;
       const sum = Object.values(s.votes || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
       try {
+        const ver = Date.now();
         await update(ref(db), {
-          meta: { ...(s.meta || {}), candidatesVersion: Date.now() },
+          meta: { ...(s.meta || {}), candidatesVersion: ver, rev: makeRev((s.meta && s.meta.votingSessionId) || meta.votingSessionId, s.meta && s.meta.votingOpen, ver) },
           candidates: s.candidates || [],
           votes: s.votes || {},
           'totals/all': sum
@@ -2393,7 +2511,7 @@
         logAction(`Snapshot restaurado: ${s.reason}`);
         showToast('✅ Snapshot restaurado!');
       } catch (err) {
-        alert('Erro ao restaurar: ' + err.message);
+        handleWriteError('restaurar snapshot', err);
       }
     };
 
@@ -2436,18 +2554,33 @@
           const importedVotes = data.votes || {};
           const sum = Object.values(importedVotes).reduce((acc, v) => acc + (Number(v) || 0), 0);
 
-          if (!confirm(`Importar backup com ${cands.length} candidatos e ${sum} votos?\nA votação ficará fechada por segurança.`)) return;
+          const hasCats = data.categories && typeof data.categories === 'object';
+          const hasComps = data.companies && typeof data.companies === 'object';
+          const extraMsg = hasCats ? ` e ${Object.keys(data.categories).length} categorias` : '';
+
+          if (!confirm(`Importar backup com ${cands.length} candidatos${extraMsg} e ${sum} votos?\nA votação ficará fechada por segurança.`)) return;
           saveLocalSnapshot('Antes de import JSON');
-          await update(ref(db), {
-            meta: { ...importedMeta, votingOpen: false, candidatesVersion: Date.now() },
+          const ver = Date.now();
+          const updates = {
+            meta: { ...importedMeta, votingOpen: false, candidatesVersion: ver, rev: makeRev(importedMeta.votingSessionId || 'default', false, ver) },
             candidates: cands,
             votes: importedVotes,
             'totals/all': sum
-          });
-          logAction(`Backup JSON importado (${cands.length} cand., ${sum} votos)`);
+          };
+          if (hasCats) {
+            updates.categories = data.categories;
+            cachedCategories = data.categories;
+          }
+          if (hasComps) {
+            updates.companies = data.companies;
+            cachedCompanies = data.companies;
+          }
+          await update(ref(db), updates);
+          updateNextCategoryBtn();
+          logAction(`Backup JSON importado (${cands.length} cand.${extraMsg}, ${sum} votos)`);
           showToast('✅ Backup importado com sucesso!');
         } catch (err) {
-          alert('Erro ao importar JSON: ' + err.message);
+          handleWriteError('importar backup JSON', err);
         } finally {
           input.value = '';
         }
@@ -2550,7 +2683,10 @@
       const t = TEMPLATES.find((x) => x.id === id);
       if (!t) return;
       const includeText = document.getElementById('tplIncludeText').checked;
-      const patch = { theme: t.theme };
+      const patch = {
+        theme: t.theme,
+        rev: makeRev(meta.votingSessionId, meta.votingOpen, meta.candidatesVersion)
+      };
       if (includeText) {
         patch.title = t.name;
         patch.subtitle = t.desc;
@@ -2562,7 +2698,7 @@
         logAction(`Template aplicado: ${t.name}${includeText ? ' (+ texto)' : ''}`);
         showToast(`✨ "${t.name}" aplicado!`);
       } catch (err) {
-        alert('Erro ao aplicar template: ' + err.message);
+        handleWriteError('aplicar template', err);
       }
     };
 
@@ -2619,9 +2755,97 @@
       });
     }
 
+    // ── CATEGORIAS AA26 (CARREGADAS SOB DEMANDA) ──
+    let cachedCategories = {};
+    let cachedCompanies = {};
+    window.loadCategoriesSection = async function () {
+      const area = document.getElementById('categoriesArea');
+      area.innerHTML = '<div class="empty-list">A carregar categorias…</div>';
+      try {
+        const [catSnap, compSnap] = await Promise.all([
+          get(ref(db, 'categories')),
+          get(ref(db, 'companies'))
+        ]);
+        cachedCategories = catSnap.val() || {};
+        cachedCompanies = compSnap.val() || {};
+        const list = Object.values(cachedCategories).sort((a, b) => (a.order || 99) - (b.order || 99));
+        if (!list.length) {
+          area.innerHTML = '<div class="empty-list">Nenhuma categoria encontrada. Importa <code>aa26-firebase-import.json</code> em Controlo → Importar Backup (.json).</div>';
+          return;
+        }
+        area.innerHTML = list.map((cat) => {
+          const isActive = meta.activeCategoryId === cat.id;
+          const nomCount = Array.isArray(cat.nominees) ? cat.nominees.length : (cat.nominees ? Object.keys(cat.nominees).length : 0);
+          const comp = cat.companyId ? cachedCompanies[cat.companyId] : null;
+          const pLogo = safeImgSrc(cat.partnerLogo || (comp && comp.logo));
+          return `<div class="archive-card" style="${isActive ? 'border-color:var(--success);' : ''}">
+            <div class="archive-head" style="margin-bottom:0">
+              <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                ${pLogo ? `<img src="${escapeHtml(pLogo)}" alt="" style="height:34px;max-width:68px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,0.04);padding:3px" referrerpolicy="no-referrer" />` : ''}
+                <div>
+                  <div class="archive-title">
+                    ${String(cat.order || 0).padStart(2, '0')} · ${escapeHtml(cat.name)}
+                    ${isActive ? ' <span class="badge open" style="margin-left:6px">ATIVA</span>' : ''}
+                    ${cat.honorary ? ' <span class="badge" style="margin-left:6px;background:rgba(201,168,76,0.16);color:#f5c518;border:1px solid rgba(201,168,76,0.35)">HONORÁRIO</span>' : ''}
+                  </div>
+                  <div class="archive-meta">${nomCount} nomeado(s)${cat.partner ? ` · Parceria: ${escapeHtml(cat.partner)}` : ''}</div>
+                </div>
+              </div>
+              <button class="btn ${isActive ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="activateCategory('${escapeHtml(cat.id)}')">
+                ${isActive ? '↻ Recarregar' : '▶ Ativar Categoria'}
+              </button>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (err) {
+        area.innerHTML = `<div class="empty-list" style="color:var(--danger)">Erro ao carregar categorias: ${escapeHtml(err.message)}</div>`;
+      }
+    };
+
+    window.activateCategory = async function (catId) {
+      const cat = cachedCategories[catId];
+      if (!cat) return;
+      const nomList = normalizeCandidates(cat.nominees);
+      const currentRecord = buildArchiveRecord();
+      const willArchive = currentRecord.totalVotes > 0;
+      if (!confirm(`Ativar categoria "${cat.name}" (${nomList.length} nomeados)?\n\n${willArchive ? `• Os ${currentRecord.totalVotes} votos atuais serão arquivados em /archives/${currentRecord.sessionId}.\n` : ''}• A votação ficará fechada até a abrires.\n• Os votos e fingerprints desta sessão serão limpos.\n\nContinuar?`)) return;
+
+      saveLocalSnapshot(`Antes de ativar ${cat.name}`);
+      const comp = cat.companyId ? cachedCompanies[cat.companyId] : null;
+      const version = Date.now();
+      const newSid = `aa26_${cat.id}`;
+      const updates = {
+        candidates: nomList,
+        votes: null,
+        'totals/all': 0,
+        voted_fingerprints: null,
+        'meta/subtitle': cat.name,
+        'meta/description': cat.description || `Escolhe o vencedor em ${cat.name}.`,
+        'meta/partner': cat.partner || null,
+        'meta/partnerLogo': cat.partnerLogo || (cat.partner && comp && comp.logo) || null,
+        'meta/activeCategoryId': cat.id,
+        'meta/votingSessionId': newSid,
+        'meta/candidatesVersion': version,
+        'meta/votingOpen': false,
+        'meta/rev': makeRev(newSid, false, version)
+      };
+      if (willArchive) {
+        updates[`archives/${currentRecord.sessionId}`] = currentRecord;
+      }
+      try {
+        await update(ref(db), updates);
+        logAction(`Categoria ativada: ${cat.name} (${nomList.length} nomeados)`);
+        showToast(`🏆 "${cat.name}" ativada! (${nomList.length} nomeados)`);
+        window.loadCategoriesSection();
+      } catch (err) {
+        handleWriteError('ativar categoria', err);
+      }
+    };
+
     window._onSectionChange = function (name) {
       if (name === 'templates') buildTemplatesSection();
       if (name === 'archives') window.loadArchives();
+      if (name === 'categories') window.loadCategoriesSection();
     };
   </script>
 </body>

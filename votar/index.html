@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Votação ao Vivo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307060a'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23c8a96e' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="description"
     content="Sistema de votação em tempo real — rápido, leve, seguro e transparente." />
   <meta property="og:title" content="Votação ao Vivo" />
@@ -394,26 +395,35 @@
       display: none;
     }
 
-    /* ── VOTED BANNER ── */
+    /* ── VOTED BANNER (SEQUENCIAL) ── */
     .voted-banner {
       display: none;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
-      max-width: 560px;
+      text-align: center;
+      gap: 10px;
+      max-width: 580px;
       margin: 0 auto 28px;
-      padding: 14px 22px;
-      background: color-mix(in srgb, var(--accent) 12%, var(--card-bg));
-      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-      border-radius: 16px;
+      padding: 20px 24px;
+      background: color-mix(in srgb, var(--accent) 11%, var(--card-bg));
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      border-radius: 20px;
       color: var(--text);
-      font-size: 0.9rem;
-      animation: fadeUp 0.5s ease both;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+      font-size: 0.92rem;
+      animation: fadeUp 0.45s ease both;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
     }
 
     .voted-banner.show {
       display: flex;
+    }
+
+    .voted-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .voted-banner-icon {
@@ -430,6 +440,52 @@
 
     .voted-banner strong {
       color: var(--accent2);
+    }
+
+    .voted-banner-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .voted-banner-count {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+      padding: 4px 12px;
+      border-radius: 100px;
+    }
+
+    .voted-next-btn {
+      margin-top: 2px;
+      min-height: 38px;
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: color-mix(in srgb, var(--surface) 80%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+      color: var(--accent2);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .voted-next-btn:hover {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      border-color: var(--accent);
+    }
+
+    .voted-next-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     /* ── TOOLBAR (INSTRUCTION + SEARCH) ── */
@@ -662,6 +718,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 20%;
       display: block;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1413,10 +1470,93 @@
       to { transform: rotate(360deg); }
     }
 
+    /* ── EVENT LOGO & PARTNER BADGE ── */
+    .event-logo-wrap {
+      display: none;
+      justify-content: center;
+      margin-bottom: 18px;
+      animation: fadeDown 0.65s ease both;
+    }
+    .event-logo-wrap.show {
+      display: flex;
+    }
+    .event-logo-img {
+      max-height: 78px;
+      max-width: min(72vw, 320px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.45));
+    }
+
+    .partner-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: fit-content;
+      margin: 18px auto 0;
+      padding: 8px 18px;
+      background: color-mix(in srgb, var(--card-bg) 85%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+      border-radius: 100px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      backdrop-filter: blur(10px);
+      animation: fadeDown 0.7s 0.22s ease both;
+    }
+    .partner-badge.show {
+      display: inline-flex;
+    }
+    .partner-badge img {
+      height: 22px;
+      width: auto;
+      max-width: 96px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .partner-badge strong {
+      color: var(--accent2);
+      font-weight: 600;
+    }
+
+    /* ── MODO EDITORIAL (CATEGORIAS SEM FOTOS) ── */
+    .candidates-grid--text {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+    }
+    .candidates-grid--text .card {
+      padding: 22px 22px 18px;
+      gap: 14px;
+    }
+    .candidates-grid--text .card__photo-wrap {
+      display: none;
+    }
+    .candidates-grid--text .card__name {
+      font-size: 1.4rem;
+      line-height: 1.28;
+    }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 640px) {
+      .site-header {
+        padding: 34px 0 28px;
+        margin-bottom: 24px;
+      }
+
+      .header-ornament {
+        margin-bottom: 16px;
+      }
+
       .candidates-grid {
         grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .candidates-grid.candidates-grid--text {
+        grid-template-columns: 1fr;
         gap: 12px;
       }
 
@@ -1425,7 +1565,7 @@
         gap: 10px;
       }
 
-      .card__name { font-size: 1.1rem; }
+      .card__name { font-size: 1.08rem; }
       .vote-btn { padding: 11px 12px; font-size: 0.74rem; }
       .instruction-strip { padding: 10px 16px; border-radius: 14px; }
       .status-pill { padding: 5px 10px; }
@@ -1483,10 +1623,18 @@
         <div class="orn-star"><span></span><span></span><span></span></div>
         <div class="orn-line r"></div>
       </div>
+      <div class="event-logo-wrap" id="eventLogoWrap">
+        <img id="eventLogoImg" class="event-logo-img" alt="Logo do evento" decoding="async" />
+      </div>
       <span class="header-eyebrow">Sistema de Votação</span>
       <h1 id="eventTitle">Votação ao Vivo</h1>
       <div id="eventSubtitle"></div>
       <p id="eventDescription"></p>
+      <div class="partner-badge" id="partnerBadge">
+        <span>Em parceria com</span>
+        <img id="partnerLogoImg" alt="" style="display:none" decoding="async" />
+        <strong id="partnerNameText"></strong>
+      </div>
     </header>
 
     <!-- ── CLOSED SCREEN ── -->
@@ -1517,12 +1665,19 @@
     <!-- ── VOTING SCREEN ── -->
     <div id="votingScreen">
       <div class="voted-banner" id="votedBanner" role="status" aria-live="polite">
-        <div class="voted-banner-icon" aria-hidden="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
+        <div class="voted-banner-top">
+          <div class="voted-banner-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <span>Voto registado em <strong id="votedBannerName"></strong>!</span>
         </div>
-        <span>Voto registado em <strong id="votedBannerName"></strong>. Obrigado por participar!</span>
+        <div class="voted-banner-count" id="votedBannerCount" style="display:none"></div>
+        <div class="voted-banner-sub">Aguarda pela próxima votação — esta página atualiza-se automaticamente assim que abrir.</div>
+        <button type="button" class="voted-next-btn" id="checkNextBtn" onclick="manualCheckStatus()">
+          <span>↻ Verificar próxima votação</span>
+        </button>
       </div>
 
       <div class="voting-toolbar">
@@ -1533,7 +1688,7 @@
             <line x1="12" y1="8" x2="12" y2="12" />
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
-          <span>Escolhe o teu favorito — apenas um voto por dispositivo</span>
+          <span id="instructionText">Escolhe o teu favorito — apenas um voto por dispositivo</span>
         </div>
 
         <div class="search-wrap" id="searchWrap">
@@ -1701,18 +1856,32 @@
       const CANDIDATES_CACHE_KEY = 'votar_candidates_cache_v2';
       const DEVICE_SEED_KEY = 'votar_device_seed_v2';
       const VOTED_PREFIX = 'votar_voted_';
+      const TERMS_ACCEPTED_KEY = 'votar_terms_accepted_v3';
 
       let currentMeta = null;
       let allCandidates = [];
       let currentSessionId = 'default';
+      let lastRev = null;
       let votingOpen = false;
       let hasVoted = false;
       let votedCandidateId = null;
       let deviceFingerprint = null;
       let isVoting = false;
+      let isChecking = false;
       let pollTimer = null;
       let searchQuery = '';
       let lastLoadedFonts = new Set();
+
+      function countVotedSessions() {
+        let count = 0;
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(VOTED_PREFIX) && localStorage.getItem(k)) count++;
+          }
+        } catch (e) { /* ignora */ }
+        return count;
+      }
 
       // ── UTILITÁRIOS DE SEGURANÇA ──
       function escapeHtml(value) {
@@ -1728,7 +1897,7 @@
       function safeImgSrc(url) {
         if (!url || typeof url !== 'string') return null;
         const trimmed = url.trim();
-        if (/^(https?:\/\/|\.\/|\/)/i.test(trimmed)) return trimmed;
+        if (/^(https?:\/\/|\.\/|\.\.\/|\/)/i.test(trimmed)) return trimmed;
         if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return trimmed;
         return null;
       }
@@ -1988,16 +2157,24 @@
 
       function showClosedScreen(eventName, isEmptyDb) {
         const el = document.getElementById('closedScreen');
+        const votedCount = countVotedSessions();
         el.style.display = 'flex';
         document.getElementById('votingScreen').style.display = 'none';
         document.getElementById('closedEventName').textContent = eventName || '';
-        document.getElementById('closedEyebrow').textContent = isEmptyDb ? 'Em preparação' : 'Aguarda';
-        document.getElementById('closedHeadline').innerHTML = isEmptyDb
-          ? 'Nenhuma votação<br />ativa de momento'
-          : 'As votações ainda<br />não abriram';
-        document.getElementById('closedSub').textContent = isEmptyDb
-          ? 'Ainda não existe uma votação configurada. Volta mais tarde ou verifica o estado abaixo.'
-          : 'Aguarda pela abertura oficial da votação. Esta página verifica automaticamente de forma leve.';
+
+        if (isEmptyDb) {
+          document.getElementById('closedEyebrow').textContent = 'Em preparação';
+          document.getElementById('closedHeadline').innerHTML = 'Nenhuma votação<br />ativa de momento';
+          document.getElementById('closedSub').textContent = 'Ainda não existe uma votação configurada. Volta mais tarde ou verifica o estado abaixo.';
+        } else if (votedCount > 0) {
+          document.getElementById('closedEyebrow').textContent = `Já votaste em ${votedCount} ${votedCount === 1 ? 'votação' : 'votações'}`;
+          document.getElementById('closedHeadline').innerHTML = 'Votação em pausa<br />A próxima abre já a seguir';
+          document.getElementById('closedSub').textContent = 'Mantém esta página aberta — ela atualiza-se automaticamente assim que a próxima categoria abrir.';
+        } else {
+          document.getElementById('closedEyebrow').textContent = 'Aguarda';
+          document.getElementById('closedHeadline').innerHTML = 'As votações ainda<br />não abriram';
+          document.getElementById('closedSub').textContent = 'Aguarda pela abertura oficial da votação. Esta página verifica automaticamente de forma leve.';
+        }
         el.classList.remove('visible');
         requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('visible')));
       }
@@ -2015,6 +2192,14 @@
         }
         const cand = allCandidates.find((c) => c.id === votedId);
         document.getElementById('votedBannerName').textContent = cand ? cand.name : 'o teu candidato';
+        const cntEl = document.getElementById('votedBannerCount');
+        const cnt = countVotedSessions();
+        if (cnt > 0) {
+          cntEl.textContent = `Já votaste em ${cnt} ${cnt === 1 ? 'categoria' : 'categorias'}`;
+          cntEl.style.display = 'inline-flex';
+        } else {
+          cntEl.style.display = 'none';
+        }
         banner.classList.add('show');
       }
 
@@ -2084,7 +2269,13 @@
       function renderCandidates(candidates, votedId) {
         const grid = document.getElementById('candidatesGrid');
         const searchWrap = document.getElementById('searchWrap');
+        const instrEl = document.getElementById('instructionText');
         searchWrap.classList.toggle('show', candidates.length > 6);
+        if (instrEl) {
+          instrEl.textContent = candidates.length
+            ? `${candidates.length} nomeados · apenas 1 voto por dispositivo`
+            : 'Escolhe o teu favorito — apenas um voto por dispositivo';
+        }
 
         const q = searchQuery.trim().toLowerCase();
         const filtered = q
@@ -2105,6 +2296,8 @@
         }
 
         grid.innerHTML = '';
+        const hasAnyPhoto = candidates.some((c) => Boolean(safeImgSrc(c.photo)));
+        grid.classList.toggle('candidates-grid--text', !hasAnyPhoto);
         const alreadyVoted = !!votedId;
 
         filtered.forEach((c, idx) => {
@@ -2115,7 +2308,8 @@
           const safeDesc = escapeHtml(c.description || '');
           const safeId = escapeHtml(c.id);
           const imgSrc = safeImgSrc(c.photo);
-          const initial = escapeHtml((c.name || '?').trim().charAt(0).toUpperCase());
+          const initialText = (c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?';
+          const initial = escapeHtml(initialText);
 
           const card = document.createElement('div');
           card.className = 'card' + (isVoted ? ' card--voted' : '') + (alreadyVoted && !isVoted ? ' card--dimmed' : '');
@@ -2124,16 +2318,17 @@
 
           card.innerHTML = `
             <div class="card__num">${String(originalIndex + 1).padStart(2, '0')}</div>
+            ${hasAnyPhoto ? `
             <div class="card__photo-wrap">
               ${imgSrc
-                ? `<img src="${escapeHtml(imgSrc)}" alt="${safeName}" class="card__photo" loading="lazy" decoding="async" />`
+                ? `<img src="${escapeHtml(imgSrc)}" alt="${safeName}" class="card__photo" loading="lazy" decoding="async" referrerpolicy="no-referrer" />`
                 : `<div class="card__photo-placeholder">${initial}</div>`
               }
               ${isVoted ? `
                 <div class="card__check" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </div>` : ''}
-            </div>
+            </div>` : ''}
             <div class="card__body">
               <div class="card__name">${safeName}</div>
               ${safeSub ? `<div class="card__subtitle">${safeSub}</div>` : ''}
@@ -2154,6 +2349,16 @@
             </div>
           `;
 
+          const imgEl = card.querySelector('.card__photo');
+          if (imgEl) {
+            imgEl.addEventListener('error', () => {
+              const ph = document.createElement('div');
+              ph.className = 'card__photo-placeholder';
+              ph.textContent = initialText;
+              imgEl.replaceWith(ph);
+            }, { once: true });
+          }
+
           if (!alreadyVoted) {
             card.querySelector('.vote-btn').addEventListener('click', () => castVote(c.id, c.name));
           }
@@ -2169,9 +2374,10 @@
         const confirmYes = document.getElementById('confirmYes');
         const confirmNo = document.getElementById('confirmNo');
 
+        const alreadyAccepted = safeGetLS(TERMS_ACCEPTED_KEY) === '1';
         confirmNameEl.textContent = name;
-        termsCheck.checked = false;
-        confirmYes.disabled = true;
+        termsCheck.checked = alreadyAccepted;
+        confirmYes.disabled = !alreadyAccepted;
         confirmYes.innerHTML = 'Confirmar Voto';
         openModal('confirmModal');
         confirmNo.focus();
@@ -2183,19 +2389,25 @@
           confirmYes.innerHTML = '<span class="spinner"></span> A registar voto…';
 
           try {
-            // Re-verifica estado da votação (apenas ~400B)
+            // Re-verifica estado da votação (apenas ~600B)
             const freshMeta = await fbGet('meta');
             if (!freshMeta || !freshMeta.votingOpen) {
               closeModal('confirmModal');
-              votingOpen = false;
-              showClosedScreen((freshMeta && freshMeta.title) || 'Votação', !freshMeta);
-              updateStatusBar(false);
-              schedulePolling();
+              await applyMetaState(freshMeta, false);
               showToast('A votação foi encerrada.', 'warning');
               return;
             }
 
-            const sessionId = safeKey(freshMeta.votingSessionId || currentSessionId || 'default');
+            const freshSessionId = safeKey(freshMeta.votingSessionId || 'default');
+            if (freshSessionId !== currentSessionId) {
+              // Mudou de categoria enquanto o modal estava aberto!
+              closeModal('confirmModal');
+              await applyMetaState(freshMeta, false);
+              showToast('A votação mudou para uma nova categoria! Escolhe novamente.', 'warning');
+              return;
+            }
+
+            const sessionId = freshSessionId;
             currentSessionId = sessionId;
             const fp = await generateFingerprint();
 
@@ -2207,7 +2419,8 @@
               closeModal('confirmModal');
               updateVotedBanner(existingVote);
               renderCandidates(allCandidates, existingVote);
-              showToast('Já votaste nesta sessão.', 'warning');
+              schedulePolling();
+              showToast('Já votaste nesta categoria.', 'warning');
               return;
             }
 
@@ -2226,7 +2439,8 @@
                 votedCandidateId = recheck;
                 updateVotedBanner(recheck);
                 renderCandidates(allCandidates, recheck);
-                showToast('Já votaste nesta sessão.', 'warning');
+                schedulePolling();
+                showToast('Já votaste nesta categoria.', 'warning');
               } else {
                 showToast('Não foi possível registar o voto (votação fechada ou acesso bloqueado).', 'error');
               }
@@ -2236,6 +2450,7 @@
               throw new Error(`HTTP ${res.status}`);
             }
 
+            safeSetLS(TERMS_ACCEPTED_KEY, '1');
             hasVoted = true;
             votedCandidateId = cid;
             safeSetLS(VOTED_PREFIX + sessionId, cid);
@@ -2243,7 +2458,9 @@
             updateVotedBanner(cid);
             renderCandidates(allCandidates, cid);
             launchConfetti();
-            showToast(`Votaste em "${name}"! Obrigado.`, 'success');
+            showToast(`Votaste em "${name}"! Aguarda pela próxima categoria.`, 'success');
+            // Passa para polling leve de /meta/rev (~30B) para apanhar a próxima votação!
+            schedulePolling();
           } catch (err) {
             showToast('Erro de ligação ao registar o voto. Tenta novamente.', 'error');
             confirmYes.disabled = !termsCheck.checked;
@@ -2259,7 +2476,7 @@
         };
       }
 
-      // ── POLLING INTELIGENTE (SÓ QUANDO FECHADA) ──
+      // ── POLLING ULTRA-LEVE VIA /meta/rev.json (~30 BYTES) ──
       function stopPolling() {
         if (pollTimer) {
           clearTimeout(pollTimer);
@@ -2269,37 +2486,98 @@
 
       function schedulePolling() {
         stopPolling();
-        if (votingOpen || document.hidden) return;
-        const delay = 14000 + Math.floor(Math.random() * 5000);
+        if (document.hidden) return;
+        // Fechada ou já votou: ~10–14s (~30 bytes/check). Aberta e por votar: ~25–33s.
+        const fast = !votingOpen || hasVoted;
+        const delay = fast
+          ? 10000 + Math.floor(Math.random() * 4000)
+          : 25000 + Math.floor(Math.random() * 8000);
         pollTimer = setTimeout(async () => {
-          if (!document.hidden && !votingOpen) {
-            await loadState(false);
+          if (!document.hidden) {
+            await checkForUpdates(false);
           }
         }, delay);
       }
 
+      async function checkForUpdates(isManual) {
+        if (isChecking) return;
+        isChecking = true;
+        try {
+          if (!currentMeta || isManual) {
+            const meta = await fbGet('meta');
+            await applyMetaState(meta, isManual);
+            return;
+          }
+          // Consulta ultra-leve: apenas ~30 bytes!
+          const rev = await fbGet('meta/rev');
+          if (rev === null || rev === undefined) {
+            // Fallback caso a BD ainda não tenha o campo meta/rev
+            const meta = await fbGet('meta');
+            await applyMetaState(meta, false);
+            return;
+          }
+          if (String(rev) !== String(lastRev)) {
+            const meta = await fbGet('meta');
+            await applyMetaState(meta, false);
+          } else {
+            schedulePolling();
+          }
+        } catch (err) {
+          if (isManual) showToast('Sem ligação ao servidor. Tenta novamente.', 'error');
+          schedulePolling();
+        } finally {
+          isChecking = false;
+        }
+      }
+
       window.manualCheckStatus = async function () {
-        const btn = document.getElementById('checkStatusBtn');
-        const label = btn.querySelector('span');
-        btn.disabled = true;
-        label.textContent = 'A verificar…';
-        await loadState(true);
-        btn.disabled = false;
-        label.textContent = 'Verificar estado';
+        const btns = [document.getElementById('checkStatusBtn'), document.getElementById('checkNextBtn')].filter(Boolean);
+        btns.forEach((b) => { b.disabled = true; });
+        const statusLabel = document.querySelector('#checkStatusBtn span');
+        const nextLabel = document.querySelector('#checkNextBtn span');
+        if (statusLabel) statusLabel.textContent = 'A verificar…';
+        if (nextLabel) nextLabel.textContent = 'A verificar…';
+
+        await checkForUpdates(true);
+
+        btns.forEach((b) => { b.disabled = false; });
+        if (statusLabel) statusLabel.textContent = 'Verificar estado';
+        if (nextLabel) nextLabel.textContent = '↻ Verificar próxima votação';
       };
 
-      // ── CARREGAR ESTADO ──
-      async function loadState(isManual) {
+      function clearSearchUI() {
+        searchQuery = '';
+        const input = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('searchClear');
+        if (input) input.value = '';
+        if (clearBtn) clearBtn.classList.remove('show');
+      }
+
+      function clearHeaderBranding() {
+        const logoWrap = document.getElementById('eventLogoWrap');
+        const logoImg = document.getElementById('eventLogoImg');
+        logoWrap.classList.remove('show');
+        logoImg.removeAttribute('src');
+        const pBadge = document.getElementById('partnerBadge');
+        const pLogo = document.getElementById('partnerLogoImg');
+        pBadge.classList.remove('show');
+        pLogo.style.display = 'none';
+        pLogo.removeAttribute('src');
+      }
+
+      // ── APLICAR ESTADO DE /meta (SUPORTA TRANSIÇÃO ENTRE CATEGORIAS) ──
+      async function applyMetaState(meta, isManual) {
         try {
-          const meta = await fbGet('meta');
           if (!meta || typeof meta !== 'object') {
             currentMeta = null;
+            lastRev = null;
             votingOpen = false;
             document.title = 'Votação';
             document.getElementById('topbarTitle').textContent = 'Votação';
             document.getElementById('eventTitle').textContent = 'Votação ao Vivo';
             document.getElementById('eventSubtitle').textContent = '';
             document.getElementById('eventDescription').textContent = '';
+            clearHeaderBranding();
             showClosedScreen('', true);
             updateStatusBar(false, 'Em preparação');
             if (isManual) showToast('Ainda não há nenhuma votação aberta.', 'info');
@@ -2307,32 +2585,86 @@
             return;
           }
 
+          const prevSessionId = currentMeta ? currentSessionId : null;
+          const newSessionId = safeKey(meta.votingSessionId || 'default');
+          const sessionChanged = prevSessionId !== null && newSessionId !== prevSessionId;
+
           currentMeta = meta;
+          lastRev = meta.rev !== undefined && meta.rev !== null ? String(meta.rev) : null;
           applyTheme(meta.theme);
 
           const title = meta.title || 'Votação';
-          document.title = title + ' — Votação ao Vivo';
+          const subtitle = meta.subtitle || '';
+          document.title = (subtitle ? `${subtitle} — ` : '') + title;
           document.getElementById('topbarTitle').textContent = title;
           document.getElementById('eventTitle').textContent = title;
-          document.getElementById('eventSubtitle').textContent = meta.subtitle || '';
+          document.getElementById('eventSubtitle').textContent = subtitle;
           document.getElementById('eventDescription').textContent = meta.description || '';
 
+          // Logo do evento
+          const logoWrap = document.getElementById('eventLogoWrap');
+          const logoImg = document.getElementById('eventLogoImg');
+          const validEventLogo = safeImgSrc(meta.eventLogo);
+          if (validEventLogo) {
+            logoImg.src = validEventLogo;
+            logoImg.alt = title;
+            logoWrap.classList.add('show');
+            logoImg.onerror = () => logoWrap.classList.remove('show');
+          } else {
+            logoWrap.classList.remove('show');
+            logoImg.removeAttribute('src');
+          }
+
+          // Badge de parceria (em vez de repetir nos cartões!)
+          const partnerBadge = document.getElementById('partnerBadge');
+          const partnerLogoImg = document.getElementById('partnerLogoImg');
+          const partnerNameText = document.getElementById('partnerNameText');
+          if (meta.partner) {
+            partnerNameText.textContent = meta.partner;
+            const validPartnerLogo = safeImgSrc(meta.partnerLogo);
+            if (validPartnerLogo) {
+              partnerLogoImg.src = validPartnerLogo;
+              partnerLogoImg.alt = meta.partner;
+              partnerLogoImg.style.display = 'block';
+              partnerLogoImg.onerror = () => { partnerLogoImg.style.display = 'none'; };
+            } else {
+              partnerLogoImg.style.display = 'none';
+              partnerLogoImg.removeAttribute('src');
+            }
+            partnerBadge.classList.add('show');
+          } else {
+            partnerBadge.classList.remove('show');
+            partnerLogoImg.style.display = 'none';
+            partnerLogoImg.removeAttribute('src');
+          }
+
           votingOpen = Boolean(meta.votingOpen);
-          currentSessionId = safeKey(meta.votingSessionId || 'default');
+          currentSessionId = newSessionId;
+
+          if (sessionChanged) {
+            // Reset limpo para a próxima votação/categoria!
+            hasVoted = false;
+            votedCandidateId = null;
+            allCandidates = [];
+            clearSearchUI();
+            if (!isVoting) closeModal('confirmModal');
+            updateVotedBanner(null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
 
           if (!votingOpen) {
-            showClosedScreen(title, false);
+            const label = subtitle ? `${title} — ${subtitle}` : title;
+            showClosedScreen(label, false);
             updateStatusBar(false);
-            if (isManual) showToast('A votação continua encerrada.', 'info');
+            if (isManual) showToast('A votação continua em pausa.', 'info');
             schedulePolling();
             return;
           }
 
-          // Votação aberta → para o polling automático!
-          stopPolling();
+          // Votação aberta
           updateStatusBar(true);
           showVotingScreen();
-          if (!allCandidates.length) showSkeleton();
+          if (sessionChanged || !allCandidates.length) showSkeleton();
 
           const [candidates, votedId] = await Promise.all([
             loadCandidatesWithCache(meta.candidatesVersion),
@@ -2345,6 +2677,13 @@
 
           updateVotedBanner(votedCandidateId);
           renderCandidates(allCandidates, votedCandidateId);
+
+          if (sessionChanged && !hasVoted) {
+            showToast(`🏆 Nova votação aberta: ${subtitle || title}!`, 'success');
+          } else if (isManual && hasVoted) {
+            showToast('Ainda na mesma categoria. Aguarda pela próxima!', 'info');
+          }
+          schedulePolling();
         } catch (err) {
           updateStatusBar(false, 'Sem ligação');
           if (!currentMeta) showClosedScreen('', true);
@@ -2357,8 +2696,8 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           stopPolling();
-        } else if (!votingOpen) {
-          loadState(false);
+        } else {
+          checkForUpdates(false);
         }
       });
 
@@ -2395,7 +2734,7 @@
 
       // Arranque
       generateFingerprint();
-      loadState(false);
+      checkForUpdates(false);
     })();
   </script>
 

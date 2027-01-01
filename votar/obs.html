@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Display — Resultados ao Vivo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0a'/%3E%3Cpath d='M18 44V28m14 16V18m14 26V34' fill='none' stroke='%23c9a84c' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -153,6 +154,40 @@
       align-items: center;
       gap: 20px;
     }
+
+    .obs-event-logo {
+      height: 64px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      display: none;
+      flex-shrink: 0;
+    }
+    .obs-event-logo.show { display: block; }
+
+    .obs-partner-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 6px 14px;
+      width: fit-content;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .obs-partner-badge.show { display: inline-flex; }
+    .obs-partner-badge img {
+      height: 22px;
+      width: auto;
+      max-width: 90px;
+      object-fit: contain;
+    }
+    .obs-partner-badge strong { color: var(--accent2); }
 
     .event-title {
       font-family: var(--font-display);
@@ -579,7 +614,7 @@
     function safeImgSrc(url) {
       if (!url || typeof url !== 'string') return null;
       const t = url.trim();
-      if (/^(https?:\/\/|\.\/|\/)/i.test(t)) return t;
+      if (/^(https?:\/\/|\.\/|\.\.\/|\/)/i.test(t)) return t;
       if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(t)) return t;
       return null;
     }
@@ -681,9 +716,31 @@
       candidates.forEach((c) => {
         let item = cardElements.get(c.id);
         const imgSrc = safeImgSrc(c.photo);
-        const photoHtml = imgSrc
-          ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" class="photo" decoding="async" />`
-          : `<div class="photo-placeholder">${escapeHtml((c.name || '?').charAt(0).toUpperCase())}</div>`;
+        const initialChar = (c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?';
+        const setPhotoSlot = (slot) => {
+          slot.innerHTML = '';
+          slot.dataset.src = imgSrc || '';
+          if (imgSrc) {
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = c.name || '';
+            img.className = 'photo';
+            img.decoding = 'async';
+            img.referrerPolicy = 'no-referrer';
+            img.addEventListener('error', () => {
+              const ph = document.createElement('div');
+              ph.className = 'photo-placeholder';
+              ph.textContent = initialChar;
+              img.replaceWith(ph);
+            }, { once: true });
+            slot.appendChild(img);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'photo-placeholder';
+            ph.textContent = initialChar;
+            slot.appendChild(ph);
+          }
+        };
 
         if (!item) {
           item = document.createElement('div');
@@ -692,7 +749,7 @@
           item.innerHTML = `
             <div class="rank-badge"><span class="rank-num">01</span><span class="rank-arrow"></span></div>
             <div class="photo-wrap">
-              <div class="photo-slot">${photoHtml}</div>
+              <div class="photo-slot"></div>
               <div class="crown">👑</div>
             </div>
             <div class="info">
@@ -707,18 +764,16 @@
               <div class="bar-wrap"><div class="bar"></div></div>
             </div>
           `;
+          setPhotoSlot(item.querySelector('.photo-slot'));
           cardElements.set(c.id, item);
           grid.appendChild(item);
         } else {
           const slot = item.querySelector('.photo-slot');
           if (slot.dataset.src !== (imgSrc || '')) {
-            slot.innerHTML = photoHtml;
-            slot.dataset.src = imgSrc || '';
+            setPhotoSlot(slot);
           }
         }
 
-        const slot = item.querySelector('.photo-slot');
-        slot.dataset.src = imgSrc || '';
         item.querySelector('.cname').textContent = c.name || '';
         const subEl = item.querySelector('.csub');
         subEl.textContent = c.subtitle || '';
@@ -832,6 +887,34 @@
       applyTheme(meta.theme);
       document.getElementById('eventTitle').textContent = meta.title || 'Resultados';
       document.getElementById('eventSubtitle').textContent = meta.subtitle || '';
+
+      const logoEl = document.getElementById('obsEventLogo');
+      const eLogo = safeImgSrc(meta.eventLogo);
+      if (eLogo) {
+        logoEl.src = eLogo;
+        logoEl.classList.add('show');
+        logoEl.onerror = () => logoEl.classList.remove('show');
+      } else {
+        logoEl.classList.remove('show');
+      }
+
+      const pBadge = document.getElementById('obsPartnerBadge');
+      const pLogoEl = document.getElementById('obsPartnerLogo');
+      if (meta.partner) {
+        document.getElementById('obsPartnerName').textContent = meta.partner;
+        const pLogo = safeImgSrc(meta.partnerLogo);
+        if (pLogo) {
+          pLogoEl.src = pLogo;
+          pLogoEl.style.display = 'block';
+          pLogoEl.onerror = () => { pLogoEl.style.display = 'none'; };
+        } else {
+          pLogoEl.style.display = 'none';
+        }
+        pBadge.classList.add('show');
+      } else {
+        pBadge.classList.remove('show');
+      }
+
       updateStatus(Boolean(meta.votingOpen));
       loadCandidatesForVersion(meta.candidatesVersion);
     });
@@ -869,6 +952,7 @@
       <header class="header">
         <div>
           <div class="header-left">
+            <img id="obsEventLogo" class="obs-event-logo" alt="Logo" decoding="async" />
             <div class="event-title" id="eventTitle">Resultados</div>
             <div class="live-badge" id="liveBadge">
               <div class="live-dot"></div>
@@ -876,6 +960,11 @@
             </div>
           </div>
           <div class="event-subtitle" id="eventSubtitle"></div>
+          <div class="obs-partner-badge" id="obsPartnerBadge">
+            <span>Em parceria com</span>
+            <img id="obsPartnerLogo" alt="" style="display:none" decoding="async" />
+            <strong id="obsPartnerName"></strong>
+          </div>
         </div>
         <div class="header-right">
           <div class="total-votes-box">
