@@ -1687,7 +1687,17 @@
       'use strict';
 
       // ── CONFIG (ZERO SDK, ZERO WEBSOCKETS, REST API NATIVA) ──
-      const DB_URL = 'https://aawards-default-rtdb.firebaseio.com';
+      const firebaseConfig = {
+        apiKey: "AIzaSyA8azNy6GEgD190y_fW91ahUbKa1w5veik",
+        authDomain: "aawards.firebaseapp.com",
+        databaseURL: "https://aawards-default-rtdb.firebaseio.com",
+        projectId: "aawards",
+        storageBucket: "aawards.firebasestorage.app",
+        messagingSenderId: "839334918366",
+        appId: "1:839334918366:web:454a259fa3e2665b46ea4f",
+        measurementId: "G-NLLMB9THVX"
+      };
+      const DB_URL = firebaseConfig.databaseURL.replace(/\/+$/, '');
       const CANDIDATES_CACHE_KEY = 'votar_candidates_cache_v2';
       const DEVICE_SEED_KEY = 'votar_device_seed_v2';
       const VOTED_PREFIX = 'votar_voted_';
