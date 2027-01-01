@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Organização — Armindo Awards 2026</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/logo-armindo-awards.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage-atmosphere" aria-hidden="true"></div>
+  <canvas id="awards-dust" aria-hidden="true"></canvas>
+
+  <div class="aw-rail left" aria-hidden="true">
+    <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="5" y1="5" x2="19" y2="19"/>
+      <line x1="19" y1="5" x2="5" y2="19"/>
+    </svg>
+    <div class="aw-rail-line"></div>
+    <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="aw-rail right" aria-hidden="true">
+    <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+    <div class="aw-rail-line"></div>
+    <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="5" y1="5" x2="19" y2="19"/>
+      <line x1="19" y1="5" x2="5" y2="19"/>
+    </svg>
+  </div>
+
+  <div class="page-shell">
+    <!-- Ecrã de PIN -->
+    <section class="pin-screen" id="pin-screen">
+      <img src="assets/logo-armindo-awards.png" alt="armindo AWARDS">
+      <div class="stage-divider" aria-hidden="true">
+        <span class="stage-divider-line"></span>
+        <span class="stage-divider-dot"></span>
+        <span class="stage-divider-line right"></span>
+      </div>
+      <h1 class="panel-heading" style="margin-top:16px;font-size:1.35rem;">Área da Organização</h1>
+      <p class="panel-sub" style="margin:8px auto 26px;">Introduz o código de acesso para gerir a lista de convidados e os Termos e Condições.</p>
+
+      <form id="pin-form" novalidate>
+        <div class="field">
+          <input
+            type="password"
+            id="pin-input"
+            class="input"
+            style="text-align:center;letter-spacing:0.3em;"
+            placeholder="PIN"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-label="PIN de acesso"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Entrar</button>
+      </form>
+      <p class="field-hint" style="margin-top:20px;">
+        <a href="index.html" class="link-btn">Voltar ao portal público</a>
+      </p>
+    </section>
+
+    <!-- Painel Principal -->
+    <main class="admin-shell hidden" id="admin-app">
+      <header class="admin-header">
+        <div class="admin-brand">
+          <img src="assets/logo-armindo-awards.png" alt="armindo AWARDS">
+          <div class="admin-brand-meta">
+            <h1>Lista de Convidados · 2026</h1>
+            <p id="admin-phase-label">A carregar estado…</p>
+          </div>
+        </div>
+
+        <div class="admin-header-actions">
+          <span class="admin-live-state">
+            <span class="conn-dot" id="admin-conn-dot"></span>
+            <span id="admin-conn-label">A ligar…</span>
+          </span>
+          <a href="index.html" class="btn btn-ghost btn-sm">Portal Público</a>
+          <button type="button" class="btn btn-gold btn-sm" id="export-csv-btn">Exportar CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn">Sair</button>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="kpi-ledger" aria-label="Resumo de inscrições">
+        <div class="kpi-cell ok">
+          <div class="kpi-label">Confirmados</div>
+          <div class="kpi-value" id="kpi-confirmed">0</div>
+        </div>
+        <div class="kpi-cell err">
+          <div class="kpi-label">Cancelados</div>
+          <div class="kpi-value" id="kpi-cancelled">0</div>
+        </div>
+        <div class="kpi-cell">
+          <div class="kpi-label">Total</div>
+          <div class="kpi-value" id="kpi-total">0</div>
+        </div>
+      </section>
+
+      <!-- Pesquisa e filtros -->
+      <div class="admin-toolbar">
+        <input
+          type="search"
+          id="admin-search"
+          class="input admin-search"
+          placeholder="Pesquisar por nome"
+          aria-label="Pesquisar convidados"
+        >
+
+        <div class="filter-tabs" role="group" aria-label="Filtrar estado">
+          <button type="button" class="filter-pill active" data-filter="all">Todos</button>
+          <button type="button" class="filter-pill" data-filter="confirmed">Confirmados</button>
+          <button type="button" class="filter-pill" data-filter="cancelled">Cancelados</button>
+        </div>
+      </div>
+
+      <!-- Tabela (desktop) / Cards (telemóvel) -->
+      <div class="table-wrap">
+        <table class="guest-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Estado</th>
+              <th>Termos</th>
+              <th>Inscrito em</th>
+              <th>Cancelado em</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="guest-table-body">
+            <tr>
+              <td colspan="6" class="empty-state">A carregar lista de convidados…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Ferramentas -->
+      <section class="admin-grid-2">
+        <div class="admin-section">
+          <h2 class="panel-heading" style="font-size:1.3rem;">Registo manual</h2>
+          <p class="panel-sub">Adiciona convidados diretamente pela organização, mesmo após 17/01/2027.</p>
+
+          <form id="manual-add-form" novalidate>
+            <div class="field">
+              <label class="field-label" for="manual-name">Nome completo</label>
+              <input type="text" id="manual-name" class="input" placeholder="Ex.: João Pereira" minlength="2" maxlength="100" required>
+            </div>
+            <label class="check-row" for="manual-terms">
+              <input type="checkbox" id="manual-terms" checked>
+              <span class="check-text">Marcar Termos e Condições como aceites.</span>
+            </label>
+            <div class="form-submit-wrap">
+              <button type="submit" class="btn btn-gold btn-full" id="manual-add-btn">Adicionar à Lista</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="admin-section">
+          <h2 class="panel-heading" style="font-size:1.3rem;">Termos e Condições</h2>
+          <p class="panel-sub">Anexa o link do PDF oficial ou o texto definitivo. O portal público atualiza em tempo real.</p>
+
+          <form id="terms-settings-form" novalidate>
+            <div class="field">
+              <label class="field-label" for="terms-url">Link do documento (opcional)</label>
+              <input type="url" id="terms-url" class="input" placeholder="https://... ou assets/termos.pdf">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="terms-version">Versão</label>
+              <input type="text" id="terms-version" class="input" placeholder="Ex.: oficial-v1">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="terms-text">Texto oficial (opcional)</label>
+              <textarea id="terms-text" class="input" placeholder="Cola aqui o texto completo dos Termos e Condições…"></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-gold btn-sm" id="save-terms-btn">Guardar Termos</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-terms-btn">Repor Provisório</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

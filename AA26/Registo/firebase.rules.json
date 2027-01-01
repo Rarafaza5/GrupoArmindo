@@ -1,0 +1,18 @@
+{
+  "_comment": "A plataforma de inscrições utiliza o caminho awards/inscricoes, já coberto por '\"awards\": { \".read\": true, \".write\": true }' em ../Codes/Telas/firebase.rules.",
+  "_optional_tightened_rules_to_merge_into_awards": {
+    "inscricoes": {
+      ".read": true,
+      ".write": true,
+      "guests": {
+        ".indexOn": ["nameNormalized", "status"],
+        "$guestId": {
+          ".validate": "newData.hasChildren(['id', 'name', 'nameNormalized', 'status', 'termsAccepted', 'termsVersion', 'registeredAt']) && (newData.child('status').val() === 'confirmed' || newData.child('status').val() === 'cancelled') && newData.child('termsAccepted').isBoolean() && newData.child('name').isString() && newData.child('name').val().length >= 2 && newData.child('name').val().length <= 100"
+        }
+      },
+      "settings": {
+        ".validate": "newData.isObject() || !newData.exists()"
+      }
+    }
+  }
+}

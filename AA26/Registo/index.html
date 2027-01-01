@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Armindo Awards 2026 — Inscrições</title>
+  <meta name="description" content="Inscrição para os Armindo Awards 2026 (3.ª Edição) — 23 de janeiro de 2027, das 21h00 às 23h30.">
+  <meta property="og:title" content="Armindo Awards 2026 — Inscrições">
+  <meta property="og:description" content="Inscrições até 17 de janeiro de 2027. Cancelamento até 20 de janeiro de 2027.">
+  <meta property="og:image" content="assets/central-bg.png">
+  <link rel="icon" type="image/png" href="assets/logo-armindo-awards.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage-atmosphere" aria-hidden="true"></div>
+  <canvas id="awards-dust" aria-hidden="true"></canvas>
+
+  <!-- Molduras laterais do palco (visíveis em desktop) -->
+  <div class="aw-rail left" aria-hidden="true">
+    <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="5" y1="5" x2="19" y2="19"/>
+      <line x1="19" y1="5" x2="5" y2="19"/>
+    </svg>
+    <div class="aw-rail-line"></div>
+    <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="aw-rail right" aria-hidden="true">
+    <div class="aw-rail-dots"><span></span><span></span><span></span></div>
+    <div class="aw-rail-line"></div>
+    <svg class="aw-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <line x1="12" y1="2" x2="12" y2="22"/>
+      <line x1="2" y1="12" x2="22" y2="12"/>
+      <line x1="5" y1="5" x2="19" y2="19"/>
+      <line x1="19" y1="5" x2="5" y2="19"/>
+    </svg>
+  </div>
+
+  <div class="page-shell">
+    <!-- Barra superior editorial (sem navegação duplicada) -->
+    <header class="top-bar">
+      <span class="top-bar-edition">Armindo Awards · 3.ª Edição</span>
+      <span class="top-bar-meta">23 Jan 2027 · 21h00</span>
+    </header>
+
+    <!-- Mostrado apenas se a ligação ao servidor cair -->
+    <div class="offline-bar hidden" id="offline-bar" role="status">
+      Ligação temporariamente indisponível. Verifica a tua ligação à internet.
+    </div>
+
+    <main class="stage-main">
+      <div class="stage-grid">
+        <!-- Coluna Esquerda: Monumento do Palco -->
+        <aside class="monument-col" aria-label="Armindo Awards 2026">
+          <div class="monument-spire-wrap">
+            <img class="monument-spire" src="assets/trofeu-clean.png" alt="Troféu Armindo Awards">
+          </div>
+
+          <img class="monument-logo" src="assets/logo-armindo-awards.png" alt="armindo AWARDS">
+
+          <div class="stage-divider" aria-hidden="true">
+            <span class="stage-divider-line"></span>
+            <span class="stage-divider-dot"></span>
+            <span class="stage-divider-line right"></span>
+          </div>
+
+          <p class="monument-year">2026</p>
+          <p class="monument-date">23 de janeiro de 2027</p>
+          <p class="monument-time">Das 21h00 às 23h30</p>
+
+          <div class="hero-presenting" aria-label="Presenting Partner: Ovelhas Coloridas">
+            <span class="hero-presenting-label">Presenting Partner</span>
+            <div class="hero-presenting-brand">
+              <img class="hero-presenting-mascot" src="assets/partner-ovelhas-mascot.png" alt="">
+              <img class="hero-presenting-wordmark" src="assets/partner-ovelhas.png" alt="Ovelhas Coloridas">
+            </div>
+          </div>
+        </aside>
+
+        <!-- Coluna Direita: Inscrição e Cancelamento -->
+        <section class="atelier-col" aria-label="Inscrição e cancelamento">
+          <div class="editorial-tabs" role="tablist">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-register" id="tab-btn-register">
+              Inscrever-me
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-manage" id="tab-btn-manage">
+              Cancelar Inscrição
+            </button>
+          </div>
+
+          <!-- Contagem decrescente simétrica -->
+          <div class="cd-strip">
+            <p class="cd-eyebrow" id="countdown-label">Fim das inscrições · 17 jan 2027</p>
+            <div class="cd-row" role="timer" aria-live="off">
+              <div class="cd-unit-block">
+                <span class="cd-num" id="cd-days">--</span>
+                <span class="cd-unit">Dias</span>
+              </div>
+              <div class="cd-unit-block">
+                <span class="cd-num" id="cd-hours">--</span>
+                <span class="cd-unit">Horas</span>
+              </div>
+              <div class="cd-unit-block">
+                <span class="cd-num" id="cd-mins">--</span>
+                <span class="cd-unit">Min</span>
+              </div>
+              <div class="cd-unit-block">
+                <span class="cd-num" id="cd-secs">--</span>
+                <span class="cd-unit">Seg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 1: INSCREVER-ME -->
+          <div class="tab-panel active" id="tab-register" role="tabpanel" aria-labelledby="tab-btn-register">
+            <div class="notice-banner danger hidden" id="reg-closed-banner">
+              <strong>Inscrições encerradas</strong>
+              O prazo terminou às 23h59 de 17 de janeiro de 2027. Se já te inscreveste, ainda podes cancelar até 20 de janeiro de 2027 no separador «Cancelar Inscrição».
+            </div>
+
+            <div id="reg-form-wrap">
+              <h1 class="panel-heading">Confirma a tua presença</h1>
+              <p class="panel-sub">Indica o teu nome completo e aceita os Termos e Condições.</p>
+
+              <form id="register-form" novalidate>
+                <div class="field">
+                  <label class="field-label" for="guest-name">Nome completo</label>
+                  <input
+                    type="text"
+                    id="guest-name"
+                    name="guestName"
+                    class="input"
+                    placeholder="Ex.: Mariana Silva"
+                    autocomplete="name"
+                    minlength="2"
+                    maxlength="100"
+                    aria-describedby="name-error"
+                    required
+                  >
+                  <span class="field-error hidden" id="name-error" role="alert"></span>
+                </div>
+
+                <label class="check-row" for="accept-terms">
+                  <input type="checkbox" id="accept-terms" name="acceptTerms" aria-describedby="terms-error" required>
+                  <span class="check-text">
+                    Li e concordo com os
+                    <button type="button" class="link-btn" id="open-terms-btn">Termos e Condições</button>
+                    <span class="terms-status-inline" id="terms-pending-tag">(documento a anexar)</span>.
+                  </span>
+                </label>
+                <span class="field-error hidden" id="terms-error" role="alert"></span>
+
+                <div class="form-submit-wrap">
+                  <button type="submit" class="btn btn-gold btn-full" id="submit-reg-btn">
+                    Confirmar Inscrição
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Confirmação -->
+            <div class="hidden" id="reg-success-wrap">
+              <div class="confirm-plaque">
+                <div class="confirm-check" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <p class="confirm-eyebrow">Inscrição Confirmada</p>
+                <h2 class="confirm-name" id="confirm-guest-name">—</h2>
+                <p class="confirm-meta">23 de janeiro de 2027 · 21h00 às 23h30<br>3.ª Edição</p>
+                <div class="confirm-rule" aria-hidden="true"></div>
+                <p class="confirm-note">
+                  O teu nome ficou registado na lista oficial. Caso precises de cancelar, tens até <strong>20 de janeiro de 2027</strong> (23h59).
+                </p>
+
+                <div class="confirm-actions">
+                  <button type="button" class="btn btn-outline btn-sm" id="goto-manage-btn">Gerir / Cancelar</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="register-another-btn">Inscrever outra pessoa</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CANCELAR INSCRIÇÃO (PELO NOME) -->
+          <div class="tab-panel" id="tab-manage" role="tabpanel" aria-labelledby="tab-btn-manage">
+            <div class="notice-banner hidden" id="cancel-closed-banner">
+              <strong>Prazo de cancelamento encerrado</strong>
+              O prazo para cancelamento terminou às 23h59 de 20 de janeiro de 2027. Podes continuar a verificar o estado da tua inscrição abaixo.
+            </div>
+
+            <h2 class="panel-heading">Gerir ou cancelar inscrição</h2>
+            <p class="panel-sub">As inscrições feitas neste dispositivo aparecem abaixo. Noutro dispositivo, basta pesquisar pelo nome completo registado.</p>
+
+            <div id="saved-invites-section" class="hidden">
+              <p class="subsection-title">Neste dispositivo</p>
+              <div class="saved-list" id="saved-invites-list"></div>
+            </div>
+
+            <p class="subsection-title">Procurar pelo nome</p>
+            <form id="lookup-form" class="lookup-form" novalidate>
+              <input
+                type="text"
+                id="lookup-name"
+                class="input"
+                placeholder="Ex.: Mariana Silva"
+                autocomplete="name"
+                aria-label="Nome registado"
+                aria-describedby="lookup-error"
+                required
+              >
+              <button type="submit" class="btn btn-outline" id="lookup-btn">Procurar</button>
+            </form>
+            <span class="field-error hidden" id="lookup-error" role="alert"></span>
+
+            <div id="lookup-result" class="lookup-result-wrap"></div>
+          </div>
+
+          <!-- Datas-chave -->
+          <div class="dates-ledger" aria-label="Datas importantes">
+            <div class="dl-item" id="tl-reg">
+              <div class="dl-item-info">
+                <div class="dl-date">17 Jan</div>
+                <div class="dl-title">Limite de inscrições</div>
+              </div>
+              <span class="dl-state" id="tl-reg-state">Abertas</span>
+            </div>
+            <div class="dl-item" id="tl-cancel">
+              <div class="dl-item-info">
+                <div class="dl-date">20 Jan</div>
+                <div class="dl-title">Limite de cancelamento</div>
+              </div>
+              <span class="dl-state" id="tl-cancel-state">Disponível</span>
+            </div>
+            <div class="dl-item" id="tl-event">
+              <div class="dl-item-info">
+                <div class="dl-date">23 Jan</div>
+                <div class="dl-title">Gala · 21h00</div>
+              </div>
+              <span class="dl-state" id="tl-event-state">Em breve</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Secção destacada de Parceiros Oficiais -->
+    <section class="partners-showcase" aria-label="Parceiros oficiais">
+      <!-- Tier 1: Presenting Partner em grande destaque -->
+      <div class="presenting-tier">
+        <div class="tier-eyebrow">
+          <span class="tier-rule" aria-hidden="true"></span>
+          <span>Presenting Partner</span>
+          <span class="tier-rule right" aria-hidden="true"></span>
+        </div>
+        <div class="presenting-brand">
+          <img
+            class="presenting-mascot"
+            src="assets/partner-ovelhas-mascot.png"
+            alt=""
+          >
+          <img
+            class="presenting-logo"
+            src="assets/partner-ovelhas-full.png"
+            alt="Ovelhas Coloridas — Uma Aventura no Espaço!"
+          >
+        </div>
+      </div>
+
+      <!-- Tier 2: Award Partners & Media Partner -->
+      <div class="partners-tier">
+        <div class="partner-card">
+          <div class="partner-card-slot">
+            <img class="partner-card-logo andorinhas" src="assets/partner-andorinhas.png" alt="Servidor das Andorinhas">
+          </div>
+          <span class="partner-card-role">Award Partner</span>
+        </div>
+
+        <div class="partner-card">
+          <div class="partner-card-slot">
+            <img class="partner-card-logo verdade" src="assets/partner-verdade-jovem.png" alt="Verdade Jovem">
+          </div>
+          <span class="partner-card-role">Award Partner</span>
+        </div>
+
+        <div class="partner-card media-partner">
+          <div class="partner-card-slot">
+            <img class="partner-card-logo joca" src="assets/partner-joca-news.png" alt="Joca News">
+          </div>
+          <span class="partner-card-role">Media Partner</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer limpo: Produção e ligações -->
+    <footer class="site-footer" aria-label="Produção e ligações">
+      <div class="footer-prod">
+        <img src="assets/logo-grupo-armindo.png" alt="Grupo Armindo">
+        <span class="credit-role">Produção</span>
+      </div>
+
+      <div class="footer-links">
+        <button type="button" id="footer-terms-btn">Termos</button>
+        <a href="admin.html">Organização</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Termos e Condições -->
+  <div class="modal-backdrop" id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="terms-modal-title">Termos e Condições</h3>
+        <button type="button" class="modal-close" data-close-modal="terms-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="terms-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="terms-modal">Fechar</button>
+        <button type="button" class="btn btn-gold btn-sm" id="accept-terms-modal-btn">Li e Aceito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar Cancelamento -->
+  <div class="modal-backdrop" id="cancel-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="cancel-modal-title">Cancelar Inscrição</h3>
+        <button type="button" class="modal-close" data-close-modal="cancel-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 10px;">
+          Pretendes cancelar a inscrição de <strong id="cancel-target-name" style="color:#fff;font-weight:500;">—</strong>?
+        </p>
+        <p style="font-size: 0.84rem; color: var(--ivory-muted);">
+          Se mudares de ideias, poderás voltar a inscrever-te até às 23h59 de 17 de janeiro de 2027.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="cancel-modal">Manter Inscrição</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-cancel-btn">Confirmar Cancelamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

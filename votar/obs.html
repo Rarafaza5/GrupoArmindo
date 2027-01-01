@@ -3,16 +3,547 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=1920" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Display — Resultados ao Vivo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&family=Outfit:wght@300;400;500;600;700&display=swap"
     rel="stylesheet" />
 
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --accent: #c9a84c;
+      --accent2: #e8d5a3;
+      --text: #f5f0e8;
+      --card-bg: #1a1a1a;
+      --font-display: 'Playfair Display', serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    /* Wrapper escalável: 1:1 perfeito em 1920x1080 no OBS */
+    .stage-wrap {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .page {
+      width: 1920px;
+      height: 1080px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      padding: 48px 60px 50px;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .bg-glow {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(120px);
+      opacity: 0.14;
+    }
+
+    .bg-glow-1 {
+      width: 640px;
+      height: 640px;
+      background: var(--accent);
+      top: -220px;
+      right: -120px;
+    }
+
+    .bg-glow-2 {
+      width: 440px;
+      height: 440px;
+      background: var(--accent2);
+      bottom: -120px;
+      left: 180px;
+      opacity: 0.08;
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.03) 3px, rgba(0, 0, 0, 0.03) 4px);
+      z-index: 10;
+    }
+
+    .grain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 11;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .live-badge {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px 6px 10px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.34);
+      border-radius: 100px;
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #ef4444;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      animation: livePulse 1.3s ease infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .event-title {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .event-subtitle {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 22px;
+      color: var(--accent);
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .total-votes-box {
+      text-align: right;
+    }
+
+    .total-label {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.35);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .total-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 58px;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .dot.open {
+      background: #4ade80;
+      box-shadow: 0 0 12px #4ade80;
+      animation: pulse 2s infinite;
+    }
+
+    .dot.closed {
+      background: #ef4444;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 6px #4ade8077; }
+      50% { box-shadow: 0 0 18px #4ade80cc; }
+    }
+
+    #statusText {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
+      opacity: 0.28;
+      margin-bottom: 28px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* RESULTS GRID */
+    #resultsGrid {
+      display: grid;
+      gap: 16px;
+      flex: 1;
+      align-content: start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .result-item {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.35s, background 0.35s, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s;
+    }
+
+    .result-item.leader {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+
+    .result-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .result-item.leader::before {
+      opacity: 1;
+    }
+
+    .result-item.rank-up-flash {
+      animation: rankPulse 0.7s ease;
+    }
+
+    @keyframes rankPulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+      50% { box-shadow: 0 0 26px 4px color-mix(in srgb, var(--accent) 28%, transparent); }
+      100% { box-shadow: none; }
+    }
+
+    .rank-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.35);
+      width: 42px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .result-item.leader .rank-badge {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .rank-arrow { font-size: 9px; }
+    .rank-up { color: #4ade80; }
+    .rank-down { color: #ef4444; }
+
+    .photo-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .photo {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      object-fit: cover;
+      display: block;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .result-item.leader .photo {
+      border-color: var(--accent);
+    }
+
+    .photo-placeholder {
+      width: 62px;
+      height: 62px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent);
+      opacity: 0.7;
+    }
+
+    .crown {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.65));
+    }
+
+    .result-item.leader .crown {
+      opacity: 1;
+      animation: crownFloat 3s ease infinite;
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-3px); }
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cname {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .result-item.leader .cname {
+      color: var(--accent2);
+    }
+
+    .csub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.42);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vote-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+      min-width: 112px;
+    }
+
+    .vote-data {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .vote-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .result-item.leader .vote-count {
+      color: var(--accent);
+    }
+
+    .vote-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    .bar-wrap {
+      width: 108px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .result-item.leader .bar {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+
+    /* NO DATA */
+    .no-data {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      color: rgba(255, 255, 255, 0.35);
+      position: relative;
+      z-index: 2;
+    }
+
+    .no-data.show {
+      display: flex;
+    }
+
+    .no-data .icon {
+      font-size: 52px;
+      opacity: 0.45;
+    }
+
+    .no-data p {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-style: italic;
+    }
+
+    /* FOOTER */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      flex-shrink: 0;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      z-index: 2;
+    }
+
+    .footer-brand {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .conn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    .conn-dot.offline {
+      background: #ef4444;
+    }
+
+    .footer-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.38);
+    }
+  </style>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA8azNy6GEgD190y_fW91ahUbKa1w5veik",
@@ -25,13 +556,56 @@
       measurementId: "G-NLLMB9THVX"
     };
 
+    const CANDIDATES_CACHE_KEY = 'votar_obs_candidates_v2';
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let config = {};
+    let meta = {};
+    let candidates = [];
     let votes = {};
     let previousRanks = {};
     let lastTotal = 0;
+    let lastCandidatesVersion = null;
+    let renderTimer = null;
+    const loadedFonts = new Set();
+    const cardElements = new Map(); // data-id -> HTMLElement (atualização in-place)
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function safeImgSrc(url) {
+      if (!url || typeof url !== 'string') return null;
+      const t = url.trim();
+      if (/^(https?:\/\/|\.\/|\/)/i.test(t)) return t;
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(t)) return t;
+      return null;
+    }
+
+    function normalizeCandidates(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter((c) => c && typeof c === 'object' && c.name);
+      if (typeof raw === 'object') return Object.values(raw).filter((c) => c && typeof c === 'object' && c.name);
+      return [];
+    }
+
+    function loadGoogleFonts(theme) {
+      if (!theme) return;
+      const skip = new Set(['serif', 'sans-serif', 'monospace', 'playfair display', 'dm sans', 'outfit', 'dm mono']);
+      [theme.fontDisplay, theme.fontBody].forEach((f) => {
+        if (!f) return;
+        const name = f.split(',')[0].trim().replace(/^['"]|['"]$/g, '');
+        const lower = name.toLowerCase();
+        if (!name || skip.has(lower) || loadedFonts.has(lower)) return;
+        loadedFonts.add(lower);
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g, '+')}:wght@300;400;600;700;900&display=swap`;
+        document.head.appendChild(link);
+      });
+    }
 
     function applyTheme(theme) {
       if (!theme) return;
@@ -44,75 +618,180 @@
       root.style.setProperty('--card-bg', theme.cardBg || '#1a1a1a');
       root.style.setProperty('--font-display', theme.fontDisplay || "'Playfair Display', serif");
       root.style.setProperty('--font-body', theme.fontBody || "'DM Sans', sans-serif");
-      if (theme.bgImage) {
-        document.body.style.backgroundImage = `url(${theme.bgImage})`;
-        document.body.style.backgroundSize = 'cover';
-      } else {
-        document.body.style.backgroundImage = '';
-      }
+      const page = document.getElementById('page');
+      const bgImg = safeImgSrc(theme.bgImage);
+      page.style.backgroundImage = bgImg ? `url("${bgImg}")` : '';
+      loadGoogleFonts(theme);
     }
 
-    function renderResults() {
-      const candidates = config.candidates || [];
-      if (!candidates.length) return;
+    async function loadCandidatesForVersion(version) {
+      const verStr = String(version ?? '0');
+      if (lastCandidatesVersion === verStr && candidates.length) return;
+      lastCandidatesVersion = verStr;
 
-      const sorted = [...candidates]
-        .map(c => ({ ...c, count: votes[c.id] || 0 }))
-        .sort((a, b) => b.count - a.count);
+      try {
+        const raw = localStorage.getItem(CANDIDATES_CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && String(cached.version) === verStr && Array.isArray(cached.candidates)) {
+            candidates = cached.candidates;
+            rebuildCardElements();
+            scheduleRender(true);
+            return;
+          }
+        }
+      } catch (e) { /* ignora cache inválida */ }
 
-      const total = sorted.reduce((s, c) => s + c.count, 0);
+      try {
+        const snap = await get(ref(db, 'candidates'));
+        candidates = normalizeCandidates(snap.val());
+        try {
+          localStorage.setItem(CANDIDATES_CACHE_KEY, JSON.stringify({ version: verStr, candidates }));
+        } catch (e) { /* quota */ }
+      } catch (e) {
+        candidates = [];
+      }
+      rebuildCardElements();
+      scheduleRender(true);
+    }
 
-      // Animate total counter
-      animateCounter(document.getElementById('totalCount'), lastTotal, total, 500);
-      lastTotal = total;
-
+    function rebuildCardElements() {
       const grid = document.getElementById('resultsGrid');
-      grid.innerHTML = '';
+      const emptyEl = document.getElementById('emptyState');
+      const validIds = new Set(candidates.map((c) => c.id));
 
-      const count = sorted.length;
-      const cols = count <= 3 ? count : count <= 6 ? 3 : count <= 8 ? 4 : 5;
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      // Remove apenas candidatos que já não existem
+      for (const [id, el] of cardElements.entries()) {
+        if (!validIds.has(id)) {
+          el.remove();
+          cardElements.delete(id);
+        }
+      }
 
-      sorted.forEach((c, i) => {
-        const pct = total ? (c.count / total * 100) : 0;
-        const isLeader = i === 0 && c.count > 0;
-        const item = document.createElement('div');
-        item.className = 'result-item' + (isLeader ? ' leader' : '');
-        item.style.animationDelay = (i * 0.06) + 's';
+      if (!candidates.length) {
+        emptyEl.classList.add('show');
+        document.getElementById('emptyText').textContent = 'A aguardar candidatos…';
+        return;
+      }
 
-        // Detect rank change
-        const prevRank = previousRanks[c.id];
-        let rankChange = '';
-        if (prevRank !== undefined && prevRank !== i) {
-          if (prevRank > i) {
-            rankChange = '<span class="rank-up">▲</span>';
-            item.classList.add('rank-changed');
-          } else {
-            rankChange = '<span class="rank-down">▼</span>';
+      emptyEl.classList.remove('show');
+      const cols = candidates.length <= 3 ? candidates.length : candidates.length <= 6 ? 3 : candidates.length <= 9 ? 3 : 4;
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+      candidates.forEach((c) => {
+        let item = cardElements.get(c.id);
+        const imgSrc = safeImgSrc(c.photo);
+        const photoHtml = imgSrc
+          ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" class="photo" decoding="async" />`
+          : `<div class="photo-placeholder">${escapeHtml((c.name || '?').charAt(0).toUpperCase())}</div>`;
+
+        if (!item) {
+          item = document.createElement('div');
+          item.className = 'result-item';
+          item.dataset.id = c.id;
+          item.innerHTML = `
+            <div class="rank-badge"><span class="rank-num">01</span><span class="rank-arrow"></span></div>
+            <div class="photo-wrap">
+              <div class="photo-slot">${photoHtml}</div>
+              <div class="crown">👑</div>
+            </div>
+            <div class="info">
+              <div class="cname"></div>
+              <div class="csub"></div>
+            </div>
+            <div class="vote-col">
+              <div class="vote-data">
+                <div class="vote-count">0</div>
+                <div class="vote-pct">0.0%</div>
+              </div>
+              <div class="bar-wrap"><div class="bar"></div></div>
+            </div>
+          `;
+          cardElements.set(c.id, item);
+          grid.appendChild(item);
+        } else {
+          const slot = item.querySelector('.photo-slot');
+          if (slot.dataset.src !== (imgSrc || '')) {
+            slot.innerHTML = photoHtml;
+            slot.dataset.src = imgSrc || '';
           }
         }
 
-        item.innerHTML = `
-        <div class="rank-badge">${String(i + 1).padStart(2, '0')} ${rankChange}</div>
-        <div class="photo-wrap">
-          ${c.photo ? `<img src="${c.photo}" alt="${c.name}" class="photo"/>` : `<div class="photo-placeholder">${c.name.charAt(0)}</div>`}
-          ${isLeader ? '<div class="crown">👑</div>' : ''}
-        </div>
-        <div class="info">
-          <div class="cname">${c.name}</div>
-          ${c.subtitle ? `<div class="csub">${c.subtitle}</div>` : ''}
-        </div>
-        <div class="vote-data">
-          <div class="vote-count">${c.count}</div>
-          <div class="vote-pct">${pct.toFixed(1)}%</div>
-        </div>
-        <div class="bar-wrap">
-          <div class="bar" style="--target-w: ${pct}%"></div>
-        </div>
-      `;
-        grid.appendChild(item);
+        const slot = item.querySelector('.photo-slot');
+        slot.dataset.src = imgSrc || '';
+        item.querySelector('.cname').textContent = c.name || '';
+        const subEl = item.querySelector('.csub');
+        subEl.textContent = c.subtitle || '';
+        subEl.style.display = c.subtitle ? 'block' : 'none';
+      });
+    }
 
+    function scheduleRender(immediate = false) {
+      if (immediate) {
+        if (renderTimer) { clearTimeout(renderTimer); renderTimer = null; }
+        renderResults();
+        return;
+      }
+      if (renderTimer) return;
+      renderTimer = setTimeout(() => {
+        renderTimer = null;
+        renderResults();
+      }, 280);
+    }
+
+    function renderResults() {
+      const emptyEl = document.getElementById('emptyState');
+      const grid = document.getElementById('resultsGrid');
+
+      if (!candidates.length) {
+        emptyEl.classList.add('show');
+        document.getElementById('emptyText').textContent = 'A aguardar candidatos…';
+        animateCounter(document.getElementById('totalCount'), lastTotal, 0, 350);
+        lastTotal = 0;
+        return;
+      }
+
+      const sorted = candidates
+        .map((c) => ({ ...c, count: Number(votes[c.id]) || 0 }))
+        .sort((a, b) => b.count - a.count);
+
+      const total = sorted.reduce((s, c) => s + c.count, 0);
+      animateCounter(document.getElementById('totalCount'), lastTotal, total, 480);
+      lastTotal = total;
+
+      emptyEl.classList.toggle('show', false);
+
+      // Reordena nós DOM in-place sem recriar <img>
+      sorted.forEach((c, i) => {
+        const el = cardElements.get(c.id);
+        if (!el) return;
+        const pct = total ? (c.count / total) * 100 : 0;
+        const isLeader = i === 0 && c.count > 0;
+
+        el.classList.toggle('leader', isLeader);
+        el.querySelector('.rank-num').textContent = String(i + 1).padStart(2, '0');
+
+        const arrowEl = el.querySelector('.rank-arrow');
+        const prev = previousRanks[c.id];
+        if (prev !== undefined && prev !== i) {
+          if (prev > i) {
+            arrowEl.textContent = '▲';
+            arrowEl.className = 'rank-arrow rank-up';
+            el.classList.remove('rank-up-flash');
+            void el.offsetWidth;
+            el.classList.add('rank-up-flash');
+          } else {
+            arrowEl.textContent = '▼';
+            arrowEl.className = 'rank-arrow rank-down';
+          }
+        }
         previousRanks[c.id] = i;
+
+        el.querySelector('.vote-count').textContent = c.count;
+        el.querySelector('.vote-pct').textContent = `${pct.toFixed(1)}%`;
+        el.querySelector('.bar').style.width = `${pct}%`;
+
+        grid.appendChild(el);
       });
     }
 
@@ -121,8 +800,7 @@
       const start = performance.now();
       const diff = to - from;
       function tick(now) {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
+        const progress = Math.min((now - start) / duration, 1);
         const ease = 1 - Math.pow(1 - progress, 3);
         el.textContent = Math.round(from + diff * ease);
         if (progress < 1) requestAnimationFrame(tick);
@@ -148,673 +826,99 @@
       }
     }
 
-    onValue(ref(db, 'config'), (snap) => {
-      config = snap.val() || {};
-      applyTheme(config.theme);
-      document.getElementById('eventTitle').textContent = config.title || 'Resultados';
-      document.getElementById('eventSubtitle').textContent = config.subtitle || '';
-      updateStatus(config.votingOpen || false);
-      renderResults();
+    // Listeners ultra-leves (NUNCA ouve /config nem /candidates em contínuo!)
+    onValue(ref(db, 'meta'), (snap) => {
+      meta = snap.val() || {};
+      applyTheme(meta.theme);
+      document.getElementById('eventTitle').textContent = meta.title || 'Resultados';
+      document.getElementById('eventSubtitle').textContent = meta.subtitle || '';
+      updateStatus(Boolean(meta.votingOpen));
+      loadCandidatesForVersion(meta.candidatesVersion);
     });
 
     onValue(ref(db, 'votes'), (snap) => {
       votes = snap.val() || {};
-      renderResults();
-      setTimeout(() => {
-        document.querySelectorAll('.bar').forEach(bar => {
-          bar.style.width = bar.style.getPropertyValue('--target-w') || '0%';
-        });
-      }, 100);
+      scheduleRender(false);
     });
+
+    onValue(ref(db, '.info/connected'), (snap) => {
+      const ok = snap.val() === true;
+      document.getElementById('connDot').className = 'conn-dot' + (ok ? '' : ' offline');
+      document.getElementById('connText').textContent = ok ? 'Em direto' : 'A reconectar…';
+    });
+
+    // Auto-scale para pré-visualização em janelas < 1920x1080
+    function fitStage() {
+      const page = document.getElementById('page');
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      page.style.transform = `scale(${scale})`;
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
   </script>
-
-  <style>
-    :root {
-      --bg: #0a0a0a;
-      --surface: #141414;
-      --accent: #c9a84c;
-      --accent2: #e8d5a3;
-      --text: #f5f0e8;
-      --card-bg: #1a1a1a;
-      --font-display: 'Playfair Display', serif;
-      --font-body: 'DM Sans', sans-serif;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      width: 1920px;
-      height: 1080px;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-    }
-
-    .page {
-      width: 1920px;
-      height: 1080px;
-      display: flex;
-      flex-direction: column;
-      padding: 48px 60px 36px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* BACKGROUND EFFECTS */
-    .bg-glow {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(120px);
-      opacity: 0.12;
-    }
-
-    .bg-glow-1 {
-      width: 600px;
-      height: 600px;
-      background: var(--accent);
-      top: -200px;
-      right: -100px;
-    }
-
-    .bg-glow-2 {
-      width: 400px;
-      height: 400px;
-      background: var(--accent2);
-      bottom: -100px;
-      left: 200px;
-      opacity: 0.07;
-    }
-
-    /* SCANLINES */
-    .scanlines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.03) 3px, rgba(0, 0, 0, 0.03) 4px);
-      z-index: 10;
-    }
-
-    /* GRAIN OVERLAY */
-    .grain-overlay {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 11;
-      opacity: 0.02;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* LIVE BADGE */
-    .live-badge {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px 5px 10px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.3);
-      border-radius: 100px;
-      font-family: var(--font-body);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: #ef4444;
-      animation: liveGlow 2s ease infinite;
-      flex-shrink: 0;
-    }
-
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ef4444;
-      animation: livePulse 1.2s ease infinite;
-    }
-
-    @keyframes livePulse {
-
-      0%,
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      50% {
-        opacity: 0.4;
-        transform: scale(0.7);
-      }
-    }
-
-    @keyframes liveGlow {
-
-      0%,
-      100% {
-        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-      }
-
-      50% {
-        box-shadow: 0 0 16px 0 rgba(239, 68, 68, 0.15);
-      }
-    }
-
-    /* HEADER */
-    .header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 28px;
-      flex-shrink: 0;
-    }
-
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .event-title {
-      font-family: var(--font-display);
-      font-size: 52px;
-      font-weight: 900;
-      line-height: 1.0;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .event-subtitle {
-      font-family: var(--font-display);
-      font-style: italic;
-      font-size: 22px;
-      color: var(--accent);
-      opacity: 0.9;
-      margin-top: 6px;
-    }
-
-    .header-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 12px;
-    }
-
-    .total-votes-box {
-      text-align: right;
-    }
-
-    .total-label {
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.25);
-      margin-bottom: 2px;
-      font-weight: 500;
-    }
-
-    .total-number {
-      font-family: 'DM Mono', monospace;
-      font-size: 56px;
-      font-weight: 500;
-      color: var(--accent);
-      line-height: 1;
-      text-shadow: 0 0 40px rgba(200, 170, 80, 0.15);
-    }
-
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-    }
-
-    .dot.open {
-      background: #4ade80;
-      box-shadow: 0 0 10px #4ade80;
-      animation: pulse 2s infinite;
-    }
-
-    .dot.closed {
-      background: #ef4444;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        box-shadow: 0 0 6px #4ade8077;
-      }
-
-      50% {
-        box-shadow: 0 0 18px #4ade80cc;
-      }
-    }
-
-    #statusText {
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-    }
-
-    /* DIVIDER */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent) 20%, var(--accent) 80%, transparent);
-      opacity: 0.25;
-      margin-bottom: 28px;
-      flex-shrink: 0;
-    }
-
-    /* RESULTS GRID */
-    #resultsGrid {
-      display: grid;
-      gap: 14px;
-      flex: 1;
-      align-content: start;
-    }
-
-    .result-item {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 14px;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      position: relative;
-      overflow: hidden;
-      animation: slideIn 0.5s both;
-      transition: border-color 0.4s, background 0.4s, transform 0.3s;
-    }
-
-    @keyframes slideIn {
-      from {
-        opacity: 0;
-        transform: translateX(-20px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0);
-      }
-    }
-
-    .result-item.leader {
-      border-color: var(--accent);
-      background: rgba(201, 168, 76, 0.08);
-      box-shadow: 0 0 30px rgba(201, 168, 76, 0.06);
-    }
-
-    .result-item::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent), transparent);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .result-item.leader::before {
-      opacity: 1;
-    }
-
-    /* Rank change pulse */
-    .result-item.rank-changed {
-      animation: slideIn 0.5s both, rankPulse 0.6s 0.3s ease both;
-    }
-
-    @keyframes rankPulse {
-      0% {
-        box-shadow: 0 0 0 0 rgba(201, 168, 76, 0.3);
-      }
-
-      50% {
-        box-shadow: 0 0 20px 4px rgba(201, 168, 76, 0.15);
-      }
-
-      100% {
-        box-shadow: none;
-      }
-    }
-
-    .rank-badge {
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.25);
-      width: 36px;
-      flex-shrink: 0;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      justify-content: center;
-    }
-
-    .result-item.leader .rank-badge {
-      color: var(--accent);
-    }
-
-    .rank-up {
-      color: #4ade80;
-      font-size: 9px;
-      animation: arrowBounce 0.6s ease;
-    }
-
-    .rank-down {
-      color: #ef4444;
-      font-size: 9px;
-      animation: arrowBounce 0.6s ease;
-    }
-
-    @keyframes arrowBounce {
-      0% {
-        transform: translateY(0);
-        opacity: 0;
-      }
-
-      30% {
-        opacity: 1;
-      }
-
-      60% {
-        transform: translateY(-4px);
-      }
-
-      100% {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-
-    .photo-wrap {
-      position: relative;
-      flex-shrink: 0;
-    }
-
-    .photo {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      object-fit: cover;
-      display: block;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .result-item.leader .photo {
-      border-color: var(--accent);
-      box-shadow: 0 0 16px rgba(201, 168, 76, 0.15);
-    }
-
-    .photo-placeholder {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 900;
-      color: var(--accent);
-      opacity: 0.5;
-    }
-
-    .crown {
-      position: absolute;
-      top: -14px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 18px;
-      filter: drop-shadow(0 0 8px rgba(255, 200, 0, 0.6));
-      animation: crownFloat 3s ease infinite;
-    }
-
-    @keyframes crownFloat {
-
-      0%,
-      100% {
-        transform: translateX(-50%) translateY(0);
-      }
-
-      50% {
-        transform: translateX(-50%) translateY(-3px);
-      }
-    }
-
-    .info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .cname {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: var(--text);
-    }
-
-    .result-item.leader .cname {
-      color: var(--accent2);
-    }
-
-    .csub {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.3);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .vote-data {
-      text-align: right;
-      flex-shrink: 0;
-      margin-left: 10px;
-    }
-
-    .vote-count {
-      font-family: 'DM Mono', monospace;
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--text);
-      line-height: 1;
-    }
-
-    .result-item.leader .vote-count {
-      color: var(--accent);
-    }
-
-    .vote-pct {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.3);
-      margin-top: 2px;
-    }
-
-    .bar-wrap {
-      width: 90px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.07);
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .bar {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 3px;
-      width: 0%;
-      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .result-item.leader .bar {
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-    }
-
-    /* FOOTER */
-    .footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: auto;
-      flex-shrink: 0;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .footer-brand {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.15);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 500;
-    }
-
-    .footer-time {
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.2);
-    }
-
-    /* LEGAL TICKER */
-    .legal-ticker {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 28px;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      overflow: hidden;
-      border-top: 1px solid rgba(255, 255, 255, 0.04);
-      z-index: 20;
-    }
-
-    .ticker-content {
-      display: inline-block;
-      white-space: nowrap;
-      animation: tickerScroll 45s linear infinite;
-      line-height: 28px;
-      font-size: 10px;
-      letter-spacing: 0.06em;
-      color: rgba(255, 255, 255, 0.25);
-      font-weight: 400;
-    }
-
-    @keyframes tickerScroll {
-      0% {
-        transform: translateX(100%);
-      }
-
-      100% {
-        transform: translateX(-100%);
-      }
-    }
-
-    /* NO DATA */
-    .no-data {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      flex-direction: column;
-      gap: 16px;
-      color: rgba(255, 255, 255, 0.2);
-    }
-
-    .no-data .icon {
-      font-size: 48px;
-      opacity: 0.4;
-    }
-
-    .no-data p {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-style: italic;
-    }
-  </style>
 </head>
 
 <body>
-  <div class="page">
-    <div class="bg-glow bg-glow-1"></div>
-    <div class="bg-glow bg-glow-2"></div>
-    <div class="scanlines"></div>
-    <div class="grain-overlay"></div>
+  <div class="stage-wrap">
+    <div class="page" id="page">
+      <div class="bg-glow bg-glow-1"></div>
+      <div class="bg-glow bg-glow-2"></div>
+      <div class="scanlines"></div>
+      <div class="grain-overlay"></div>
 
-    <header class="header">
-      <div>
-        <div class="header-left">
-          <div class="event-title" id="eventTitle">Resultados</div>
-          <div class="live-badge" id="liveBadge">
-            <div class="live-dot"></div>
-            AO VIVO
+      <header class="header">
+        <div>
+          <div class="header-left">
+            <div class="event-title" id="eventTitle">Resultados</div>
+            <div class="live-badge" id="liveBadge">
+              <div class="live-dot"></div>
+              AO VIVO
+            </div>
+          </div>
+          <div class="event-subtitle" id="eventSubtitle"></div>
+        </div>
+        <div class="header-right">
+          <div class="total-votes-box">
+            <div class="total-label">Total de Votos</div>
+            <div class="total-number" id="totalCount">0</div>
+          </div>
+          <div class="status-row">
+            <div class="dot" id="statusDot"></div>
+            <span id="statusText">—</span>
           </div>
         </div>
-        <div class="event-subtitle" id="eventSubtitle"></div>
+      </header>
+
+      <div class="divider"></div>
+
+      <div id="resultsGrid"></div>
+      <div class="no-data show" id="emptyState">
+        <div class="icon">🗳</div>
+        <p id="emptyText">A aguardar votação…</p>
       </div>
-      <div class="header-right">
-        <div class="total-votes-box">
-          <div class="total-label">Total de Votos</div>
-          <div class="total-number" id="totalCount">0</div>
+
+      <footer class="footer">
+        <div class="footer-brand">GRUPO ARMINDO · SISTEMA DE VOTAÇÃO · RESULTADOS AO VIVO</div>
+        <div class="footer-right">
+          <div class="conn-pill">
+            <div class="conn-dot" id="connDot"></div>
+            <span id="connText">A ligar…</span>
+          </div>
+          <div class="footer-time" id="footerTime"></div>
         </div>
-        <div class="status-row">
-          <div class="dot" id="statusDot"></div>
-          <span id="statusText">—</span>
-        </div>
-      </div>
-    </header>
+      </footer>
+    </div>
+  </div>
 
-    <div class="divider"></div>
-
-    <div id="resultsGrid"></div>
-
-    <footer class="footer">
-      <div class="footer-brand">GRUPO ARMINDO · SISTEMA DE VOTAÇÃO · RESULTADOS AO VIVO</div>
-      <div class="footer-time" id="footerTime"></div>
-    </footer>
-
-
-
-    <script>
-      function updateTime() {
-        const now = new Date();
-        document.getElementById('footerTime').textContent =
-          now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      }
-      updateTime();
-      setInterval(updateTime, 1000);
-
-      const observer = new MutationObserver(() => {
-        setTimeout(() => {
-          document.querySelectorAll('.bar').forEach(bar => {
-            const target = bar.style.getPropertyValue('--target-w');
-            if (target) bar.style.width = target;
-          });
-        }, 200);
-      });
-      observer.observe(document.getElementById('resultsGrid'), { childList: true });
-    </script>
+  <script>
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('footerTime').textContent =
+        now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
 </body>
 
 </html>

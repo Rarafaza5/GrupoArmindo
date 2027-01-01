@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "meta": {
+      ".read": true,
+      ".write": "auth != null",
+      "votingOpen": {
+        ".validate": "newData.isBoolean()"
+      },
+      "votingSessionId": {
+        ".validate": "newData.isString() && newData.val().length <= 80"
+      }
+    },
+    "candidates": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "votes": {
+      ".read": true,
+      ".write": "auth != null",
+      "$candidateId": {
+        ".write": "auth != null || (root.child('meta/votingOpen').val() === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1)",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "totals": {
+      ".read": true,
+      ".write": "auth != null",
+      "all": {
+        ".write": "auth != null || (root.child('meta/votingOpen').val() === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1)",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "voted_fingerprints": {
+      ".read": false,
+      ".write": "auth != null",
+      "$sessionId": {
+        ".read": false,
+        ".write": "auth != null",
+        "$fp": {
+          ".read": true,
+          ".write": "auth != null || (root.child('meta/votingOpen').val() === true && !data.exists() && newData.isString() && newData.val().length > 0 && newData.val().length <= 64)"
+        }
+      }
+    },
+    "archives": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

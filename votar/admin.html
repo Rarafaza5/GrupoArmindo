@@ -1,1635 +1,2628 @@
 <!DOCTYPE html>
 <html lang="pt">
+
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Admin — Votação</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Votação</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, onValue, set, get, remove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyA8azNy6GEgD190y_fW91ahUbKa1w5veik",
-    authDomain: "aawards.firebaseapp.com",
-    databaseURL: "https://aawards-default-rtdb.firebaseio.com",
-    projectId: "aawards",
-    storageBucket: "aawards.firebasestorage.app",
-    messagingSenderId: "839334918366",
-    appId: "1:839334918366:web:454a259fa3e2665b46ea4f"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-
-  let config = {};
-  let candidates = [];
-
-  // ---- AUTH ----
-  const ADMIN_PASS = "admin1234";
-  let authed = false;
-
-  function checkAuth() {
-    const stored = sessionStorage.getItem('admin_auth');
-    if (stored === ADMIN_PASS) { authed = true; showApp(); return; }
-    document.getElementById('authWall').style.display = 'flex';
-    document.getElementById('mainApp').style.display = 'none';
-  }
-  window.doLogin = function() {
-    const val = document.getElementById('passInput').value;
-    if (val === ADMIN_PASS) {
-      sessionStorage.setItem('admin_auth', val);
-      authed = true;
-      document.getElementById('authWall').style.display = 'none';
-      showApp();
-    } else {
-      document.getElementById('authError').style.display = 'block';
-      document.getElementById('passInput').classList.add('shake');
-      setTimeout(() => document.getElementById('passInput').classList.remove('shake'), 500);
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --surface: #13131a;
+      --surface2: #1b1b24;
+      --surface3: #242432;
+      --accent: #8b7fff;
+      --accent-dim: rgba(139, 127, 255, 0.12);
+      --accent-glow: rgba(139, 127, 255, 0.25);
+      --text: #eaeaf2;
+      --text-muted: #7c7c96;
+      --text-subtle: #505068;
+      --border: #222230;
+      --border-light: #323244;
+      --danger: #ff5555;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --radius: 12px;
     }
-  };
-  document.getElementById('passInput')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter') window.doLogin();
-  });
 
-  function showApp() {
-    document.getElementById('mainApp').style.display = 'block';
-    loadConfig();
-  }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-  // ---- LOAD CONFIG ----
-  function loadConfig() {
-    onValue(ref(db, 'config'), (snap) => {
-      config = snap.val() || {};
-      candidates = config.candidates || [];
-      populateForm();
-      renderCandidateList();
-      updateSessionInfo();
-    });
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    onValue(ref(db, 'votes'), (snap) => {
-      const votes = snap.val() || {};
-      updateVoteCounts(votes);
-    });
+    /* ── AUTH WALL ── */
+    #authWall {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
 
-    onValue(ref(db, 'voted_fingerprints'), (snap) => {
-      const data = snap.val() || {};
-      let totalFp = 0;
-      Object.values(data).forEach(session => {
-        if (typeof session === 'object') totalFp += Object.keys(session).length;
-      });
-      const el = document.getElementById('fingerprintCount');
-      if (el) el.textContent = totalFp;
-    });
+    .auth-glow {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(139, 127, 255, 0.12), transparent 70%);
+      pointer-events: none;
+      filter: blur(60px);
+    }
 
-    onValue(ref(db, '.info/connected'), (snap) => {
-      const dot = document.getElementById('fbStatusDot');
-      const txt = document.getElementById('fbStatusText');
-      if (snap.val() === true) {
-        dot.className = 'fb-dot connected';
-        txt.textContent = 'Firebase Conectado';
-      } else {
-        dot.className = 'fb-dot disconnected';
-        txt.textContent = 'Desconectado';
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 40px 36px;
+      width: min(100%, 400px);
+      text-align: center;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .auth-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.5;
+    }
+
+    .auth-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(139, 127, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 1.5rem;
+    }
+
+    .auth-box h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; }
+    .auth-box p { color: var(--text-muted); margin-bottom: 22px; font-size: 0.85rem; line-height: 1.55; }
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .auth-tab.active {
+      background: var(--surface3);
+      color: var(--text);
+    }
+
+    .auth-box input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-box input[type=password] {
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.16em;
+    }
+
+    .auth-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    #authError {
+      color: var(--danger);
+      font-size: 0.8rem;
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 85, 85, 0.1);
+      border: 1px solid rgba(255, 85, 85, 0.25);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    /* ── LAYOUT ── */
+    #mainApp { display: none; }
+    .admin-layout { display: flex; min-height: 100vh; }
+
+    /* ── MOBILE HEADER ── */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border-light);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .sidebar-backdrop.show { display: block; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      z-index: 70;
+    }
+
+    .sidebar-header {
+      padding: 24px 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-logo-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(139, 127, 255, 0.25);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .sidebar-logo-title { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+    .sidebar-logo-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
+
+    .nav-section { padding: 14px 12px 6px; }
+    .nav-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0 8px 7px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      font-size: 0.87rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 2px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-dim); color: var(--accent); }
+    .nav-item .icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      background: var(--surface2);
+    }
+    .nav-item.active .icon { background: rgba(139, 127, 255, 0.18); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fb-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .fb-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .fb-dot.connected { background: var(--success); box-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
+    .fb-dot.disconnected { background: var(--danger); }
+
+    .auth-badge {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .logout-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main-content {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .page-header-left h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .page-header-left p { color: var(--text-muted); font-size: 0.85rem; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── ALERT BANNERS ── */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .alert-banner.warning {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .alert-banner.danger {
+      background: rgba(255, 85, 85, 0.08);
+      border: 1px solid rgba(255, 85, 85, 0.35);
+      color: #fecaca;
+    }
+    .alert-banner.info {
+      background: rgba(139, 127, 255, 0.09);
+      border: 1px solid rgba(139, 127, 255, 0.32);
+      color: #ddd6fe;
+    }
+    .alert-banner.success {
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      color: #bbf7d0;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── EMERGENCY ── */
+    .emergency-btn {
+      padding: 10px 18px;
+      border-radius: 9px;
+      background: rgba(255, 85, 85, 0.1);
+      border: 1px solid rgba(255, 85, 85, 0.38);
+      color: var(--danger);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-transform: uppercase;
+    }
+    .emergency-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* ── TOGGLE ── */
+    .vote-control { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .toggle { position: relative; width: 54px; height: 30px; cursor: pointer; display: inline-block; }
+    .toggle input { display: none; }
+    .toggle-track { position: absolute; inset: 0; background: var(--border-light); border-radius: 30px; transition: background 0.2s; }
+    .toggle input:checked ~ .toggle-track { background: var(--success); }
+    .toggle-thumb {
+      position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; transition: transform 0.2s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(24px); }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .badge.open { background: rgba(74, 222, 128, 0.12); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.25); }
+    .badge.closed { background: rgba(255, 85, 85, 0.12); color: var(--danger); border: 1px solid rgba(255, 85, 85, 0.25); }
+
+    .session-info {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .session-info-item { display: flex; flex-direction: column; gap: 4px; }
+    .session-info-item .label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+    .session-info-item .value { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent); word-break: break-all; }
+
+    /* ── STATS ── */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.7rem;
+      color: var(--accent);
+      font-weight: 500;
+      line-height: 1.1;
+    }
+    .stat-value.ok { color: var(--success); }
+    .stat-value.warn { color: var(--warning); }
+    .stat-value.bad { color: var(--danger); }
+    .stat-label { color: var(--text-muted); font-size: 0.72rem; margin-top: 6px; font-weight: 500; }
+
+    /* ── BANDWIDTH METER ── */
+    .bw-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+    .bw-table th, .bw-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bw-table th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .bw-table td.mono { font-family: 'DM Mono', monospace; }
+
+    .bw-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 8px;
+      background: var(--surface3);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bw-bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      background: var(--success);
+      transition: width 0.4s ease, background 0.3s;
+    }
+
+    /* ── FORMS ── */
+    .form-row { display: flex; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+    .form-group { flex: 1; min-width: 190px; }
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 10px 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .form-group textarea { resize: vertical; min-height: 76px; }
+
+    .color-input-wrap { display: flex; align-items: center; gap: 8px; }
+    .color-input-wrap input[type=color] {
+      width: 40px;
+      height: 38px;
+      padding: 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+    .color-input-wrap input[type=text] { flex: 1; font-family: 'DM Mono', monospace; font-size: 0.82rem; }
+
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .preset-btn {
+      padding: 8px 15px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 500;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--text); }
+    .preset-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; box-shadow: 0 4px 16px var(--accent-glow); }
+    .btn-secondary { background: var(--surface2); border: 1px solid var(--border-light); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: rgba(255, 85, 85, 0.1); border: 1px solid rgba(255, 85, 85, 0.32); color: var(--danger); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 7px; }
+
+    .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ── CANDIDATES ── */
+    .candidates-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    #candidateList { display: flex; flex-direction: column; gap: 8px; }
+    .empty-list { text-align: center; color: var(--text-muted); padding: 38px 16px; font-size: 0.88rem; font-style: italic; }
+
+    .candidate-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      flex-wrap: wrap;
+    }
+    .candidate-item:hover { border-color: var(--border-light); background: var(--surface3); }
+    .c-num { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-subtle); width: 22px; flex-shrink: 0; }
+    .c-thumb {
+      width: 44px; height: 44px; border-radius: 9px; overflow: hidden;
+      flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+    }
+    .c-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .c-initial {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--accent); font-size: 1.1rem; background: var(--accent-dim);
+    }
+    .c-info { flex: 1; min-width: 120px; }
+    .c-name { font-weight: 600; font-size: 0.9rem; word-break: break-word; }
+    .c-sub { color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; }
+    .c-size {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.66rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-left: 6px;
+    }
+    .c-size.ok { background: rgba(74, 222, 128, 0.12); color: var(--success); }
+    .c-size.warn { background: rgba(251, 191, 36, 0.14); color: var(--warning); }
+    .c-size.bad { background: rgba(255, 85, 85, 0.15); color: var(--danger); }
+
+    .c-votes-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(139, 127, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .c-actions { display: flex; gap: 5px; }
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-size: 0.85rem;
+    }
+    .btn-icon:hover:not(:disabled) { background: var(--surface); border-color: var(--accent); color: var(--accent); }
+    .btn-icon:disabled { opacity: 0.28; cursor: not-allowed; }
+    .btn-icon.danger:hover { border-color: var(--danger); background: rgba(255, 85, 85, 0.1); color: var(--danger); }
+
+    /* ── RESULTS ── */
+    #resultsArea { display: flex; flex-direction: column; gap: 8px; }
+    .result-row {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 16px;
+    }
+    .result-row.leader { border-color: rgba(139, 127, 255, 0.38); background: rgba(139, 127, 255, 0.06); }
+    .result-rank { font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--text-muted); width: 28px; text-align: center; }
+    .result-row.leader .result-rank { color: var(--accent); }
+    .result-thumb { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); }
+    .result-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .result-info { flex: 1; min-width: 0; }
+    .result-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+    .result-bar-wrap { height: 5px; background: var(--surface3); border-radius: 5px; overflow: hidden; }
+    .result-bar { height: 100%; background: var(--accent); border-radius: 5px; transition: width 0.45s ease; }
+    .result-row.leader .result-bar { background: linear-gradient(90deg, var(--accent), #c0b8ff); }
+    .result-count { font-family: 'DM Mono', monospace; font-size: 0.92rem; white-space: nowrap; }
+    .result-count span { color: var(--text-muted); font-size: 0.75rem; }
+
+    /* ── ARCHIVES & SNAPSHOTS ── */
+    .archive-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .archive-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .archive-title { font-weight: 700; font-size: 0.96rem; }
+    .archive-meta { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .archive-rows { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+    .archive-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      font-size: 0.82rem; padding: 6px 10px;
+      background: var(--surface); border-radius: 7px;
+    }
+
+    /* ── AUDIT LOG ── */
+    .audit-log {
+      max-height: 360px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+    }
+    .log-entry {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 9px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      font-size: 0.79rem;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-time { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+    .log-msg { color: var(--text); line-height: 1.45; word-break: break-word; }
+
+    /* ── CODE BLOCK ── */
+    .code-box {
+      background: #08080c;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: #c4b5fd;
+      overflow-x: auto;
+      max-height: 340px;
+      white-space: pre;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(10px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 28px;
+      width: min(100%, 540px);
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .modal-close {
+      background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted);
+      font-size: 1rem; cursor: pointer; padding: 5px 10px; border-radius: 7px;
+    }
+    .modal-close:hover { color: var(--text); }
+
+    .photo-mode-tabs {
+      display: flex; gap: 6px; margin-bottom: 12px;
+      background: var(--surface2); padding: 4px; border-radius: 9px; border: 1px solid var(--border);
+    }
+    .photo-mode-tab {
+      flex: 1; padding: 8px 10px; border: none; border-radius: 7px;
+      background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .photo-mode-tab.active { background: var(--surface3); color: var(--text); }
+
+    .photo-upload-area {
+      display: block;
+      border: 1.5px dashed var(--border-light);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .photo-upload-area:hover { border-color: var(--accent); background: var(--accent-dim); }
+    .photo-upload-area input { display: none; }
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .photo-preview-wrap.show { display: flex; }
+    #c_photoPreview {
+      width: 68px; height: 85px; border-radius: 8px; object-fit: cover;
+      border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .photo-stats { font-size: 0.76rem; color: var(--text-muted); line-height: 1.5; flex: 1; text-align: left; }
+    .photo-stats strong { color: var(--success); }
+
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+
+    /* ── TEMPLATES ── */
+    .tpl-filter-btn {
+      padding: 7px 14px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text-muted); font-family: inherit; font-size: 0.78rem; font-weight: 500; cursor: pointer;
+    }
+    .tpl-filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+    .tpl-section-block { margin-bottom: 32px; }
+    .tpl-cat-label { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .tpl-cat-label span { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; }
+    .tpl-cat-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+    .tpl-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .tpl-card.tpl-applied { border-color: var(--success); }
+    .tpl-preview { height: 120px; padding: 12px; position: relative; }
+    .tpl-mock-bar { display: flex; flex-direction: column; gap: 4px; border-bottom: 1px solid; padding-bottom: 6px; margin-bottom: 8px; }
+    .tpl-mock-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .tpl-mock-line { height: 4px; border-radius: 2px; }
+    .tpl-mock-cards { display: flex; gap: 5px; }
+    .tpl-mock-card { flex: 1; border-radius: 5px; border: 1px solid; padding: 5px; }
+    .tpl-id { position: absolute; top: 7px; right: 7px; font-family: 'DM Mono', monospace; font-size: 0.58rem; padding: 2px 7px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: rgba(255, 255, 255, 0.65); }
+    .tpl-info { padding: 12px 14px 4px; flex: 1; }
+    .tpl-name { font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+    .tpl-desc { font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px; }
+    .tpl-swatches { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tpl-swatch { width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+    .tpl-apply-btn {
+      margin: 0 14px 14px; padding: 9px 12px; background: transparent; border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text-muted); font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .tpl-apply-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tpl-card.tpl-applied .tpl-apply-btn { background: rgba(74, 222, 128, 0.1); border-color: var(--success); color: var(--success); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent);
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      z-index: 250;
+      transform: translateX(130%);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      max-width: min(90vw, 340px);
+    }
+    .toast.show { transform: translateX(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 820px) {
+      .mobile-topbar { display: flex; }
+      .admin-layout { flex-direction: column; }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+        box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
       }
-    });
-  }
-
-  function populateForm() {
-    document.getElementById('f_title').value = config.title || '';
-    document.getElementById('f_subtitle').value = config.subtitle || '';
-    document.getElementById('f_description').value = config.description || '';
-
-    const t = config.theme || {};
-    document.getElementById('t_bg').value = t.bg || '#0a0a0a';
-    document.getElementById('t_surface').value = t.surface || '#141414';
-    document.getElementById('t_accent').value = t.accent || '#c9a84c';
-    document.getElementById('t_accent2').value = t.accent2 || '#e8d5a3';
-    document.getElementById('t_text').value = t.text || '#f5f0e8';
-    document.getElementById('t_cardBg').value = t.cardBg || '#1a1a1a';
-    document.getElementById('t_fontDisplay').value = t.fontDisplay || "'Playfair Display', serif";
-    document.getElementById('t_fontBody').value = t.fontBody || "'DM Sans', sans-serif";
-    document.getElementById('t_radius').value = t.radius || '12px';
-
-    document.getElementById('votingToggle').checked = config.votingOpen || false;
-    updateToggleLabel(config.votingOpen);
-  }
-
-  function updateSessionInfo() {
-    const el = document.getElementById('currentSessionId');
-    if (el) el.textContent = config.votingSessionId || 'default';
-  }
-
-  // ---- VOTING TOGGLE ----
-  window.toggleVoting = async function() {
-    const isOpen = document.getElementById('votingToggle').checked;
-    await set(ref(db, 'config/votingOpen'), isOpen);
-    if (isOpen && !config.votingSessionId) {
-      const sessionId = 'session_' + Date.now();
-      await set(ref(db, 'config/votingSessionId'), sessionId);
+      .sidebar.open { transform: translateX(0); }
+      .main-content { padding: 18px 16px 40px; }
     }
-    updateToggleLabel(isOpen);
-    logAction(isOpen ? 'Votação Aberta' : 'Votação Fechada');
-    showToast(isOpen ? '✅ Votação Aberta!' : '🔒 Votação Fechada');
-  };
+  </style>
+</head>
 
-  function updateToggleLabel(isOpen) {
-    const lbl = document.getElementById('toggleLabel');
-    const badge = document.getElementById('votingBadge');
-    if (isOpen) {
-      lbl.textContent = 'Fechar Votação';
-      badge.textContent = 'ABERTA';
-      badge.className = 'badge open';
-    } else {
-      lbl.textContent = 'Abrir Votação';
-      badge.textContent = 'FECHADA';
-      badge.className = 'badge closed';
-    }
-  }
+<body>
 
-  window.emergencyStop = async function() {
-    if (!confirm('⚠️ PARAGEM DE EMERGÊNCIA\n\nIsto irá fechar a votação imediatamente.\nTens a certeza?')) return;
-    await set(ref(db, 'config/votingOpen'), false);
-    document.getElementById('votingToggle').checked = false;
-    updateToggleLabel(false);
-    logAction('⚠️ PARAGEM DE EMERGÊNCIA');
-    showToast('🛑 Votação parada de emergência!');
-  };
+  <!-- AUTH -->
+  <div id="authWall" style="display:flex">
+    <div class="auth-glow"></div>
+    <div class="auth-box">
+      <div class="auth-icon">🔐</div>
+      <h2>Admin Panel</h2>
+      <p>Gere a votação em tempo real com consumo mínimo de Firebase.</p>
 
-  window.resetVotes = async function() {
-    if (!confirm('⚠️ ATENÇÃO — RESET TOTAL\n\nIsto irá:\n• Apagar TODOS os votos\n• Limpar TODOS os registos de dispositivos\n• Gerar uma nova sessão de votação\n\nEsta ação é IRREVERSÍVEL. Continuar?')) return;
-    if (!confirm('Última confirmação: Tens mesmo a certeza?\n\nTodos os dados serão permanentemente eliminados.')) return;
-    await set(ref(db, 'votes'), null);
-    await set(ref(db, 'voted_fingerprints'), null);
-    const newSessionId = 'session_' + Date.now();
-    await set(ref(db, 'config/votingSessionId'), newSessionId);
-    logAction('🗑 RESET TOTAL — Nova sessão: ' + newSessionId);
-    showToast('🗑 Reset total concluído! Nova sessão criada.');
-  };
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLocal" onclick="setAuthTab('local')">Password Rápida</button>
+        <button type="button" class="auth-tab" id="tabFirebase" onclick="setAuthTab('firebase')">Firebase Auth</button>
+      </div>
 
-  window.saveEventInfo = async function() {
-    await set(ref(db, 'config/title'), document.getElementById('f_title').value);
-    await set(ref(db, 'config/subtitle'), document.getElementById('f_subtitle').value);
-    await set(ref(db, 'config/description'), document.getElementById('f_description').value);
-    logAction('Informação do evento atualizada');
-    showToast('✅ Informação guardada!');
-  };
+      <p id="authError"></p>
 
-  window.saveTheme = async function() {
-    const theme = {
-      bg: document.getElementById('t_bg').value,
-      surface: document.getElementById('t_surface').value,
-      accent: document.getElementById('t_accent').value,
-      accent2: document.getElementById('t_accent2').value,
-      text: document.getElementById('t_text').value,
-      cardBg: document.getElementById('t_cardBg').value,
-      fontDisplay: document.getElementById('t_fontDisplay').value,
-      fontBody: document.getElementById('t_fontBody').value,
-      radius: document.getElementById('t_radius').value,
-    };
-    await set(ref(db, 'config/theme'), theme);
-    logAction('Tema visual atualizado');
-    showToast('🎨 Tema guardado!');
-  };
+      <div id="authLocalForm">
+        <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password" />
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="doLocalLogin()">Entrar (Modo Local)</button>
+        <p style="font-size:0.72rem;margin:12px 0 0;color:var(--text-muted)">Dica: ativa Firebase Auth (Email/Password) para proteger as regras contra apagamentos externos.</p>
+      </div>
 
-  const presets = {
-    eurovisao: { bg:'#04021a', surface:'#0a0830', accent:'#f5c518', accent2:'#ffe066', text:'#f0eeff', cardBg:'#100e35', fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:'14px' },
-    oscares:   { bg:'#0d0900', surface:'#1a1200', accent:'#c9a84c', accent2:'#e8d5a3', text:'#f5f0e8', cardBg:'#1a1400', fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:'4px' },
-    festival:  { bg:'#001a0a', surface:'#002010', accent:'#00e676', accent2:'#69f0ae', text:'#e8fff2', cardBg:'#001a0d', fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:'20px' },
-    modern:    { bg:'#f5f5f0', surface:'#efefea', accent:'#1a1a1a', accent2:'#444',    text:'#1a1a1a', cardBg:'#ffffff', fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:'8px' }
-  };
+      <div id="authFirebaseForm" style="display:none">
+        <input type="email" id="fbEmail" placeholder="email@dominio.pt" autocomplete="email" />
+        <input type="password" id="fbPassword" placeholder="Password Firebase" autocomplete="current-password" />
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;" onclick="doFirebaseLogin()">Entrar com Firebase</button>
+      </div>
+    </div>
+  </div>
 
-  window.applyPreset = function(name) {
-    const p = presets[name];
-    if (!p) return;
-    Object.keys(p).forEach(k => {
-      const el = document.getElementById('t_' + k);
-      if (el) el.value = p[k];
-    });
-    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-    document.querySelector(`[data-preset="${name}"]`)?.classList.add('active');
-  };
+  <!-- MAIN APP -->
+  <div id="mainApp">
+    <div class="mobile-topbar">
+      <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Abrir menu">☰</button>
+      <div style="font-weight:700;font-size:0.95rem">Vote Admin</div>
+      <div class="badge closed" id="mobileVotingBadge">FECHADA</div>
+    </div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
 
-  // ---- CANDIDATES ----
-  function renderCandidateList() {
-    const list = document.getElementById('candidateList');
-    list.innerHTML = '';
-    if (candidates.length === 0) {
-      list.innerHTML = '<div class="empty-list">Nenhum candidato ainda. Adiciona um abaixo!</div>';
-      return;
-    }
-    candidates.forEach((c, i) => {
-      const item = document.createElement('div');
-      item.className = 'candidate-item';
-      item.dataset.id = c.id;
-      item.innerHTML = `
-        <div class="c-num">${String(i+1).padStart(2,'0')}</div>
-        <div class="c-thumb">
-          ${c.photo ? `<img src="${c.photo}" alt=""/>` : `<div class="c-initial">${(c.name||'?').charAt(0)}</div>`}
+    <div class="admin-layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+              <line x1="6" y1="1" x2="6" y2="4" /><line x1="10" y1="1" x2="10" y2="4" /><line x1="14" y1="1" x2="14" y2="4" />
+            </svg>
+          </div>
+          <div>
+            <div class="sidebar-logo-title">Vote Admin</div>
+            <div class="sidebar-logo-sub">v3 · Ultra-Leve</div>
+          </div>
         </div>
-        <div class="c-info">
-          <div class="c-name">${c.name || '(sem nome)'}</div>
-          <div class="c-sub">${c.subtitle || ''}</div>
-        </div>
-        <div class="c-votes-badge" id="votes_${c.id}">0 votos</div>
-        <div class="c-actions">
-          <button class="btn-icon" onclick="editCandidate(${i})" title="Editar">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          </button>
-          <button class="btn-icon danger" onclick="removeCandidate(${i})" title="Remover">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          </button>
-        </div>
-      `;
-      list.appendChild(item);
-    });
-  }
 
-  function updateVoteCounts(votes) {
-    candidates.forEach(c => {
-      const el = document.getElementById('votes_' + c.id);
-      if (el) el.textContent = (votes[c.id] || 0) + ' votos';
-    });
-    renderResults(votes);
-  }
+        <div class="nav-section">
+          <div class="nav-label">Controlo</div>
+          <button class="nav-item active" onclick="showSection('control',this)"><span class="icon">⚡</span> Votação & Banda</button>
+          <button class="nav-item" onclick="showSection('results',this)"><span class="icon">📊</span> Resultados</button>
+          <button class="nav-item" onclick="showSection('archives',this)"><span class="icon">🗂</span> Histórico / Arquivo</button>
+        </div>
 
-  function renderResults(votes) {
-    const area = document.getElementById('resultsArea');
-    if (!candidates.length) { area.innerHTML = '<p class="empty-list">Sem candidatos.</p>'; return; }
-    const sorted = [...candidates].map(c => ({ ...c, count: votes[c.id] || 0 }))
-      .sort((a,b) => b.count - a.count);
-    const total = sorted.reduce((s,c) => s + c.count, 0);
-    area.innerHTML = sorted.map((c,i) => {
-      const pct = total ? Math.round(c.count / total * 100) : 0;
-      return `
-        <div class="result-row${i === 0 && c.count > 0 ? ' leader' : ''}">
-          <div class="result-rank">#${i+1}</div>
-          <div class="result-thumb">${c.photo ? `<img src="${c.photo}"/>` : `<div class="c-initial">${(c.name||'?').charAt(0)}</div>`}</div>
-          <div class="result-info">
-            <div class="result-name">${c.name}</div>
-            <div class="result-bar-wrap">
-              <div class="result-bar" style="width:${pct}%"></div>
+        <div class="nav-section">
+          <div class="nav-label">Configuração</div>
+          <button class="nav-item" onclick="showSection('event',this)"><span class="icon">📝</span> Evento</button>
+          <button class="nav-item" onclick="showSection('candidates',this)"><span class="icon">👥</span> Candidatos</button>
+          <button class="nav-item" onclick="showSection('theme',this)"><span class="icon">🎨</span> Tema</button>
+          <button class="nav-item" onclick="showSection('templates',this)"><span class="icon">🖼</span> Templates</button>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label">Broadcast</div>
+          <a class="nav-item" href="index.html" target="_blank"><span class="icon">🗳</span> Página Voto</a>
+          <a class="nav-item" href="obs.html" target="_blank"><span class="icon">📺</span> OBS Resultados</a>
+          <a class="nav-item" href="widget.html" target="_blank"><span class="icon">🔢</span> OBS Widget</a>
+        </div>
+
+        <div class="nav-section">
+          <div class="nav-label">Sistema</div>
+          <button class="nav-item" onclick="showSection('security',this)"><span class="icon">🛡</span> Segurança & Firebase</button>
+          <button class="nav-item" onclick="showSection('audit',this)"><span class="icon">📋</span> Audit Log</button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="fb-status">
+            <div class="fb-dot disconnected" id="fbStatusDot"></div>
+            <span id="fbStatusText">A conectar…</span>
+          </div>
+          <div class="auth-badge">
+            <span id="authModeLabel">Local</span>
+            <button type="button" class="logout-link" onclick="doLogout()">Sair</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="main-content">
+
+        <!-- BANNER MIGRAÇÃO LEGADO -->
+        <div id="legacyBanner" class="alert-banner warning" style="display:none">
+          <div><strong>⚠️ Estrutura antiga detetada (<code>/config</code>):</strong> Foi encontrada configuração legada na base de dados. Migra para o novo formato otimizado (<code>/meta</code> + <code>/candidates</code>) para reduzir o consumo em &gt;99%.</div>
+          <button class="btn btn-primary btn-sm" onclick="migrateLegacyConfig()">Migrar Agora</button>
+        </div>
+
+        <!-- SECTION: CONTROL -->
+        <div id="sec_control" class="section active">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Controlo da Votação</h1>
+              <p>Abre/fecha a votação, monitoriza o consumo Firebase e protege os dados</p>
+            </div>
+            <button class="emergency-btn" onclick="emergencyStop()">🛑 Paragem de Emergência</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Estado da Votação</div>
+            <div class="vote-control">
+              <label class="toggle">
+                <input type="checkbox" id="votingToggle" onchange="toggleVoting()" />
+                <div class="toggle-track"></div>
+                <div class="toggle-thumb"></div>
+              </label>
+              <span id="toggleLabel" style="font-size:0.95rem;font-weight:600">Abrir Votação</span>
+              <span id="votingBadge" class="badge closed">FECHADA</span>
+            </div>
+
+            <div class="session-info">
+              <div class="session-info-item">
+                <span class="label">Sessão Ativa</span>
+                <span class="value" id="currentSessionId">—</span>
+              </div>
+              <div class="session-info-item">
+                <span class="label">Versão Candidatos (Cache)</span>
+                <span class="value" id="currentCandVersion">—</span>
+              </div>
+              <div class="session-info-item">
+                <span class="label">Total de Votos (totals/all)</span>
+                <span class="value" id="totalVotesTop">0</span>
+              </div>
             </div>
           </div>
-          <div class="result-count">${c.count} <span>(${pct}%)</span></div>
+
+          <div class="card">
+            <div class="card-title">Monitor de Consumo Firebase (Spark: 10 GB/mês)</div>
+            <div id="bwAlert" class="alert-banner danger" style="display:none;margin-bottom:14px"></div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-value" id="statMetaSize">—</div>
+                <div class="stat-label">Tamanho /meta</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" id="statCandSize">—</div>
+                <div class="stat-label">Tamanho /candidates</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value ok" id="statPerVoter">—</div>
+                <div class="stat-label">Por votante (1.ª visita)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" id="statCandCount">0</div>
+                <div class="stat-label">Candidatos</div>
+              </div>
+            </div>
+
+            <table class="bw-table">
+              <thead>
+                <tr>
+                  <th>Cenário</th>
+                  <th>Banda Larga Estimada</th>
+                  <th>% do Plano Grátis (10 GB)</th>
+                </tr>
+              </thead>
+              <tbody id="bwTableBody">
+                <tr><td>1.000 votantes</td><td class="mono">—</td><td class="mono">—</td></tr>
+                <tr><td>10.000 votantes</td><td class="mono">—</td><td class="mono">—</td></tr>
+                <tr><td>50.000 votantes</td><td class="mono">—</td><td class="mono">—</td></tr>
+              </tbody>
+            </table>
+            <div class="bw-bar-bg"><div class="bw-bar-fill" id="bwBarFill" style="width:2%"></div></div>
+            <p style="font-size:0.74rem;color:var(--text-muted);margin-top:8px">
+              ✓ <code>index.html</code> usa REST API sem WebSockets (0 conexões simultâneas). Fotos por URL consomem 0 KB no Firebase.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Backup, Restauro &amp; Reset Seguro</div>
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-value" id="totalVotes">0</div>
+                <div class="stat-label">Soma de /votes</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-value" id="totalsAllStat">0</div>
+                <div class="stat-label">Contador /totals/all</div>
+              </div>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-secondary" onclick="exportCSV()">📊 Exportar CSV</button>
+              <button class="btn btn-secondary" onclick="exportBackupJSON()">💾 Exportar Backup (.json)</button>
+              <button class="btn btn-secondary" onclick="document.getElementById('importJsonInput').click()">📂 Importar Backup (.json)</button>
+              <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none" onchange="importBackupJSON(this)" />
+              <button class="btn btn-secondary" onclick="syncTotalsAll()">🔄 Sincronizar totals/all</button>
+              <button class="btn btn-danger" onclick="resetVotes()">🗑 Arquivar &amp; Nova Sessão</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Auto-Snapshots Locais (Navegador)</div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px">O painel guarda automaticamente até 10 cópias recentes no navegador antes de alterações críticas.</p>
+            <div id="snapshotsList"><div class="empty-list" style="padding:18px">Sem snapshots guardados ainda.</div></div>
+          </div>
         </div>
-      `;
-    }).join('');
-    document.getElementById('totalVotes').textContent = total;
+
+        <!-- SECTION: RESULTS -->
+        <div id="sec_results" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Resultados</h1>
+              <p>Atualizado em tempo real (apenas /votes — poucos bytes)</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-secondary" onclick="saveLocalSnapshot('Manual')">📌 Guardar Snapshot</button>
+              <button class="btn btn-secondary" onclick="exportCSV()">📊 Exportar CSV</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Rankings</div>
+            <div id="resultsArea"></div>
+          </div>
+        </div>
+
+        <!-- SECTION: ARCHIVES -->
+        <div id="sec_archives" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Histórico / Arquivo</h1>
+              <p>Sessões passadas arquivadas automaticamente antes de cada reset</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadArchives(true)">🔄 Atualizar</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Votações Arquivadas</div>
+            <div id="archivesArea"><div class="empty-list">Clica em Atualizar para carregar o arquivo.</div></div>
+          </div>
+        </div>
+
+        <!-- SECTION: EVENT -->
+        <div id="sec_event" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Informação do Evento</h1>
+              <p>Título, subtítulo e descrição (guardado em /meta)</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Detalhes</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Título do Evento</label>
+                <input type="text" id="f_title" placeholder="ex: Armindo Awards 2027" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Subtítulo</label>
+                <input type="text" id="f_subtitle" placeholder="ex: Vota no teu favorito!" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Descrição (opcional)</label>
+                <textarea id="f_description" placeholder="Texto adicional para o público…"></textarea>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveEventInfo()">💾 Guardar</button>
+          </div>
+        </div>
+
+        <!-- SECTION: CANDIDATES -->
+        <div id="sec_candidates" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Candidatos</h1>
+              <p>Cada alteração atualiza <code>candidatesVersion</code> para invalidar a cache dos votantes</p>
+            </div>
+            <button class="btn btn-primary" onclick="openAddCandidate()">+ Adicionar Candidato</button>
+          </div>
+          <div class="card">
+            <div class="candidates-toolbar">
+              <span style="color:var(--text-muted);font-size:0.84rem">Usa as setas ▲▼ para reordenar. Prefere URLs externas para 0 KB no Firebase.</span>
+              <button class="btn btn-secondary btn-sm" onclick="reloadCandidatesRemote()">🔄 Recarregar</button>
+            </div>
+            <div id="candidateList"></div>
+          </div>
+        </div>
+
+        <!-- SECTION: THEME -->
+        <div id="sec_theme" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Tema Visual</h1>
+              <p>Personaliza a aparência da votação, OBS e widget</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Presets Rápidos</div>
+            <div class="preset-row">
+              <button class="preset-btn" data-preset="eurovisao" onclick="applyPreset('eurovisao')">🎤 Eurovisão</button>
+              <button class="preset-btn" data-preset="oscares" onclick="applyPreset('oscares')">🏆 Óscares</button>
+              <button class="preset-btn" data-preset="festival" onclick="applyPreset('festival')">🎶 Festival</button>
+              <button class="preset-btn" data-preset="modern" onclick="applyPreset('modern')">☀️ Claro</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Cores</div>
+            <div class="theme-grid">
+              <div class="form-group">
+                <label>Fundo Principal</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_bg" oninput="syncColorText('bg',this.value)" />
+                  <input type="text" id="t_bg" placeholder="#0a0a0a" oninput="syncColorPicker('bg',this.value)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Superfície</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_surface" oninput="syncColorText('surface',this.value)" />
+                  <input type="text" id="t_surface" placeholder="#141414" oninput="syncColorPicker('surface',this.value)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Cor de Destaque</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_accent" oninput="syncColorText('accent',this.value)" />
+                  <input type="text" id="t_accent" placeholder="#c9a84c" oninput="syncColorPicker('accent',this.value)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Destaque 2</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_accent2" oninput="syncColorText('accent2',this.value)" />
+                  <input type="text" id="t_accent2" placeholder="#e8d5a3" oninput="syncColorPicker('accent2',this.value)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Texto</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_text" oninput="syncColorText('text',this.value)" />
+                  <input type="text" id="t_text" placeholder="#f5f0e8" oninput="syncColorPicker('text',this.value)" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Fundo Cartão</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="cp_cardBg" oninput="syncColorText('cardBg',this.value)" />
+                  <input type="text" id="t_cardBg" placeholder="#1a1a1a" oninput="syncColorPicker('cardBg',this.value)" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Tipografia &amp; Forma</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Font Títulos (Google Fonts CSS)</label>
+                <input type="text" id="t_fontDisplay" placeholder="'Cormorant Garamond', serif" />
+              </div>
+              <div class="form-group">
+                <label>Font Corpo</label>
+                <input type="text" id="t_fontBody" placeholder="'Outfit', sans-serif" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group" style="max-width:200px">
+                <label>Raio dos Cantos</label>
+                <input type="text" id="t_radius" placeholder="16px" />
+              </div>
+              <div class="form-group">
+                <label>Imagem de Fundo (URL opcional)</label>
+                <input type="text" id="t_bgImage" placeholder="https://…" />
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="saveTheme()">🎨 Aplicar Tema</button>
+        </div>
+
+        <!-- SECTION: TEMPLATES -->
+        <div id="sec_templates" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Templates</h1>
+              <p>Aplica um visual instantâneo sem perder o teu título atual</p>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.84rem;color:var(--text-muted);cursor:pointer">
+              <input type="checkbox" id="tplIncludeText" style="accent-color:var(--accent);width:16px;height:16px" />
+              Aplicar também título/subtítulo de exemplo
+            </label>
+          </div>
+          <div id="tpl-filter-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;"></div>
+          <div id="tpl-container"></div>
+        </div>
+
+        <!-- SECTION: SECURITY -->
+        <div id="sec_security" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Segurança &amp; Firebase</h1>
+              <p>Protege a base de dados para impedir que alguém apague os votos</p>
+            </div>
+          </div>
+
+          <div class="alert-banner info">
+            <div><strong>Como ativar proteção máxima (2 minutos):</strong><br />
+            1. No Firebase Console (<code>aawards</code>) → <strong>Authentication</strong> → <strong>Sign-in method</strong> → ativa <strong>Email/Password</strong> e cria um utilizador admin.<br />
+            2. Em <strong>Realtime Database</strong> → <strong>Rules</strong> → cola as regras abaixo (<strong>atenção:</strong> se outras páginas do GrupoArmindo usarem a mesma BD, funde as chaves existentes em vez de apagar!).<br />
+            3. Volta a este painel e entra pela aba <strong>Firebase Auth</strong>.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Regras Recomendadas (firebase-rules.json)</div>
+            <div class="quick-actions" style="margin-bottom:12px">
+              <button class="btn btn-primary btn-sm" onclick="copyRules()">📋 Copiar Regras</button>
+              <a class="btn btn-secondary btn-sm" href="firebase-rules.json" target="_blank">📄 Abrir ficheiro</a>
+            </div>
+            <pre class="code-box" id="rulesPreview"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Estado da Autenticação Atual</div>
+            <p id="secAuthStatus" style="font-size:0.86rem;color:var(--text-muted);line-height:1.6"></p>
+          </div>
+        </div>
+
+        <!-- SECTION: AUDIT -->
+        <div id="sec_audit" class="section">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Audit Log</h1>
+              <p>Registo persistido nesta sessão do navegador</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="clearAuditLog()">Limpar Log</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Ações Recentes</div>
+            <div class="audit-log" id="auditLog"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- CANDIDATE MODAL -->
+  <div class="modal-overlay" id="candidateModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="candidateModalTitle">Adicionar Candidato</h3>
+        <button class="modal-close" onclick="closeModal('candidateModal')">✕</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Nome *</label>
+        <input type="text" id="c_name" placeholder="ex: Mariza" />
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Subtítulo / Categoria</label>
+        <input type="text" id="c_subtitle" placeholder="ex: Fado, Portugal…" />
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Descrição (opcional)</label>
+        <textarea id="c_description" rows="2" placeholder="Breve descrição…"></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom:10px">
+        <label>Foto do Candidato</label>
+        <div class="photo-mode-tabs">
+          <button type="button" class="photo-mode-tab active" id="pmTabUrl" onclick="setPhotoMode('url')">🔗 URL (Recomendado · 0 KB)</button>
+          <button type="button" class="photo-mode-tab" id="pmTabUpload" onclick="setPhotoMode('upload')">📤 Upload (WebP ≤ 15 KB)</button>
+        </div>
+
+        <div id="photoUrlPanel">
+          <input type="url" id="c_photoUrl" placeholder="https://exemplo.com/foto.webp" oninput="handlePhotoUrlChange(this.value)" />
+          <p style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">Aloja as fotos no GitHub, Imgur ou CDN — consome <strong>0 KB</strong> do limite do Firebase!</p>
+        </div>
+
+        <div id="photoUploadPanel" style="display:none">
+          <label class="photo-upload-area" for="photoFileInput">
+            <input type="file" id="photoFileInput" accept="image/png,image/jpeg,image/webp" onchange="handlePhotoUpload(this)" />
+            <div style="font-size:1.5rem;margin-bottom:6px">📷</div>
+            <div style="font-size:0.82rem;color:var(--text-muted)">Clica para escolher imagem<br /><strong style="color:var(--accent)">Auto-comprimida para 360×450 WebP ≤ 18 KB</strong></div>
+          </label>
+        </div>
+
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="c_photoPreview" src="" alt="Preview" />
+          <div class="photo-stats" id="photoStats">—</div>
+          <button type="button" class="btn btn-danger btn-sm" onclick="clearCandidatePhoto()">Remover</button>
+        </div>
+        <input type="hidden" id="c_photoValue" />
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('candidateModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCandidate()">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function toggleMobileSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open);
+      bd.classList.toggle('show', open);
+    }
+
+    function showSection(name, el) {
+      document.querySelectorAll('.section').forEach((s) => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+      const sec = document.getElementById('sec_' + name);
+      if (sec) sec.classList.add('active');
+      if (el) el.classList.add('active');
+      toggleMobileSidebar(false);
+      if (typeof window._onSectionChange === 'function') window._onSectionChange(name);
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA8azNy6GEgD190y_fW91ahUbKa1w5veik",
+      authDomain: "aawards.firebaseapp.com",
+      databaseURL: "https://aawards-default-rtdb.firebaseio.com",
+      projectId: "aawards",
+      storageBucket: "aawards.firebasestorage.app",
+      messagingSenderId: "839334918366",
+      appId: "1:839334918366:web:454a259fa3e2665b46ea4f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    const ADMIN_PASS = "admin1234";
+    const SNAPSHOTS_KEY = "votar_admin_snapshots_v1";
+    const AUDIT_KEY = "votar_admin_audit_v1";
+    const SPARK_LIMIT_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB/mês
+
+    let meta = {};
+    let candidates = [];
+    let votes = {};
+    let totalsAll = 0;
+    let legacyConfig = null;
+    let lastCandidatesVersion = null;
+    let listenersStarted = false;
+    let authMode = 'local'; // 'local' | 'firebase'
+    let editingIndex = -1;
+
+    const RECOMMENDED_RULES = `{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "meta": {
+      ".read": true,
+      ".write": "auth != null",
+      "votingOpen": { ".validate": "newData.isBoolean()" },
+      "votingSessionId": { ".validate": "newData.isString() && newData.val().length <= 80" }
+    },
+    "candidates": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "votes": {
+      ".read": true,
+      ".write": "auth != null",
+      "$candidateId": {
+        ".write": "auth != null || (root.child('meta/votingOpen').val() === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1)",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "totals": {
+      ".read": true,
+      ".write": "auth != null",
+      "all": {
+        ".write": "auth != null || (root.child('meta/votingOpen').val() === true && newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1)",
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      }
+    },
+    "voted_fingerprints": {
+      ".read": false,
+      ".write": "auth != null",
+      "$sessionId": {
+        ".read": false,
+        ".write": "auth != null",
+        "$fp": {
+          ".read": true,
+          ".write": "auth != null || (root.child('meta/votingOpen').val() === true && !data.exists() && newData.isString() && newData.val().length > 0 && newData.val().length <= 64)"
+        }
+      }
+    },
+    "archives": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
   }
+}`;
 
-  // ---- ADD / EDIT CANDIDATE ----
-  let editingIndex = -1;
-
-  window.openAddCandidate = function() {
-    editingIndex = -1;
-    document.getElementById('candidateModalTitle').textContent = 'Adicionar Candidato';
-    document.getElementById('c_name').value = '';
-    document.getElementById('c_subtitle').value = '';
-    document.getElementById('c_description').value = '';
-    document.getElementById('c_photoPreview').src = '';
-    document.getElementById('c_photoPreview').style.display = 'none';
-    document.getElementById('c_photoB64').value = '';
-    document.getElementById('candidateModal').classList.add('show');
-  };
-
-  window.editCandidate = function(i) {
-    editingIndex = i;
-    const c = candidates[i];
-    document.getElementById('candidateModalTitle').textContent = 'Editar Candidato';
-    document.getElementById('c_name').value = c.name || '';
-    document.getElementById('c_subtitle').value = c.subtitle || '';
-    document.getElementById('c_description').value = c.description || '';
-    if (c.photo) {
-      document.getElementById('c_photoPreview').src = c.photo;
-      document.getElementById('c_photoPreview').style.display = 'block';
-      document.getElementById('c_photoB64').value = c.photo;
-    } else {
-      document.getElementById('c_photoPreview').style.display = 'none';
-      document.getElementById('c_photoB64').value = '';
+    // ── HELPERS ──
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
     }
-    document.getElementById('candidateModal').classList.add('show');
-  };
 
-  window.removeCandidate = async function(i) {
-    if (!confirm(`Remover "${candidates[i].name}"?`)) return;
-    candidates.splice(i, 1);
-    await set(ref(db, 'config/candidates'), candidates);
-    logAction(`Candidato removido: ${candidates[i]?.name || 'unknown'}`);
-  };
+    function safeImgSrc(url) {
+      if (!url || typeof url !== 'string') return null;
+      const t = url.trim();
+      if (/^(https?:\/\/|\.\/|\/)/i.test(t)) return t;
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(t)) return t;
+      return null;
+    }
 
-  window.saveCandidate = async function() {
-    const name = document.getElementById('c_name').value.trim();
-    if (!name) { alert('Nome obrigatório!'); return; }
-    const photo = document.getElementById('c_photoB64').value;
-    const candidate = {
-      id: editingIndex >= 0 ? candidates[editingIndex].id : 'c_' + Date.now(),
-      name,
-      subtitle: document.getElementById('c_subtitle').value.trim(),
-      description: document.getElementById('c_description').value.trim(),
-      photo: photo || null,
+    function normalizeCandidates(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) return raw.filter((c) => c && typeof c === 'object' && c.name);
+      if (typeof raw === 'object') return Object.values(raw).filter((c) => c && typeof c === 'object' && c.name);
+      return [];
+    }
+
+    function byteSize(obj) {
+      try {
+        return new Blob([JSON.stringify(obj ?? null)]).size;
+      } catch (e) {
+        return JSON.stringify(obj ?? null).length;
+      }
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function csvEscape(v) {
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
+    }
+
+    function safeKey(s) {
+      return String(s || 'session').replace(/[.#$\[\]\/]/g, '_');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    // ── AUDIT LOG (sessionStorage) ──
+    function loadAuditLog() {
+      const log = document.getElementById('auditLog');
+      let entries = [];
+      try { entries = JSON.parse(sessionStorage.getItem(AUDIT_KEY) || '[]'); } catch (e) { entries = []; }
+      if (!entries.length) {
+        log.innerHTML = '<div class="log-entry"><span class="log-time">—</span><span class="log-msg" style="color:var(--text-muted);font-style:italic">A aguardar ações…</span></div>';
+        return;
+      }
+      log.innerHTML = entries.map((e) =>
+        `<div class="log-entry"><span class="log-time">${escapeHtml(e.time)}</span><span class="log-msg">${escapeHtml(e.msg)}</span></div>`
+      ).join('');
+    }
+
+    function logAction(msg) {
+      const time = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      let entries = [];
+      try { entries = JSON.parse(sessionStorage.getItem(AUDIT_KEY) || '[]'); } catch (e) { entries = []; }
+      entries.unshift({ time, msg: String(msg) });
+      entries = entries.slice(0, 60);
+      try { sessionStorage.setItem(AUDIT_KEY, JSON.stringify(entries)); } catch (e) { /* quota */ }
+      loadAuditLog();
+    }
+
+    window.clearAuditLog = function () {
+      sessionStorage.removeItem(AUDIT_KEY);
+      loadAuditLog();
+      showToast('Log limpo.');
     };
-    if (editingIndex >= 0) {
-      candidates[editingIndex] = candidate;
-    } else {
-      candidates.push(candidate);
-    }
-    await set(ref(db, 'config/candidates'), candidates);
-    closeModal('candidateModal');
-    logAction(`Candidato ${editingIndex >= 0 ? 'editado' : 'adicionado'}: ${name}`);
-    showToast('✅ Candidato guardado!');
-  };
 
-  window.closeModal = function(id) {
-    document.getElementById(id).classList.remove('show');
-  };
-
-  window.handlePhotoUpload = function(input) {
-    const file = input.files[0];
-    if (!file) return;
-    if (file.size > 500 * 1024) {
-      alert('Foto muito grande! Máximo: 500KB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = e => {
-      const b64 = e.target.result;
-      document.getElementById('c_photoB64').value = b64;
-      document.getElementById('c_photoPreview').src = b64;
-      document.getElementById('c_photoPreview').style.display = 'block';
+    // ── AUTH ──
+    window.setAuthTab = function (tab) {
+      document.getElementById('tabLocal').classList.toggle('active', tab === 'local');
+      document.getElementById('tabFirebase').classList.toggle('active', tab === 'firebase');
+      document.getElementById('authLocalForm').style.display = tab === 'local' ? 'block' : 'none';
+      document.getElementById('authFirebaseForm').style.display = tab === 'firebase' ? 'block' : 'none';
+      document.getElementById('authError').style.display = 'none';
     };
-    reader.readAsDataURL(file);
-  };
 
-  window.exportCSV = function() {
-    get(ref(db, 'votes')).then(snap => {
-      const votes = snap.val() || {};
-      const sorted = [...candidates].map(c => ({ ...c, count: votes[c.id] || 0 }))
-        .sort((a,b) => b.count - a.count);
-      const total = sorted.reduce((s,c) => s + c.count, 0);
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    window.doLocalLogin = function () {
+      const val = document.getElementById('passInput').value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem('admin_auth', val);
+        authMode = 'local';
+        enterApp();
+      } else {
+        showAuthError('Password incorreta.');
+        const inp = document.getElementById('passInput');
+        inp.classList.add('shake');
+        setTimeout(() => inp.classList.remove('shake'), 450);
+      }
+    };
+
+    window.doFirebaseLogin = async function () {
+      const email = document.getElementById('fbEmail').value.trim();
+      const pass = document.getElementById('fbPassword').value;
+      if (!email || !pass) { showAuthError('Preenche email e password.'); return; }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        authMode = 'firebase';
+        enterApp();
+      } catch (err) {
+        showAuthError('Falha no login Firebase: ' + (err.code || err.message));
+      }
+    };
+
+    window.doLogout = async function () {
+      sessionStorage.removeItem('admin_auth');
+      if (auth.currentUser) {
+        try { await signOut(auth); } catch (e) { /* ignora */ }
+      }
+      location.reload();
+    };
+
+    document.getElementById('passInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') window.doLocalLogin();
+    });
+    document.getElementById('fbPassword')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') window.doFirebaseLogin();
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authMode = 'firebase';
+        enterApp();
+      } else if (sessionStorage.getItem('admin_auth') === ADMIN_PASS) {
+        authMode = 'local';
+        enterApp();
+      } else {
+        document.getElementById('authWall').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+      }
+    });
+
+    function enterApp() {
+      document.getElementById('authWall').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      document.getElementById('rulesPreview').textContent = RECOMMENDED_RULES;
+      document.getElementById('authModeLabel').textContent = auth.currentUser ? '🔒 Auth' : 'Local';
+      document.getElementById('secAuthStatus').innerHTML = auth.currentUser
+        ? `✓ Autenticado via Firebase Auth como <strong>${escapeHtml(auth.currentUser.email)}</strong>. Podes usar regras com <code>auth != null</code>.`
+        : `⚠️ Estás no modo de password local (<code>admin1234</code>). Se ativares regras com <code>auth != null</code>, entra pela aba <strong>Firebase Auth</strong> para poderes editar.`;
+      loadAuditLog();
+      renderSnapshots();
+      if (!listenersStarted) {
+        listenersStarted = true;
+        startRealtimeListeners();
+        logAction('Admin panel iniciado (v3 ultra-leve)');
+      }
+    }
+
+    // ── LISTENERS ULTRA-LEVES (SEM voted_fingerprints!) ──
+    function startRealtimeListeners() {
+      onValue(ref(db, 'meta'), async (snap) => {
+        const val = snap.val();
+        if (!val) {
+          meta = {};
+          // Verifica uma única vez se existe /config legado
+          try {
+            const cSnap = await get(ref(db, 'config'));
+            if (cSnap.exists() && cSnap.val()) {
+              legacyConfig = cSnap.val();
+              document.getElementById('legacyBanner').style.display = 'flex';
+            }
+          } catch (e) { /* sem acesso a config */ }
+        } else {
+          meta = val;
+          document.getElementById('legacyBanner').style.display = 'none';
+          const ver = String(meta.candidatesVersion ?? '0');
+          if (ver !== lastCandidatesVersion) {
+            lastCandidatesVersion = ver;
+            await reloadCandidatesRemote();
+          }
+        }
+        populateForm();
+        updateSessionInfo();
+        updateBandwidthMonitor();
+      }, (err) => {
+        showToast('Aviso ao ler /meta: ' + err.message);
+      });
+
+      onValue(ref(db, 'votes'), (snap) => {
+        votes = snap.val() || {};
+        updateVoteCounts();
+      });
+
+      onValue(ref(db, 'totals/all'), (snap) => {
+        totalsAll = Number(snap.val()) || 0;
+        document.getElementById('totalsAllStat').textContent = totalsAll;
+        document.getElementById('totalVotesTop').textContent = totalsAll;
+      });
+
+      onValue(ref(db, '.info/connected'), (snap) => {
+        const ok = snap.val() === true;
+        document.getElementById('fbStatusDot').className = 'fb-dot ' + (ok ? 'connected' : 'disconnected');
+        document.getElementById('fbStatusText').textContent = ok ? 'Firebase Conectado' : 'Desconectado';
+      });
+    }
+
+    window.reloadCandidatesRemote = async function () {
+      try {
+        const snap = await get(ref(db, 'candidates'));
+        candidates = normalizeCandidates(snap.val());
+        renderCandidateList();
+        updateVoteCounts();
+        updateBandwidthMonitor();
+      } catch (err) {
+        showToast('Erro ao carregar candidatos: ' + err.message);
+      }
+    };
+
+    window.migrateLegacyConfig = async function () {
+      if (!legacyConfig) return;
+      const newMeta = {
+        title: legacyConfig.title || 'Votação',
+        subtitle: legacyConfig.subtitle || '',
+        description: legacyConfig.description || '',
+        votingOpen: Boolean(legacyConfig.votingOpen),
+        votingSessionId: legacyConfig.votingSessionId || ('session_' + Date.now()),
+        candidatesVersion: Date.now(),
+        theme: legacyConfig.theme || {}
+      };
+      const newCands = normalizeCandidates(legacyConfig.candidates);
+      try {
+        const updates = { meta: newMeta };
+        if (newCands.length) updates.candidates = newCands;
+        await update(ref(db), updates);
+        legacyConfig = null;
+        document.getElementById('legacyBanner').style.display = 'none';
+        logAction('Migrado /config legado → /meta + /candidates');
+        showToast('✅ Migração concluída!');
+      } catch (err) {
+        alert('Erro na migração: ' + err.message);
+      }
+    };
+
+    // ── BANDWIDTH MONITOR ──
+    function updateBandwidthMonitor() {
+      const metaBytes = byteSize(meta);
+      const candBytes = byteSize(candidates);
+      const fpCheckBytes = 120; // HTTP overhead + resposta curta (~12B)
+      const perVoterBytes = metaBytes + candBytes + fpCheckBytes;
+
+      document.getElementById('statMetaSize').textContent = formatBytes(metaBytes);
+      document.getElementById('statCandSize').textContent = formatBytes(candBytes);
+      document.getElementById('statPerVoter').textContent = formatBytes(perVoterBytes);
+      document.getElementById('statCandCount').textContent = candidates.length;
+
+      const perVoterEl = document.getElementById('statPerVoter');
+      perVoterEl.className = 'stat-value ' + (perVoterBytes < 40 * 1024 ? 'ok' : perVoterBytes < 200 * 1024 ? 'warn' : 'bad');
+
+      const scenarios = [1000, 10000, 50000];
+      const tbody = document.getElementById('bwTableBody');
+      tbody.innerHTML = scenarios.map((n) => {
+        const total = n * perVoterBytes;
+        const pct = (total / SPARK_LIMIT_BYTES) * 100;
+        const color = pct < 20 ? 'var(--success)' : pct < 70 ? 'var(--warning)' : 'var(--danger)';
+        return `<tr>
+          <td>${n.toLocaleString('pt-PT')} votantes</td>
+          <td class="mono">${formatBytes(total)}</td>
+          <td class="mono" style="color:${color}">${pct.toFixed(2)}%</td>
+        </tr>`;
+      }).join('');
+
+      const pct10k = Math.min(100, ((10000 * perVoterBytes) / SPARK_LIMIT_BYTES) * 100);
+      const fill = document.getElementById('bwBarFill');
+      fill.style.width = Math.max(2, pct10k).toFixed(1) + '%';
+      fill.style.background = pct10k < 20 ? 'var(--success)' : pct10k < 70 ? 'var(--warning)' : 'var(--danger)';
+
+      // Alerta se algum candidato tiver imagem inline grande (>25KB)
+      const heavy = candidates.filter((c) => typeof c.photo === 'string' && c.photo.startsWith('data:') && c.photo.length > 25 * 1024);
+      const alertEl = document.getElementById('bwAlert');
+      if (heavy.length) {
+        alertEl.style.display = 'flex';
+        alertEl.innerHTML = `<div><strong>⚠️ ${heavy.length} candidato(s) com imagem inline pesada (&gt;25 KB):</strong> ${heavy.map((h) => escapeHtml(h.name)).join(', ')}. Substitui por URL ou re-envia pelo uploader WebP para poupar banda larga!</div>`;
+      } else {
+        alertEl.style.display = 'none';
+      }
+    }
+
+    // ── FORM & THEME SYNC ──
+    function setColorField(key, val) {
+      const txt = document.getElementById('t_' + key);
+      const cp = document.getElementById('cp_' + key);
+      if (txt) txt.value = val;
+      if (cp && /^#[0-9a-fA-F]{6}$/.test(val)) cp.value = val;
+    }
+
+    window.syncColorText = function (key, val) {
+      const txt = document.getElementById('t_' + key);
+      if (txt) txt.value = val;
+    };
+
+    window.syncColorPicker = function (key, val) {
+      const cp = document.getElementById('cp_' + key);
+      if (cp && /^#[0-9a-fA-F]{6}$/.test(val.trim())) cp.value = val.trim();
+    };
+
+    function populateForm() {
+      document.getElementById('f_title').value = meta.title || '';
+      document.getElementById('f_subtitle').value = meta.subtitle || '';
+      document.getElementById('f_description').value = meta.description || '';
+
+      const t = meta.theme || {};
+      setColorField('bg', t.bg || '#07060a');
+      setColorField('surface', t.surface || '#100f14');
+      setColorField('accent', t.accent || '#c8a96e');
+      setColorField('accent2', t.accent2 || '#e8d5a3');
+      setColorField('text', t.text || '#f0ece4');
+      setColorField('cardBg', t.cardBg || '#13121a');
+      document.getElementById('t_fontDisplay').value = t.fontDisplay || "'Cormorant Garamond', serif";
+      document.getElementById('t_fontBody').value = t.fontBody || "'Outfit', sans-serif";
+      document.getElementById('t_radius').value = t.radius || '18px';
+      document.getElementById('t_bgImage').value = t.bgImage || '';
+
+      document.getElementById('votingToggle').checked = Boolean(meta.votingOpen);
+      updateToggleLabel(Boolean(meta.votingOpen));
+    }
+
+    function updateSessionInfo() {
+      document.getElementById('currentSessionId').textContent = meta.votingSessionId || '—';
+      document.getElementById('currentCandVersion').textContent = meta.candidatesVersion || '—';
+    }
+
+    function updateToggleLabel(isOpen) {
+      const lbl = document.getElementById('toggleLabel');
+      const badge = document.getElementById('votingBadge');
+      const mBadge = document.getElementById('mobileVotingBadge');
+      lbl.textContent = isOpen ? 'Fechar Votação' : 'Abrir Votação';
+      badge.textContent = isOpen ? 'ABERTA' : 'FECHADA';
+      badge.className = 'badge ' + (isOpen ? 'open' : 'closed');
+      if (mBadge) {
+        mBadge.textContent = isOpen ? 'ABERTA' : 'FECHADA';
+        mBadge.className = 'badge ' + (isOpen ? 'open' : 'closed');
+      }
+    }
+
+    // ── VOTING CONTROL ──
+    window.toggleVoting = async function () {
+      const isOpen = document.getElementById('votingToggle').checked;
+      const patch = { votingOpen: isOpen };
+      if (isOpen && !meta.votingSessionId) {
+        patch.votingSessionId = 'session_' + Date.now();
+      }
+      try {
+        await update(ref(db, 'meta'), patch);
+        updateToggleLabel(isOpen);
+        logAction(isOpen ? 'Votação Aberta' : 'Votação Fechada');
+        showToast(isOpen ? '✅ Votação Aberta!' : '🔒 Votação Fechada');
+      } catch (err) {
+        document.getElementById('votingToggle').checked = !isOpen;
+        alert('Erro ao alterar estado: ' + err.message);
+      }
+    };
+
+    window.emergencyStop = async function () {
+      if (!confirm('⚠️ PARAGEM DE EMERGÊNCIA\n\nIsto irá fechar a votação imediatamente.\nTens a certeza?')) return;
+      try {
+        await set(ref(db, 'meta/votingOpen'), false);
+        document.getElementById('votingToggle').checked = false;
+        updateToggleLabel(false);
+        logAction('⚠️ PARAGEM DE EMERGÊNCIA');
+        showToast('🛑 Votação parada de emergência!');
+      } catch (err) {
+        alert('Erro: ' + err.message);
+      }
+    };
+
+    window.syncTotalsAll = async function () {
+      const sum = Object.values(votes).reduce((s, v) => s + (Number(v) || 0), 0);
+      try {
+        await set(ref(db, 'totals/all'), sum);
+        logAction(`totals/all sincronizado para ${sum}`);
+        showToast(`🔄 totals/all atualizado para ${sum}`);
+      } catch (err) {
+        alert('Erro ao sincronizar: ' + err.message);
+      }
+    };
+
+    window.saveEventInfo = async function () {
+      const patch = {
+        title: document.getElementById('f_title').value.trim(),
+        subtitle: document.getElementById('f_subtitle').value.trim(),
+        description: document.getElementById('f_description').value.trim()
+      };
+      if (!meta.votingSessionId) patch.votingSessionId = 'session_' + Date.now();
+      if (meta.votingOpen === undefined) patch.votingOpen = false;
+      try {
+        await update(ref(db, 'meta'), patch);
+        saveLocalSnapshot('Evento editado');
+        logAction('Informação do evento atualizada');
+        showToast('✅ Informação guardada!');
+      } catch (err) {
+        alert('Erro ao guardar: ' + err.message);
+      }
+    };
+
+    window.saveTheme = async function () {
+      const theme = {
+        bg: document.getElementById('t_bg').value.trim() || '#07060a',
+        surface: document.getElementById('t_surface').value.trim() || '#100f14',
+        accent: document.getElementById('t_accent').value.trim() || '#c8a96e',
+        accent2: document.getElementById('t_accent2').value.trim() || '#e8d5a3',
+        text: document.getElementById('t_text').value.trim() || '#f0ece4',
+        cardBg: document.getElementById('t_cardBg').value.trim() || '#13121a',
+        fontDisplay: document.getElementById('t_fontDisplay').value.trim() || "'Cormorant Garamond', serif",
+        fontBody: document.getElementById('t_fontBody').value.trim() || "'Outfit', sans-serif",
+        radius: document.getElementById('t_radius').value.trim() || '18px',
+        bgImage: document.getElementById('t_bgImage').value.trim() || null
+      };
+      try {
+        await set(ref(db, 'meta/theme'), theme);
+        logAction('Tema visual atualizado');
+        showToast('🎨 Tema guardado!');
+      } catch (err) {
+        alert('Erro ao guardar tema: ' + err.message);
+      }
+    };
+
+    const presets = {
+      eurovisao: { bg: '#04021a', surface: '#0a0830', accent: '#f5c518', accent2: '#ffe066', text: '#f0eeff', cardBg: '#100e35', fontDisplay: "'Playfair Display', serif", fontBody: "'DM Sans', sans-serif", radius: '14px' },
+      oscares: { bg: '#0d0900', surface: '#1a1200', accent: '#c9a84c', accent2: '#e8d5a3', text: '#f5f0e8', cardBg: '#1a1400', fontDisplay: "'Cormorant Garamond', serif", fontBody: "'Outfit', sans-serif", radius: '6px' },
+      festival: { bg: '#001a0a', surface: '#002010', accent: '#00e676', accent2: '#69f0ae', text: '#e8fff2', cardBg: '#001a0d', fontDisplay: "'Playfair Display', serif", fontBody: "'Outfit', sans-serif", radius: '20px' },
+      modern: { bg: '#f5f5f0', surface: '#efefea', accent: '#1a1a1a', accent2: '#555555', text: '#1a1a1a', cardBg: '#ffffff', fontDisplay: "'Cormorant Garamond', serif", fontBody: "'Outfit', sans-serif", radius: '10px' }
+    };
+
+    window.applyPreset = function (name) {
+      const p = presets[name];
+      if (!p) return;
+      ['bg', 'surface', 'accent', 'accent2', 'text', 'cardBg'].forEach((k) => setColorField(k, p[k]));
+      document.getElementById('t_fontDisplay').value = p.fontDisplay;
+      document.getElementById('t_fontBody').value = p.fontBody;
+      document.getElementById('t_radius').value = p.radius;
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelector(`[data-preset="${name}"]`)?.classList.add('active');
+    };
+
+    // ── CANDIDATES ──
+    async function persistCandidates(newList, actionLabel) {
+      const version = Date.now();
+      await update(ref(db), {
+        candidates: newList,
+        'meta/candidatesVersion': version
+      });
+      candidates = newList;
+      lastCandidatesVersion = String(version);
+      renderCandidateList();
+      updateVoteCounts();
+      updateSessionInfo();
+      updateBandwidthMonitor();
+      saveLocalSnapshot(actionLabel);
+      logAction(actionLabel);
+    }
+
+    function renderCandidateList() {
+      const list = document.getElementById('candidateList');
+      if (!candidates.length) {
+        list.innerHTML = '<div class="empty-list">Nenhum candidato ainda. Adiciona um acima!</div>';
+        return;
+      }
+      list.innerHTML = candidates.map((c, i) => {
+        const imgSrc = safeImgSrc(c.photo);
+        const isInline = typeof c.photo === 'string' && c.photo.startsWith('data:');
+        const kb = isInline ? (c.photo.length / 1024).toFixed(1) : 0;
+        const sizeBadge = !c.photo
+          ? ''
+          : isInline
+            ? `<span class="c-size ${kb <= 18 ? 'ok' : kb <= 30 ? 'warn' : 'bad'}">${kb} KB</span>`
+            : `<span class="c-size ok">URL (0 KB)</span>`;
+        const vCount = Number(votes[c.id]) || 0;
+        return `
+          <div class="candidate-item" data-id="${escapeHtml(c.id)}">
+            <div class="c-num">${String(i + 1).padStart(2, '0')}</div>
+            <div class="c-thumb">
+              ${imgSrc
+                ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(c.name)}" loading="lazy" />`
+                : `<div class="c-initial">${escapeHtml((c.name || '?').charAt(0).toUpperCase())}</div>`}
+            </div>
+            <div class="c-info">
+              <div class="c-name">${escapeHtml(c.name)}${sizeBadge}</div>
+              <div class="c-sub">${escapeHtml(c.subtitle || '')}</div>
+            </div>
+            <div class="c-votes-badge" id="votes_${escapeHtml(c.id)}">${vCount} votos</div>
+            <div class="c-actions">
+              <button class="btn-icon" onclick="moveCandidate(${i}, -1)" title="Subir" ${i === 0 ? 'disabled' : ''}>▲</button>
+              <button class="btn-icon" onclick="moveCandidate(${i}, 1)" title="Descer" ${i === candidates.length - 1 ? 'disabled' : ''}>▼</button>
+              <button class="btn-icon" onclick="editCandidate(${i})" title="Editar">✎</button>
+              <button class="btn-icon danger" onclick="removeCandidate(${i})" title="Remover">🗑</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    window.moveCandidate = async function (index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= candidates.length) return;
+      const copy = [...candidates];
+      const [item] = copy.splice(index, 1);
+      copy.splice(target, 0, item);
+      try {
+        await persistCandidates(copy, `Candidato reordenado: ${item.name}`);
+      } catch (err) {
+        alert('Erro ao reordenar: ' + err.message);
+      }
+    };
+
+    function updateVoteCounts() {
+      candidates.forEach((c) => {
+        const el = document.getElementById('votes_' + c.id);
+        if (el) el.textContent = `${Number(votes[c.id]) || 0} votos`;
+      });
+      renderResults();
+    }
+
+    function renderResults() {
+      const area = document.getElementById('resultsArea');
+      if (!candidates.length) {
+        area.innerHTML = '<p class="empty-list">Sem candidatos.</p>';
+        document.getElementById('totalVotes').textContent = '0';
+        return;
+      }
+      const sorted = [...candidates]
+        .map((c) => ({ ...c, count: Number(votes[c.id]) || 0 }))
+        .sort((a, b) => b.count - a.count);
+      const total = sorted.reduce((s, c) => s + c.count, 0);
+      area.innerHTML = sorted.map((c, i) => {
+        const pct = total ? Math.round((c.count / total) * 100) : 0;
+        const imgSrc = safeImgSrc(c.photo);
+        return `
+          <div class="result-row${i === 0 && c.count > 0 ? ' leader' : ''}">
+            <div class="result-rank">#${i + 1}</div>
+            <div class="result-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" />` : `<div class="c-initial">${escapeHtml((c.name || '?').charAt(0))}</div>`}</div>
+            <div class="result-info">
+              <div class="result-name">${escapeHtml(c.name)}</div>
+              <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%"></div></div>
+            </div>
+            <div class="result-count">${c.count} <span>(${pct}%)</span></div>
+          </div>`;
+      }).join('');
+      document.getElementById('totalVotes').textContent = total;
+    }
+
+    // ── PHOTO UPLOAD (AUTO-COMPRESS WEBP <= 18 KB) & URL ──
+    window.setPhotoMode = function (mode) {
+      document.getElementById('pmTabUrl').classList.toggle('active', mode === 'url');
+      document.getElementById('pmTabUpload').classList.toggle('active', mode === 'upload');
+      document.getElementById('photoUrlPanel').style.display = mode === 'url' ? 'block' : 'none';
+      document.getElementById('photoUploadPanel').style.display = mode === 'upload' ? 'block' : 'none';
+    };
+
+    function showPhotoPreview(src, statsHtml) {
+      const wrap = document.getElementById('photoPreviewWrap');
+      const img = document.getElementById('c_photoPreview');
+      const stats = document.getElementById('photoStats');
+      if (!src) {
+        wrap.classList.remove('show');
+        img.src = '';
+        return;
+      }
+      img.src = src;
+      stats.innerHTML = statsHtml;
+      wrap.classList.add('show');
+    }
+
+    window.handlePhotoUrlChange = function (url) {
+      const trimmed = url.trim();
+      const safe = safeImgSrc(trimmed);
+      if (!trimmed) {
+        document.getElementById('c_photoValue').value = '';
+        showPhotoPreview('', '');
+        return;
+      }
+      if (!safe) {
+        showPhotoPreview('', '<span style="color:var(--danger)">URL inválida. Usa https://…</span>');
+        return;
+      }
+      document.getElementById('c_photoValue').value = safe;
+      showPhotoPreview(safe, '<strong>✓ URL externa</strong><br/>Consumo no Firebase: 0 KB');
+    };
+
+    window.clearCandidatePhoto = function () {
+      document.getElementById('c_photoValue').value = '';
+      document.getElementById('c_photoUrl').value = '';
+      document.getElementById('photoFileInput').value = '';
+      showPhotoPreview('', '');
+    };
+
+    window.handlePhotoUpload = function (input) {
+      const file = input.files[0];
+      if (!file) return;
+      const origKB = (file.size / 1024).toFixed(1);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_BYTES = 18 * 1024;
+          const sizes = [[360, 450], [320, 400], [280, 350], [240, 300]];
+          let bestData = null;
+          let chosenMime = 'image/webp';
+          let chosenDim = '360×450';
+
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+
+          outer:
+          for (const [tw, th] of sizes) {
+            canvas.width = tw;
+            canvas.height = th;
+            const srcRatio = img.width / img.height;
+            const dstRatio = tw / th;
+            let sx = 0, sy = 0, sw = img.width, sh = img.height;
+            if (srcRatio > dstRatio) {
+              sw = img.height * dstRatio;
+              sx = (img.width - sw) / 2;
+            } else {
+              sh = img.width / dstRatio;
+              sy = (img.height - sh) / 2;
+            }
+            ctx.clearRect(0, 0, tw, th);
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+
+            for (const mime of ['image/webp', 'image/jpeg']) {
+              for (const q of [0.76, 0.65, 0.55, 0.45, 0.35]) {
+                const dataUrl = canvas.toDataURL(mime, q);
+                if (!dataUrl.startsWith(`data:${mime}`)) continue;
+                bestData = dataUrl;
+                chosenMime = mime;
+                chosenDim = `${tw}×${th}`;
+                if (dataUrl.length <= MAX_BYTES) break outer;
+              }
+            }
+          }
+
+          if (!bestData) {
+            alert('Não foi possível comprimir a imagem.');
+            return;
+          }
+          const finalKB = (bestData.length / 1024).toFixed(1);
+          const pctSaved = Math.max(0, Math.round((1 - bestData.length / Math.max(1, file.size)) * 100));
+          document.getElementById('c_photoValue').value = bestData;
+          showPhotoPreview(
+            bestData,
+            `<strong>✓ Comprimida (${chosenMime.replace('image/', '').toUpperCase()} · ${chosenDim})</strong><br/>${origKB} KB → <strong>${finalKB} KB</strong> (-${pctSaved}%)`
+          );
+        };
+        img.onerror = () => alert('Imagem inválida.');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // ── ADD / EDIT / REMOVE CANDIDATE ──
+    window.openAddCandidate = function () {
+      editingIndex = -1;
+      document.getElementById('candidateModalTitle').textContent = 'Adicionar Candidato';
+      document.getElementById('c_name').value = '';
+      document.getElementById('c_subtitle').value = '';
+      document.getElementById('c_description').value = '';
+      window.clearCandidatePhoto();
+      window.setPhotoMode('url');
+      document.getElementById('candidateModal').classList.add('show');
+    };
+
+    window.editCandidate = function (i) {
+      editingIndex = i;
+      const c = candidates[i];
+      document.getElementById('candidateModalTitle').textContent = 'Editar Candidato';
+      document.getElementById('c_name').value = c.name || '';
+      document.getElementById('c_subtitle').value = c.subtitle || '';
+      document.getElementById('c_description').value = c.description || '';
+      document.getElementById('c_photoValue').value = c.photo || '';
+      if (c.photo && c.photo.startsWith('data:')) {
+        window.setPhotoMode('upload');
+        document.getElementById('c_photoUrl').value = '';
+        showPhotoPreview(c.photo, `Inline atual: <strong>${(c.photo.length / 1024).toFixed(1)} KB</strong>`);
+      } else if (c.photo) {
+        window.setPhotoMode('url');
+        document.getElementById('c_photoUrl').value = c.photo;
+        showPhotoPreview(c.photo, '<strong>✓ URL externa (0 KB)</strong>');
+      } else {
+        window.setPhotoMode('url');
+        window.clearCandidatePhoto();
+      }
+      document.getElementById('candidateModal').classList.add('show');
+    };
+
+    window.removeCandidate = async function (i) {
+      const removedName = candidates[i]?.name || 'desconhecido';
+      if (!confirm(`Remover "${removedName}"?`)) return;
+      const copy = [...candidates];
+      copy.splice(i, 1);
+      try {
+        await persistCandidates(copy, `Candidato removido: ${removedName}`);
+        showToast(`Candidato "${removedName}" removido.`);
+      } catch (err) {
+        alert('Erro ao remover: ' + err.message);
+      }
+    };
+
+    window.saveCandidate = async function () {
+      const name = document.getElementById('c_name').value.trim();
+      if (!name) { alert('Nome obrigatório!'); return; }
+      const photo = document.getElementById('c_photoValue').value.trim() || null;
+      const candidate = {
+        id: editingIndex >= 0 ? candidates[editingIndex].id : 'c_' + Date.now(),
+        name,
+        subtitle: document.getElementById('c_subtitle').value.trim(),
+        description: document.getElementById('c_description').value.trim(),
+        photo
+      };
+      const copy = [...candidates];
+      if (editingIndex >= 0) copy[editingIndex] = candidate;
+      else copy.push(candidate);
+
+      try {
+        await persistCandidates(copy, `Candidato ${editingIndex >= 0 ? 'editado' : 'adicionado'}: ${name}`);
+        closeModal('candidateModal');
+        showToast('✅ Candidato guardado!');
+      } catch (err) {
+        alert('Erro ao guardar candidato: ' + err.message);
+      }
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.remove('show');
+    };
+
+    // ── RESET NÃO-DESTRUTIVO (ARQUIVA ANTES DE LIMPAR!) ──
+    function buildArchiveRecord() {
+      const sorted = [...candidates]
+        .map((c) => ({ id: c.id, name: c.name, subtitle: c.subtitle || '', count: Number(votes[c.id]) || 0 }))
+        .sort((a, b) => b.count - a.count);
+      const total = sorted.reduce((s, c) => s + c.count, 0);
+      return {
+        sessionId: safeKey(meta.votingSessionId || 'session_' + Date.now()),
+        title: meta.title || 'Votação',
+        subtitle: meta.subtitle || '',
+        archivedAt: new Date().toISOString(),
+        totalVotes: total,
+        results: sorted.map((c) => ({
+          ...c,
+          pct: total ? Number(((c.count / total) * 100).toFixed(1)) : 0
+        }))
+      };
+    }
+
+    window.resetVotes = async function () {
+      const record = buildArchiveRecord();
+      if (!confirm(`⚠️ ARQUIVAR & NOVA SESSÃO\n\nIsto irá:\n1. Guardar o resultado atual (${record.totalVotes} votos) em /archives/${record.sessionId}\n2. Guardar um snapshot local no navegador\n3. Limpar /votes, /totals/all e /voted_fingerprints\n4. Gerar nova sessão\n\nContinuar?`)) return;
+      if (record.totalVotes > 0) {
+        const alsoDownload = confirm('Queres também descarregar uma cópia .json de segurança para o computador agora?');
+        if (alsoDownload) window.exportBackupJSON();
+      }
+      saveLocalSnapshot('Antes de reset');
+
+      const newSessionId = 'session_' + Date.now();
+      const updates = {
+        votes: null,
+        'totals/all': 0,
+        voted_fingerprints: null,
+        'meta/votingSessionId': newSessionId,
+        'meta/votingOpen': false
+      };
+      if (record.totalVotes > 0 || candidates.length > 0) {
+        updates[`archives/${record.sessionId}`] = record;
+      }
+      try {
+        await update(ref(db), updates);
+        logAction(`🗑 Sessão arquivada (${record.sessionId}) — Nova: ${newSessionId}`);
+        showToast('✅ Resultados arquivados e nova sessão criada!');
+      } catch (err) {
+        alert('Erro no reset: ' + err.message);
+      }
+    };
+
+    // ── BACKUP / RESTORE JSON & SNAPSHOTS LOCAIS ──
+    window.saveLocalSnapshot = function (reason) {
+      let snaps = [];
+      try { snaps = JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]'); } catch (e) { snaps = []; }
+      snaps.unshift({
+        id: 'snap_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        reason: reason || 'Automático',
+        meta: JSON.parse(JSON.stringify(meta || {})),
+        candidates: JSON.parse(JSON.stringify(candidates || [])),
+        votes: JSON.parse(JSON.stringify(votes || {}))
+      });
+      snaps = snaps.slice(0, 10);
+      try { localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snaps)); } catch (e) { /* storage cheio */ }
+      renderSnapshots();
+    };
+
+    function renderSnapshots() {
+      const el = document.getElementById('snapshotsList');
+      let snaps = [];
+      try { snaps = JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]'); } catch (e) { snaps = []; }
+      if (!snaps.length) {
+        el.innerHTML = '<div class="empty-list" style="padding:18px">Sem snapshots guardados ainda.</div>';
+        return;
+      }
+      el.innerHTML = snaps.map((s, idx) => {
+        const total = Object.values(s.votes || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        const dt = new Date(s.createdAt).toLocaleString('pt-PT');
+        return `<div class="archive-row" style="align-items:center;margin-bottom:6px">
+          <div>
+            <strong>${escapeHtml(s.reason)}</strong> · ${escapeHtml(s.meta?.title || 'Sem título')}<br/>
+            <span style="font-size:0.72rem;color:var(--text-muted)">${escapeHtml(dt)} · ${(s.candidates || []).length} candidatos · ${total} votos</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="restoreSnapshot(${idx})">Restaurar</button>
+        </div>`;
+      }).join('');
+    }
+
+    window.restoreSnapshot = async function (idx) {
+      let snaps = [];
+      try { snaps = JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]'); } catch (e) { return; }
+      const s = snaps[idx];
+      if (!s) return;
+      if (!confirm(`Restaurar snapshot de ${new Date(s.createdAt).toLocaleString('pt-PT')}?\nIsto substitui meta, candidates, votes e totals/all.`)) return;
+      const sum = Object.values(s.votes || {}).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      try {
+        await update(ref(db), {
+          meta: { ...(s.meta || {}), candidatesVersion: Date.now() },
+          candidates: s.candidates || [],
+          votes: s.votes || {},
+          'totals/all': sum
+        });
+        logAction(`Snapshot restaurado: ${s.reason}`);
+        showToast('✅ Snapshot restaurado!');
+      } catch (err) {
+        alert('Erro ao restaurar: ' + err.message);
+      }
+    };
+
+    window.exportBackupJSON = function () {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        schemaVersion: 3,
+        meta,
+        candidates,
+        votes
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `votacao_backup_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logAction('Backup JSON exportado');
+      showToast('💾 Backup .json exportado!');
+    };
+
+    window.importBackupJSON = function (input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data || typeof data !== 'object') throw new Error('JSON inválido');
+          const cands = normalizeCandidates(data.candidates || (data.config && data.config.candidates));
+          const importedMeta = data.meta || (data.config ? {
+            title: data.config.title || 'Votação',
+            subtitle: data.config.subtitle || '',
+            description: data.config.description || '',
+            votingOpen: false,
+            votingSessionId: data.config.votingSessionId || ('session_' + Date.now()),
+            theme: data.config.theme || {}
+          } : meta);
+          const importedVotes = data.votes || {};
+          const sum = Object.values(importedVotes).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+          if (!confirm(`Importar backup com ${cands.length} candidatos e ${sum} votos?\nA votação ficará fechada por segurança.`)) return;
+          saveLocalSnapshot('Antes de import JSON');
+          await update(ref(db), {
+            meta: { ...importedMeta, votingOpen: false, candidatesVersion: Date.now() },
+            candidates: cands,
+            votes: importedVotes,
+            'totals/all': sum
+          });
+          logAction(`Backup JSON importado (${cands.length} cand., ${sum} votos)`);
+          showToast('✅ Backup importado com sucesso!');
+        } catch (err) {
+          alert('Erro ao importar JSON: ' + err.message);
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // ── CSV EXPORT ──
+    function downloadResultsCSV(title, rows) {
+      const total = rows.reduce((s, c) => s + (Number(c.count) || 0), 0);
       let csv = 'Posição,Nome,Subtítulo,Votos,Percentagem\n';
-      sorted.forEach((c,i) => {
-        const pct = total ? (c.count / total * 100).toFixed(1) : '0.0';
-        csv += `${i+1},"${c.name}","${c.subtitle || ''}",${c.count},${pct}%\n`;
+      rows.forEach((c, i) => {
+        const pct = total ? ((c.count / total) * 100).toFixed(1) : '0.0';
+        csv += `${i + 1},${csvEscape(c.name)},${csvEscape(c.subtitle || '')},${c.count},${pct}%\n`;
       });
       csv += `\nTotal,,${total},100%\n`;
-      csv += `\nExportado em,${new Date().toLocaleString('pt-PT')}\n`;
+      csv += `Evento,${csvEscape(title)}\n`;
+      csv += `Exportado em,${csvEscape(new Date().toLocaleString('pt-PT'))}\n`;
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `resultados_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `resultados_${safeKey(title).slice(0, 24)}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    window.exportCSV = function () {
+      const sorted = [...candidates]
+        .map((c) => ({ ...c, count: Number(votes[c.id]) || 0 }))
+        .sort((a, b) => b.count - a.count);
+      downloadResultsCSV(meta.title || 'votacao', sorted);
       showToast('📊 CSV exportado!');
-    });
-  };
+    };
 
-  function logAction(action) {
-    const log = document.getElementById('auditLog');
-    if (!log) return;
-    const time = new Date().toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    const entry = document.createElement('div');
-    entry.className = 'log-entry';
-    entry.innerHTML = `<span class="log-time">${time}</span><span class="log-msg">${action}</span>`;
-    log.insertBefore(entry, log.firstChild);
-    while (log.children.length > 50) log.removeChild(log.lastChild);
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3500);
-  }
-
-  // ---- TEMPLATES ----
-  const TEMPLATES = [
-    { id:"ESC01", cat:"🎤 Eurovisão", name:"Eurovision Grand Prix", desc:"Veludo azul-noite, estrelas douradas, energia de final em Malmö",
-      p:{ bg:"#04021a", ac:"#f5c518", cb:"#0a0830" },
-      theme:{ bg:"#04021a", surface:"#080624", accent:"#f5c518", accent2:"#ffe999", text:"#f0eeff", textMuted:"#6a6490", cardBg:"#0a0830", cardBorder:"#1e1a55", fontDisplay:"'Cormorant Garamond', serif", fontBody:"'Outfit', sans-serif", radius:"14px" } },
-    { id:"ESC02", cat:"🎤 Eurovisão", name:"Neon Stage", desc:"Cyberpunk rosado, luzes de palco, vibes 2023",
-      p:{ bg:"#0d001a", ac:"#ff3cac", cb:"#160025" },
-      theme:{ bg:"#0d001a", surface:"#160025", accent:"#ff3cac", accent2:"#ff99dd", text:"#fff0ff", textMuted:"#7a4080", cardBg:"#1a002d", cardBorder:"#3a0050", fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:"20px" } },
-    { id:"ESC03", cat:"🎤 Eurovisão", name:"Dourado de Berlim", desc:"Preto profundo com ouro berlim, clássico e imponente",
-      p:{ bg:"#080808", ac:"#d4a843", cb:"#111111" },
-      theme:{ bg:"#080808", surface:"#111111", accent:"#d4a843", accent2:"#f0cc70", text:"#f8f4ea", textMuted:"#6a6050", cardBg:"#111111", cardBorder:"#2a2010", fontDisplay:"'Cinzel', serif", fontBody:"'Inter', sans-serif", radius:"6px" } },
-    { id:"ESC04", cat:"🎤 Eurovisão", name:"Bandeiras & Confetti", desc:"Azul europeu e ciano brilhante, energia de gala",
-      p:{ bg:"#001233", ac:"#00d4ff", cb:"#001a45" },
-      theme:{ bg:"#001233", surface:"#001a45", accent:"#00d4ff", accent2:"#80eaff", text:"#e8f4ff", textMuted:"#4a6a90", cardBg:"#001a45", cardBorder:"#003080", fontDisplay:"'Bebas Neue', sans-serif", fontBody:"'Outfit', sans-serif", radius:"10px" } },
-    { id:"ESC05", cat:"🎤 Eurovisão", name:"Holographic Stage", desc:"Roxo holográfico iridescente, próximo nível de espetáculo",
-      p:{ bg:"#0a0014", ac:"#b060ff", cb:"#12001e" },
-      theme:{ bg:"#0a0014", surface:"#12001e", accent:"#b060ff", accent2:"#d4a0ff", text:"#f5eeff", textMuted:"#6a4090", cardBg:"#12001e", cardBorder:"#2a0040", fontDisplay:"'Cormorant Garamond', serif", fontBody:"'DM Sans', sans-serif", radius:"18px" } },
-    { id:"OSC01", cat:"🏆 Óscares", name:"Hollywood Gold", desc:"O clássico absoluto — preto fosco, estatueta dourada",
-      p:{ bg:"#0d0900", ac:"#c9a84c", cb:"#1a1200" },
-      theme:{ bg:"#0d0900", surface:"#1a1200", accent:"#c9a84c", accent2:"#e8d5a3", text:"#f5f0e8", textMuted:"#6a5a30", cardBg:"#1a1400", cardBorder:"#2a2000", fontDisplay:"'Cormorant Garamond', serif", fontBody:"'Outfit', sans-serif", radius:"4px" } },
-    { id:"OSC02", cat:"🏆 Óscares", name:"Red Carpet", desc:"Vermelho profundo e ouro, glamour de estrela na passadeira",
-      p:{ bg:"#120004", ac:"#c9a84c", cb:"#1e0008" },
-      theme:{ bg:"#120004", surface:"#1e0008", accent:"#c9a84c", accent2:"#f0cc80", text:"#fff0f2", textMuted:"#7a3040", cardBg:"#1e0008", cardBorder:"#3a0010", fontDisplay:"'Playfair Display', serif", fontBody:"'DM Sans', sans-serif", radius:"6px" } },
-    { id:"MIN01", cat:"⬜ Minimalista", name:"Pure White", desc:"Ultra minimalista — branco total, cinza suave, máxima elegância",
-      p:{ bg:"#ffffff", ac:"#333333", cb:"#f5f5f5" },
-      theme:{ bg:"#ffffff", surface:"#f5f5f5", accent:"#333333", accent2:"#666666", text:"#111111", textMuted:"#999999", cardBg:"#f5f5f5", cardBorder:"#e0e0e0", fontDisplay:"'Cormorant Garamond', serif", fontBody:"'Inter', sans-serif", radius:"4px" } },
-  ];
-
-  let tplActiveCat = 'all';
-  let tplAppliedId = null;
-
-  window.applyTemplate = async function(id) {
-    const t = TEMPLATES.find(x => x.id === id);
-    if (!t) return;
-    await set(ref(db, 'config/theme'), t.theme);
-    await set(ref(db, 'config/title'), t.name);
-    await set(ref(db, 'config/subtitle'), t.desc);
-    tplAppliedId = id;
-    document.querySelectorAll('.tpl-card').forEach(c => {
-      c.classList.toggle('tpl-applied', c.dataset.id === id);
-    });
-    logAction(`Template aplicado: ${t.name}`);
-    showToast(`✨ "${t.name}" aplicado!`);
-  };
-
-  function buildTemplatesSection() {
-    const filterBar = document.getElementById('tpl-filter-bar');
-    const container = document.getElementById('tpl-container');
-    if (!filterBar || !container || filterBar.dataset.built) return;
-    filterBar.dataset.built = '1';
-
-    const cats = ['all', ...new Set(TEMPLATES.map(t => t.cat))];
-    cats.forEach(cat => {
-      const count = cat === 'all' ? TEMPLATES.length : TEMPLATES.filter(t => t.cat === cat).length;
-      const btn = document.createElement('button');
-      btn.className = 'tpl-filter-btn' + (cat === 'all' ? ' active' : '');
-      btn.textContent = cat === 'all' ? `Todos (${count})` : `${cat} (${count})`;
-      btn.onclick = () => {
-        tplActiveCat = cat;
-        filterBar.querySelectorAll('.tpl-filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        container.querySelectorAll('.tpl-section-block').forEach(s => {
-          s.style.display = (cat === 'all' || s.dataset.cat === cat) ? 'block' : 'none';
-        });
-      };
-      filterBar.appendChild(btn);
-    });
-
-    const grouped = {};
-    TEMPLATES.forEach(t => { (grouped[t.cat] = grouped[t.cat] || []).push(t); });
-
-    Object.entries(grouped).forEach(([cat, list]) => {
-      const block = document.createElement('div');
-      block.className = 'tpl-section-block';
-      block.dataset.cat = cat;
-
-      const label = document.createElement('div');
-      label.className = 'tpl-cat-label';
-      label.innerHTML = `<span>${cat}</span>`;
-      block.appendChild(label);
-
-      const grid = document.createElement('div');
-      grid.className = 'tpl-grid';
-
-      list.forEach(t => {
-        const card = document.createElement('div');
-        card.className = 'tpl-card' + (tplAppliedId === t.id ? ' tpl-applied' : '');
-        card.dataset.id = t.id;
-        card.innerHTML = `
-          <div class="tpl-preview" style="background:${t.p.bg}">
-            <div class="tpl-mock-bar" style="border-color:${t.p.ac}33">
-              <div class="tpl-mock-dot" style="background:${t.p.ac}"></div>
-              <div class="tpl-mock-line" style="background:${t.p.ac};opacity:.7;width:55%"></div>
-              <div class="tpl-mock-line" style="background:${t.p.ac};opacity:.4;width:35%"></div>
+    // ── ARCHIVES ──
+    let cachedArchives = {};
+    window.loadArchives = async function () {
+      const area = document.getElementById('archivesArea');
+      area.innerHTML = '<div class="empty-list">A carregar arquivo…</div>';
+      try {
+        const snap = await get(ref(db, 'archives'));
+        cachedArchives = snap.val() || {};
+        const list = Object.values(cachedArchives).sort((a, b) => (b.archivedAt || '').localeCompare(a.archivedAt || ''));
+        if (!list.length) {
+          area.innerHTML = '<div class="empty-list">Ainda não existem sessões arquivadas.</div>';
+          return;
+        }
+        area.innerHTML = list.map((rec) => {
+          const dt = rec.archivedAt ? new Date(rec.archivedAt).toLocaleString('pt-PT') : '—';
+          const topRows = (rec.results || []).slice(0, 10).map((r, i) =>
+            `<div class="archive-row"><span>#${i + 1} ${escapeHtml(r.name)}</span><span style="font-family:'DM Mono',monospace">${r.count} (${r.pct}%)</span></div>`
+          ).join('');
+          return `<div class="archive-card">
+            <div class="archive-head">
+              <div>
+                <div class="archive-title">${escapeHtml(rec.title || 'Votação')}</div>
+                <div class="archive-meta">${escapeHtml(rec.sessionId)} · ${escapeHtml(dt)} · ${rec.totalVotes || 0} votos</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="exportArchiveCSV('${escapeHtml(rec.sessionId)}')">📊 CSV</button>
             </div>
-            <div class="tpl-mock-cards">
-              ${[1,2,3].map(() => `
-                <div class="tpl-mock-card" style="background:${t.p.cb};border-color:${t.p.ac}22">
-                  <div style="height:28px;border-radius:4px;background:${t.p.ac}20;margin-bottom:5px"></div>
-                  <div style="height:4px;border-radius:2px;background:${t.p.ac};opacity:.5;width:70%"></div>
-                  <div style="height:3px;border-radius:2px;background:${t.p.ac};opacity:.25;width:45%;margin-top:3px"></div>
-                  <div style="height:12px;border-radius:3px;border:1px solid ${t.p.ac};opacity:.6;margin-top:6px"></div>
-                </div>`).join('')}
-            </div>
-            <div class="tpl-id">${t.id}</div>
-          </div>
-          <div class="tpl-info">
-            <div class="tpl-name">${t.name}</div>
-            <div class="tpl-desc">${t.desc}</div>
-            <div class="tpl-swatches">
-              ${[t.p.bg, t.p.ac, t.p.cb].map(c => `<span class="tpl-swatch" style="background:${c}" title="${c}"></span>`).join('')}
-            </div>
-          </div>
-          <button class="tpl-apply-btn" onclick="applyTemplate('${t.id}')">
-            <span class="tpl-btn-normal">Aplicar Tema →</span>
-            <span class="tpl-btn-done">✓ Aplicado</span>
-          </button>
-        `;
-        grid.appendChild(card);
+            <div class="archive-rows">${topRows || '<span style="color:var(--text-muted);font-size:0.8rem">Sem resultados registados.</span>'}</div>
+          </div>`;
+        }).join('');
+      } catch (err) {
+        area.innerHTML = `<div class="empty-list" style="color:var(--danger)">Erro ao ler arquivo: ${escapeHtml(err.message)}</div>`;
+      }
+    };
+
+    window.exportArchiveCSV = function (sessionId) {
+      const rec = cachedArchives[sessionId];
+      if (!rec) return;
+      downloadResultsCSV(rec.title || sessionId, rec.results || []);
+      showToast('📊 CSV do arquivo exportado!');
+    };
+
+    // ── COPY RULES ──
+    window.copyRules = async function () {
+      try {
+        await navigator.clipboard.writeText(RECOMMENDED_RULES);
+        showToast('📋 Regras copiadas para a área de transferência!');
+      } catch (e) {
+        alert('Seleciona o texto manualmente e copia (Ctrl+C).');
+      }
+    };
+
+    // ── TEMPLATES ──
+    const TEMPLATES = [
+      { id: "ESC01", cat: "🎤 Eurovisão", name: "Eurovision Grand Prix", desc: "Veludo azul-noite, estrelas douradas", p: { bg: "#04021a", ac: "#f5c518", cb: "#0a0830" }, theme: { bg: "#04021a", surface: "#080624", accent: "#f5c518", accent2: "#ffe999", text: "#f0eeff", textMuted: "#847eb0", cardBg: "#0a0830", cardBorder: "#1e1a55", fontDisplay: "'Cormorant Garamond', serif", fontBody: "'Outfit', sans-serif", radius: "14px" } },
+      { id: "ESC02", cat: "🎤 Eurovisão", name: "Neon Stage", desc: "Cyberpunk rosado, luzes de palco", p: { bg: "#0d001a", ac: "#ff3cac", cb: "#160025" }, theme: { bg: "#0d001a", surface: "#160025", accent: "#ff3cac", accent2: "#ff99dd", text: "#fff0ff", textMuted: "#9b6aa3", cardBg: "#1a002d", cardBorder: "#3a0050", fontDisplay: "'Playfair Display', serif", fontBody: "'DM Sans', sans-serif", radius: "20px" } },
+      { id: "ESC03", cat: "🎤 Eurovisão", name: "Dourado de Berlim", desc: "Preto profundo com ouro clássico", p: { bg: "#080808", ac: "#d4a843", cb: "#111111" }, theme: { bg: "#080808", surface: "#111111", accent: "#d4a843", accent2: "#f0cc70", text: "#f8f4ea", textMuted: "#8d8474", cardBg: "#111111", cardBorder: "#2a2010", fontDisplay: "'Cinzel', serif", fontBody: "'Outfit', sans-serif", radius: "8px" } },
+      { id: "ESC04", cat: "🎤 Eurovisão", name: "Bandeiras & Confetti", desc: "Azul europeu e ciano brilhante", p: { bg: "#001233", ac: "#00d4ff", cb: "#001a45" }, theme: { bg: "#001233", surface: "#001a45", accent: "#00d4ff", accent2: "#80eaff", text: "#e8f4ff", textMuted: "#6c91b8", cardBg: "#001a45", cardBorder: "#003080", fontDisplay: "'Bebas Neue', sans-serif", fontBody: "'Outfit', sans-serif", radius: "10px" } },
+      { id: "OSC01", cat: "🏆 Óscares", name: "Hollywood Gold", desc: "Preto fosco, estatueta dourada", p: { bg: "#0d0900", ac: "#c9a84c", cb: "#1a1200" }, theme: { bg: "#0d0900", surface: "#1a1200", accent: "#c9a84c", accent2: "#e8d5a3", text: "#f5f0e8", textMuted: "#8c7b52", cardBg: "#1a1400", cardBorder: "#2a2000", fontDisplay: "'Cormorant Garamond', serif", fontBody: "'Outfit', sans-serif", radius: "6px" } },
+      { id: "OSC02", cat: "🏆 Óscares", name: "Red Carpet", desc: "Vermelho profundo e ouro", p: { bg: "#120004", ac: "#c9a84c", cb: "#1e0008" }, theme: { bg: "#120004", surface: "#1e0008", accent: "#c9a84c", accent2: "#f0cc80", text: "#fff0f2", textMuted: "#9f5b69", cardBg: "#1e0008", cardBorder: "#3a0010", fontDisplay: "'Playfair Display', serif", fontBody: "'DM Sans', sans-serif", radius: "8px" } },
+      { id: "MIN01", cat: "⬜ Minimalista", name: "Pure White", desc: "Branco total, máxima elegância", p: { bg: "#ffffff", ac: "#222222", cb: "#f4f4f5" }, theme: { bg: "#ffffff", surface: "#f4f4f5", accent: "#222222", accent2: "#555555", text: "#111111", textMuted: "#666666", cardBg: "#f4f4f5", cardBorder: "#e4e4e7", fontDisplay: "'Cormorant Garamond', serif", fontBody: "'Outfit', sans-serif", radius: "8px" } }
+    ];
+
+    let tplAppliedId = null;
+    window.applyTemplate = async function (id) {
+      const t = TEMPLATES.find((x) => x.id === id);
+      if (!t) return;
+      const includeText = document.getElementById('tplIncludeText').checked;
+      const patch = { theme: t.theme };
+      if (includeText) {
+        patch.title = t.name;
+        patch.subtitle = t.desc;
+      }
+      try {
+        await update(ref(db, 'meta'), patch);
+        tplAppliedId = id;
+        document.querySelectorAll('.tpl-card').forEach((c) => c.classList.toggle('tpl-applied', c.dataset.id === id));
+        logAction(`Template aplicado: ${t.name}${includeText ? ' (+ texto)' : ''}`);
+        showToast(`✨ "${t.name}" aplicado!`);
+      } catch (err) {
+        alert('Erro ao aplicar template: ' + err.message);
+      }
+    };
+
+    function buildTemplatesSection() {
+      const filterBar = document.getElementById('tpl-filter-bar');
+      const container = document.getElementById('tpl-container');
+      if (!filterBar || !container || filterBar.dataset.built) return;
+      filterBar.dataset.built = '1';
+
+      const cats = ['all', ...new Set(TEMPLATES.map((t) => t.cat))];
+      cats.forEach((cat) => {
+        const count = cat === 'all' ? TEMPLATES.length : TEMPLATES.filter((t) => t.cat === cat).length;
+        const btn = document.createElement('button');
+        btn.className = 'tpl-filter-btn' + (cat === 'all' ? ' active' : '');
+        btn.textContent = cat === 'all' ? `Todos (${count})` : `${cat} (${count})`;
+        btn.onclick = () => {
+          filterBar.querySelectorAll('.tpl-filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          container.querySelectorAll('.tpl-section-block').forEach((s) => {
+            s.style.display = (cat === 'all' || s.dataset.cat === cat) ? 'block' : 'none';
+          });
+        };
+        filterBar.appendChild(btn);
       });
 
-      block.appendChild(grid);
-      container.appendChild(block);
-    });
-  }
-
-  const _origShowSection = window.showSection;
-  window.showSection = function(name, el) {
-    _origShowSection(name, el);
-    if (name === 'templates') buildTemplatesSection();
-  };
-
-  checkAuth();
-
-  document.getElementById('passInput')?.addEventListener('keydown', e => {
-    if (e.key === 'Enter') window.doLogin();
-  });
-
-  setTimeout(() => logAction('Admin panel iniciado'), 500);
-</script>
-
-<style>
-  :root {
-    --bg: #0b0b0f;
-    --surface: #13131a;
-    --surface2: #1b1b24;
-    --surface3: #22222e;
-    --accent: #8b7fff;
-    --accent-dim: rgba(139,127,255,0.12);
-    --accent-glow: rgba(139,127,255,0.25);
-    --text: #eaeaf2;
-    --text-muted: #5a5a70;
-    --text-subtle: #3a3a50;
-    --border: #222230;
-    --border-light: #2e2e3e;
-    --danger: #ff5555;
-    --success: #4ade80;
-    --warning: #fbbf24;
-    --radius: 12px;
-  }
-
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Outfit', sans-serif;
-    font-size: 14px;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ━━━━━━━━━━━━━━━━ AUTH WALL ━━━━━━━━━━━━━━━━ */
-  #authWall {
-    display: none;
-    position: fixed; inset: 0; z-index: 1000;
-    background: var(--bg);
-    align-items: center; justify-content: center;
-    flex-direction: column;
-    gap: 32px;
-  }
-  .auth-glow {
-    position: fixed; top: -200px; left: 50%; transform: translateX(-50%);
-    width: 600px; height: 400px;
-    background: radial-gradient(circle, rgba(139,127,255,0.08), transparent 70%);
-    pointer-events: none;
-    filter: blur(60px);
-  }
-  .auth-box {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: 22px;
-    padding: 52px 48px;
-    width: 380px;
-    text-align: center;
-    position: relative;
-    box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
-  }
-  .auth-box::before {
-    content: '';
-    position: absolute; top: 0; left: 20%; right: 20%; height: 1px;
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    opacity: 0.4;
-  }
-  .auth-icon {
-    width: 60px; height: 60px; border-radius: 16px;
-    background: var(--accent-dim);
-    border: 1px solid rgba(139,127,255,0.2);
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 24px;
-    font-size: 1.6rem;
-  }
-  .auth-box h2 {
-    font-size: 1.25rem; font-weight: 700;
-    color: var(--text);
-    margin-bottom: 8px; letter-spacing: -0.01em;
-  }
-  .auth-box p { color: var(--text-muted); margin-bottom: 32px; font-size: 0.85rem; line-height: 1.6; }
-  .auth-box input {
-    width: 100%; padding: 14px 18px;
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: 10px; color: var(--text);
-    font-family: 'DM Mono', monospace;
-    font-size: 1rem; text-align: center;
-    letter-spacing: 0.24em;
-    margin-bottom: 12px;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-  .auth-box input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
-  #authError { color: var(--danger); font-size: 0.8rem; display: none; margin-bottom: 14px; }
-  @keyframes shake {
-    0%,100% { transform: translateX(0); }
-    20%,60% { transform: translateX(-8px); }
-    40%,80% { transform: translateX(8px); }
-  }
-  .shake { animation: shake 0.4s ease; }
-
-  /* ━━━━━━━━━━━━━━━━ LAYOUT ━━━━━━━━━━━━━━━━ */
-  #mainApp { display: none; }
-  .admin-layout { display: flex; min-height: 100vh; }
-
-  /* ━━━━━━━━━━━━━━━━ SIDEBAR ━━━━━━━━━━━━━━━━ */
-  .sidebar {
-    width: 240px; flex-shrink: 0;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    padding: 0;
-    position: sticky; top: 0; height: 100vh;
-    overflow-y: auto;
-    display: flex; flex-direction: column;
-  }
-  .sidebar-header {
-    padding: 28px 22px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 12px;
-  }
-  .sidebar-logo-icon {
-    width: 34px; height: 34px;
-    background: var(--accent-dim);
-    border: 1px solid rgba(139,127,255,0.2);
-    border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    flex-shrink: 0;
-  }
-  .sidebar-logo-icon svg { color: var(--accent); }
-  .sidebar-logo-text {
-    line-height: 1.2;
-  }
-  .sidebar-logo-title {
-    font-size: 0.9rem; font-weight: 700;
-    color: var(--text); letter-spacing: -0.01em;
-  }
-  .sidebar-logo-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
-
-  .nav-section { padding: 16px 12px 8px; }
-  .nav-label {
-    font-size: 0.62rem; font-weight: 700;
-    color: var(--text-subtle); letter-spacing: 0.14em;
-    text-transform: uppercase; padding: 0 8px 8px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 9px 12px; border-radius: 9px;
-    cursor: pointer; color: var(--text-muted);
-    transition: background 0.15s, color 0.15s;
-    font-size: 0.875rem; font-weight: 500;
-    text-decoration: none;
-    margin-bottom: 2px;
-  }
-  .nav-item:hover { background: var(--surface2); color: var(--text); }
-  .nav-item.active { background: var(--accent-dim); color: var(--accent); }
-  .nav-item .icon {
-    width: 28px; height: 28px; border-radius: 7px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.9rem; flex-shrink: 0;
-    background: var(--surface2);
-    transition: background 0.15s;
-  }
-  .nav-item.active .icon { background: rgba(139,127,255,0.15); }
-  .nav-item:hover .icon { background: var(--surface3); }
-
-  .sidebar-footer {
-    margin-top: auto;
-    padding: 18px 22px;
-    border-top: 1px solid var(--border);
-  }
-  .fb-status {
-    display: flex; align-items: center; gap: 9px;
-    font-size: 0.72rem; color: var(--text-muted);
-  }
-  .fb-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .fb-dot.connected { background: var(--success); box-shadow: 0 0 8px rgba(74,222,128,0.4); }
-  .fb-dot.disconnected { background: var(--danger); }
-
-  /* ━━━━━━━━━━━━━━━━ MAIN CONTENT ━━━━━━━━━━━━━━━━ */
-  .main-content {
-    flex: 1; padding: 36px;
-    overflow-y: auto;
-    background: var(--bg);
-  }
-
-  .page-header {
-    display: flex; align-items: flex-start; justify-content: space-between;
-    margin-bottom: 32px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--border);
-    gap: 16px;
-  }
-  .page-header-left h1 {
-    font-size: 1.35rem; font-weight: 700;
-    color: var(--text); letter-spacing: -0.02em;
-    margin-bottom: 4px;
-  }
-  .page-header-left p { color: var(--text-muted); font-size: 0.84rem; }
-
-  /* ━━━━━━━━━━━━━━━━ SECTIONS ━━━━━━━━━━━━━━━━ */
-  .section { display: none; }
-  .section.active { display: block; }
-
-  /* ━━━━━━━━━━━━━━━━ CARDS ━━━━━━━━━━━━━━━━ */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px;
-    margin-bottom: 20px;
-    transition: border-color 0.15s;
-  }
-  .card-title {
-    font-size: 0.72rem; font-weight: 700;
-    color: var(--text-muted);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .card-title::after {
-    content: ''; flex: 1; height: 1px;
-    background: var(--border);
-  }
-  .card-title-accent { color: var(--accent); }
-
-  /* ━━━━━━━━━━━━━━━━ EMERGENCY ━━━━━━━━━━━━━━━━ */
-  .emergency-btn {
-    padding: 10px 20px; border-radius: 8px;
-    background: rgba(255,85,85,0.08);
-    border: 1px solid rgba(255,85,85,0.35);
-    color: var(--danger);
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.8rem; font-weight: 700;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: inline-flex; align-items: center; gap: 8px;
-    text-transform: uppercase;
-    flex-shrink: 0;
-  }
-  .emergency-btn:hover {
-    background: var(--danger);
-    color: #fff;
-    box-shadow: 0 0 24px rgba(255,85,85,0.25);
-    border-color: var(--danger);
-  }
-
-  /* ━━━━━━━━━━━━━━━━ VOTING CONTROL ━━━━━━━━━━━━━━━━ */
-  .vote-control {
-    display: flex; align-items: center; gap: 20px;
-    flex-wrap: wrap;
-  }
-  .toggle-wrap {
-    display: flex; align-items: center; gap: 14px;
-  }
-  .toggle {
-    position: relative; width: 52px; height: 28px;
-    cursor: pointer;
-  }
-  .toggle input { display: none; }
-  .toggle-track {
-    position: absolute; inset: 0;
-    background: var(--border);
-    border-radius: 30px;
-    transition: background 0.25s;
-  }
-  .toggle input:checked ~ .toggle-track { background: var(--success); }
-  .toggle-thumb {
-    position: absolute; top: 3px; left: 3px;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; transition: transform 0.25s;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  }
-  .toggle input:checked ~ .toggle-thumb { transform: translateX(24px); }
-  .badge {
-    padding: 4px 12px; border-radius: 6px;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.68rem; font-weight: 700;
-    letter-spacing: 0.1em; text-transform: uppercase;
-  }
-  .badge.open { background: rgba(74,222,128,0.1); color: var(--success); border: 1px solid rgba(74,222,128,0.2); }
-  .badge.closed { background: rgba(255,85,85,0.1); color: var(--danger); border: 1px solid rgba(255,85,85,0.2); }
-
-  /* Session info */
-  .session-info {
-    display: flex; gap: 24px; flex-wrap: wrap;
-    margin-top: 20px; padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-  .session-info-item {
-    display: flex; flex-direction: column; gap: 5px;
-  }
-  .session-info-item .label {
-    font-size: 0.65rem; color: var(--text-muted);
-    letter-spacing: 0.1em; text-transform: uppercase;
-    font-weight: 600;
-  }
-  .session-info-item .value {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.78rem; color: var(--accent);
-  }
-
-  /* ━━━━━━━━━━━━━━━━ STATS ━━━━━━━━━━━━━━━━ */
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; margin-bottom: 20px; }
-  .stat-box {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 18px 20px;
-  }
-  .stat-value {
-    font-family: 'DM Mono', monospace;
-    font-size: 2rem; color: var(--accent);
-    font-weight: 500; letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .stat-label { color: var(--text-muted); font-size: 0.72rem; margin-top: 6px; font-weight: 500; }
-
-  /* ━━━━━━━━━━━━━━━━ FORM ━━━━━━━━━━━━━━━━ */
-  .form-row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-  .form-group { flex: 1; min-width: 200px; }
-  .form-group label {
-    display: block; font-size: 0.78rem;
-    color: var(--text-muted); margin-bottom: 7px;
-    font-weight: 600; letter-spacing: 0.02em;
-  }
-  .form-group input, .form-group textarea, .form-group select {
-    width: 100%; padding: 11px 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    color: var(--text);
-    font-family: 'Outfit', sans-serif;
-    font-size: 0.88rem;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .form-group input:focus, .form-group textarea:focus {
-    outline: none; border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-dim);
-  }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-
-  .color-input-wrap {
-    display: flex; align-items: center; gap: 8px;
-  }
-  .color-input-wrap input[type=color] {
-    width: 40px; height: 38px; padding: 3px;
-    border-radius: 7px; cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-  }
-  .color-input-wrap input[type=text] { flex: 1; }
-
-  /* ━━━━━━━━━━━━━━━━ PRESETS ━━━━━━━━━━━━━━━━ */
-  .preset-row {
-    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px;
-  }
-  .preset-btn {
-    padding: 8px 16px; border-radius: 8px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    cursor: pointer; font-size: 0.82rem; font-weight: 500;
-    transition: all 0.15s;
-  }
-  .preset-btn:hover { border-color: var(--accent); color: var(--text); }
-  .preset-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
-
-  .theme-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 14px;
-  }
-
-  /* ━━━━━━━━━━━━━━━━ BUTTONS ━━━━━━━━━━━━━━━━ */
-  .btn {
-    padding: 10px 20px; border-radius: 9px; border: none;
-    font-family: 'Outfit', sans-serif; font-size: 0.875rem; font-weight: 600;
-    cursor: pointer; transition: all 0.15s; display: inline-flex;
-    align-items: center; gap: 7px; letter-spacing: 0.01em;
-  }
-  .btn-primary { background: var(--accent); color: #fff; }
-  .btn-primary:hover { opacity: 0.88; box-shadow: 0 4px 16px var(--accent-glow); }
-  .btn-secondary {
-    background: var(--surface2);
-    border: 1px solid var(--border-light);
-    color: var(--text);
-  }
-  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
-  .btn-danger { background: rgba(255,85,85,0.1); border: 1px solid rgba(255,85,85,0.3); color: var(--danger); }
-  .btn-danger:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
-
-  /* ━━━━━━━━━━━━━━━━ CANDIDATES ━━━━━━━━━━━━━━━━ */
-  .candidates-toolbar {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 18px;
-  }
-  .candidates-toolbar p { color: var(--text-muted); font-size: 0.84rem; }
-
-  #candidateList { display: flex; flex-direction: column; gap: 8px; }
-  .empty-list {
-    text-align: center; color: var(--text-muted);
-    padding: 48px; font-size: 0.88rem;
-    font-style: italic;
-  }
-
-  .candidate-item {
-    display: flex; align-items: center; gap: 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 16px;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .candidate-item:hover { border-color: var(--border-light); background: var(--surface3); }
-  .c-num {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem; color: var(--text-subtle);
-    width: 20px; flex-shrink: 0;
-    letter-spacing: 0.05em;
-  }
-  .c-thumb {
-    width: 44px; height: 44px; border-radius: 9px;
-    overflow: hidden; flex-shrink: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-  }
-  .c-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .c-initial {
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; color: var(--accent); font-size: 1.1rem;
-    background: var(--accent-dim);
-  }
-  .c-info { flex: 1; min-width: 0; }
-  .c-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c-sub { color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c-votes-badge {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem; color: var(--accent);
-    background: var(--accent-dim);
-    border: 1px solid rgba(139,127,255,0.15);
-    padding: 4px 10px; border-radius: 6px;
-    white-space: nowrap;
-  }
-  .c-actions { display: flex; gap: 6px; }
-  .btn-icon {
-    background: none; border: 1px solid var(--border);
-    border-radius: 7px; width: 32px; height: 32px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; color: var(--text-muted);
-    transition: all 0.15s;
-  }
-  .btn-icon:hover { background: var(--surface); border-color: var(--accent); color: var(--accent); }
-  .btn-icon.danger:hover { border-color: var(--danger); background: rgba(255,85,85,0.08); color: var(--danger); }
-
-  /* ━━━━━━━━━━━━━━━━ RESULTS ━━━━━━━━━━━━━━━━ */
-  .quick-actions {
-    display: flex; gap: 10px; flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  #resultsArea { display: flex; flex-direction: column; gap: 8px; }
-  .result-row {
-    display: flex; align-items: center; gap: 14px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 16px;
-    transition: border-color 0.2s;
-  }
-  .result-row.leader {
-    border-color: rgba(139,127,255,0.3);
-    background: rgba(139,127,255,0.05);
-  }
-  .result-rank {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.78rem; color: var(--text-muted);
-    width: 28px; text-align: center; flex-shrink: 0;
-  }
-  .result-row.leader .result-rank { color: var(--accent); }
-  .result-thumb {
-    width: 40px; height: 40px; border-radius: 8px;
-    overflow: hidden; flex-shrink: 0;
-    background: var(--surface);
-    border: 1px solid var(--border);
-  }
-  .result-thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .result-info { flex: 1; min-width: 0; }
-  .result-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 7px; }
-  .result-bar-wrap {
-    height: 4px; background: var(--surface3); border-radius: 4px;
-    overflow: hidden;
-  }
-  .result-bar {
-    height: 100%; background: var(--accent);
-    border-radius: 4px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
-    min-width: 2px;
-  }
-  .result-row.leader .result-bar { background: linear-gradient(90deg, var(--accent), #b8b0ff); }
-  .result-count {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.92rem; color: var(--text);
-    white-space: nowrap; flex-shrink: 0;
-  }
-  .result-count span { color: var(--text-muted); font-size: 0.75rem; }
-
-  /* ━━━━━━━━━━━━━━━━ AUDIT LOG ━━━━━━━━━━━━━━━━ */
-  .audit-log {
-    max-height: 280px; overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface2);
-  }
-  .log-entry {
-    display: flex; gap: 14px; align-items: flex-start;
-    padding: 9px 16px;
-    border-bottom: 1px solid rgba(255,255,255,0.025);
-    font-size: 0.78rem;
-  }
-  .log-entry:last-child { border-bottom: none; }
-  .log-time {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    color: var(--text-muted);
-    white-space: nowrap;
-    padding-top: 2px; flex-shrink: 0;
-  }
-  .log-msg { color: var(--text); line-height: 1.5; }
-
-  /* ━━━━━━━━━━━━━━━━ MODAL ━━━━━━━━━━━━━━━━ */
-  .modal-overlay {
-    display: none;
-    position: fixed; inset: 0; z-index: 100;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(10px);
-    align-items: center; justify-content: center;
-    padding: 24px;
-  }
-  .modal-overlay.show { display: flex; }
-  .modal-box {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: 18px;
-    padding: 32px;
-    width: 100%; max-width: 520px;
-    max-height: 90vh;
-    overflow-y: auto;
-    animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 32px 80px rgba(0,0,0,0.5);
-  }
-  @keyframes modalIn {
-    from { opacity: 0; transform: translateY(14px) scale(0.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .modal-header {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 24px;
-  }
-  .modal-header h3 {
-    font-size: 1rem; font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-  .modal-close {
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text-muted); font-size: 1rem;
-    cursor: pointer; padding: 6px 10px;
-    border-radius: 7px; transition: all 0.15s;
-  }
-  .modal-close:hover { color: var(--text); border-color: var(--border-light); }
-
-  .photo-upload-area {
-    border: 1.5px dashed var(--border-light);
-    border-radius: 12px;
-    padding: 28px;
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-    margin-bottom: 16px;
-  }
-  .photo-upload-area:hover { border-color: var(--accent); background: var(--accent-dim); }
-  .photo-upload-area input { display: none; }
-  #c_photoPreview {
-    width: 88px; height: 88px;
-    border-radius: 12px; object-fit: cover;
-    margin: 10px auto 0; display: none;
-    border: 1px solid var(--border);
-  }
-  .upload-hint { color: var(--text-muted); font-size: 0.82rem; margin-top: 8px; }
-  .upload-hint strong { color: var(--accent); }
-  .upload-icon { font-size: 1.8rem; margin-bottom: 8px; }
-
-  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 28px; }
-
-  /* ━━━━━━━━━━━━━━━━ TOAST ━━━━━━━━━━━━━━━━ */
-  .toast {
-    position: fixed; bottom: 28px; right: 28px;
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-left: 3px solid var(--accent);
-    padding: 14px 22px;
-    border-radius: 12px;
-    font-size: 0.88rem; font-weight: 500;
-    z-index: 200;
-    transform: translateX(130%);
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 12px 36px rgba(0,0,0,0.4);
-    max-width: 280px;
-  }
-  .toast.show { transform: translateX(0); }
-
-  /* ━━━━━━━━━━━━━━━━ TEMPLATES ━━━━━━━━━━━━━━━━ */
-  .tpl-filter-btn {
-    padding: 7px 16px; border-radius: 8px;
-    background: var(--surface2); border: 1px solid var(--border);
-    color: var(--text-muted); font-family: 'Outfit', sans-serif;
-    font-size: 0.78rem; font-weight: 500; cursor: pointer; transition: all .15s;
-    white-space: nowrap;
-  }
-  .tpl-filter-btn:hover { border-color: var(--accent); color: var(--text); }
-  .tpl-filter-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
-
-  .tpl-section-block { margin-bottom: 40px; }
-
-  .tpl-cat-label {
-    display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
-  }
-  .tpl-cat-label span {
-    font-size: 0.65rem; font-weight: 700;
-    letter-spacing: .16em; color: var(--accent); text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .tpl-cat-label::after { content:''; flex:1; height:1px; background:var(--border); }
-
-  .tpl-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 16px;
-  }
-
-  .tpl-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden;
-    display: flex; flex-direction: column;
-    transition: border-color .2s, transform .2s, box-shadow .2s;
-    position: relative;
-  }
-  .tpl-card:hover {
-    border-color: rgba(139,127,255,0.4);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 36px rgba(0,0,0,.4);
-  }
-  .tpl-card.tpl-applied { border-color: var(--success); box-shadow: 0 0 0 1px rgba(74,222,128,0.15); }
-
-  .tpl-preview {
-    height: 136px; padding: 12px 10px 10px;
-    position: relative; overflow: hidden;
-    transition: filter .2s;
-  }
-  .tpl-card:hover .tpl-preview { filter: brightness(1.12); }
-
-  .tpl-mock-bar {
-    display: flex; flex-direction: column; gap: 4px;
-    border-bottom: 1px solid; padding-bottom: 7px; margin-bottom: 8px;
-  }
-  .tpl-mock-dot { width: 7px; height: 7px; border-radius: 50%; margin-bottom: 2px; }
-  .tpl-mock-line { height: 4px; border-radius: 2px; }
-  .tpl-mock-cards { display: flex; gap: 5px; }
-  .tpl-mock-card { flex:1; border-radius: 5px; border: 1px solid; padding: 5px; }
-
-  .tpl-id {
-    position: absolute; top: 7px; right: 7px;
-    font-family: 'DM Mono', monospace; font-size: .58rem;
-    font-weight: 500; padding: 3px 8px; border-radius: 4px;
-    background: rgba(0,0,0,.6); color: rgba(255,255,255,.5);
-    backdrop-filter: blur(4px);
-  }
-
-  .tpl-info { padding: 12px 14px 4px; flex:1; }
-  .tpl-name {
-    font-size: .85rem; font-weight: 700;
-    color: var(--text); margin-bottom: 4px;
-    letter-spacing: -0.01em;
-  }
-  .tpl-card.tpl-applied .tpl-name { color: var(--success); }
-  .tpl-desc { font-size: .74rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 10px; }
-  .tpl-swatches { display:flex; gap:6px; margin-bottom: 14px; }
-  .tpl-swatch {
-    width:16px; height:16px; border-radius:50%;
-    box-shadow: 0 0 0 1px rgba(255,255,255,.1);
-    transition: transform .15s; cursor: default;
-  }
-  .tpl-swatch:hover { transform: scale(1.35); }
-
-  .tpl-apply-btn {
-    margin: 0 14px 14px;
-    padding: 10px 14px;
-    background: transparent; border: 1px solid var(--border);
-    border-radius: 9px; color: var(--text-muted);
-    font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 600;
-    cursor: pointer; transition: all .2s;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .tpl-apply-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .tpl-card.tpl-applied .tpl-apply-btn { background: rgba(74,222,128,0.08); border-color: var(--success); color: var(--success); }
-  .tpl-btn-normal { display:block; }
-  .tpl-btn-done   { display:none; }
-  .tpl-card.tpl-applied .tpl-btn-normal { display:none; }
-  .tpl-card.tpl-applied .tpl-btn-done   { display:block; }
-
-  /* ━━━━━━━━━━━━━━━━ RESPONSIVE ━━━━━━━━━━━━━━━━ */
-  @media (max-width: 720px) {
-    .sidebar { display: none; }
-    .main-content { padding: 20px; }
-  }
-</style>
-<script>
-  function showSection(name, el) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('sec_' + name).classList.add('active');
-    el.classList.add('active');
-  }
-</script>
-</head>
-<body>
-
-<!-- AUTH -->
-<div id="authWall" style="display:flex">
-  <div class="auth-glow"></div>
-  <div class="auth-box">
-    <div class="auth-icon">🔐</div>
-    <h2>Admin Panel</h2>
-    <p>Introduz a password de administrador para continuar.</p>
-    <p id="authError">Password incorreta.</p>
-    <input type="password" id="passInput" placeholder="••••••••" autocomplete="current-password"/>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:0.95rem;" onclick="doLogin()">Entrar</button>
-  </div>
-</div>
-
-<!-- MAIN APP -->
-<div id="mainApp">
-  <div class="admin-layout">
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-        <div class="sidebar-logo-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-        </div>
-        <div class="sidebar-logo-text">
-          <div class="sidebar-logo-title">Vote Admin</div>
-          <div class="sidebar-logo-sub">Painel de Controlo</div>
-        </div>
-      </div>
-
-      <div class="nav-section">
-        <div class="nav-label">Controlo</div>
-        <a class="nav-item active" onclick="showSection('control',this)">
-          <span class="icon">⚡</span> Votação
-        </a>
-        <a class="nav-item" onclick="showSection('results',this)">
-          <span class="icon">📊</span> Resultados
-        </a>
-      </div>
-      <div class="nav-section">
-        <div class="nav-label">Configuração</div>
-        <a class="nav-item" onclick="showSection('event',this)">
-          <span class="icon">📝</span> Evento
-        </a>
-        <a class="nav-item" onclick="showSection('candidates',this)">
-          <span class="icon">👥</span> Candidatos
-        </a>
-        <a class="nav-item" onclick="showSection('theme',this)">
-          <span class="icon">🎨</span> Tema
-        </a>
-        <a class="nav-item" onclick="showSection('templates',this)">
-          <span class="icon">🖼</span> Templates
-        </a>
-      </div>
-      <div class="nav-section">
-        <div class="nav-label">Broadcast</div>
-        <a class="nav-item" href="index.html" target="_blank">
-          <span class="icon">🗳</span> Página Voto
-        </a>
-        <a class="nav-item" href="obs.html" target="_blank">
-          <span class="icon">📺</span> OBS Resultados
-        </a>
-        <a class="nav-item" href="widget.html" target="_blank">
-          <span class="icon">🔢</span> OBS Widget
-        </a>
-      </div>
-      <div class="nav-section">
-        <div class="nav-label">Sistema</div>
-        <a class="nav-item" onclick="showSection('audit',this)">
-          <span class="icon">📋</span> Audit Log
-        </a>
-      </div>
-
-      <div class="sidebar-footer">
-        <div class="fb-status">
-          <div class="fb-dot disconnected" id="fbStatusDot"></div>
-          <span id="fbStatusText">A conectar...</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- CONTENT -->
-    <main class="main-content">
-
-      <!-- SECTION: CONTROL -->
-      <div id="sec_control" class="section active">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Controlo da Votação</h1>
-            <p>Abre e fecha a votação em tempo real</p>
-          </div>
-          <button class="emergency-btn" onclick="emergencyStop()">
-            🛑 Paragem de Emergência
-          </button>
-        </div>
-
-        <div class="card">
-          <div class="card-title card-title-accent">Estado</div>
-          <div class="vote-control">
-            <label class="toggle">
-              <input type="checkbox" id="votingToggle" onchange="toggleVoting()"/>
-              <div class="toggle-track"></div>
-              <div class="toggle-thumb"></div>
-            </label>
-            <span id="toggleLabel" style="font-size:0.95rem;font-weight:600">Abrir Votação</span>
-            <span id="votingBadge" class="badge closed">FECHADA</span>
-          </div>
-
-          <div class="session-info">
-            <div class="session-info-item">
-              <span class="label">Sessão Ativa</span>
-              <span class="value" id="currentSessionId">—</span>
-            </div>
-            <div class="session-info-item">
-              <span class="label">Dispositivos Registados</span>
-              <span class="value" id="fingerprintCount">0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title card-title-accent">Votos</div>
-          <div class="stat-grid">
-            <div class="stat-box">
-              <div class="stat-value" id="totalVotes">0</div>
-              <div class="stat-label">Total de Votos</div>
-            </div>
-          </div>
-          <div class="quick-actions">
-            <button class="btn btn-secondary" onclick="exportCSV()">📊 Exportar CSV</button>
-            <button class="btn btn-danger" onclick="resetVotes()">🗑 Reset Total (Votos + Fingerprints)</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION: RESULTS -->
-      <div id="sec_results" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Resultados</h1>
-            <p>Actualizado em tempo real</p>
-          </div>
-          <button class="btn btn-secondary" onclick="exportCSV()">📊 Exportar CSV</button>
-        </div>
-        <div class="card">
-          <div class="card-title card-title-accent">Rankings</div>
-          <div id="resultsArea"></div>
-        </div>
-      </div>
-
-      <!-- SECTION: EVENT INFO -->
-      <div id="sec_event" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Informação do Evento</h1>
-            <p>Título, subtítulo e descrição</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title card-title-accent">Detalhes</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Título do Evento</label>
-              <input type="text" id="f_title" placeholder="ex: Festival da Canção 2026"/>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Subtítulo</label>
-              <input type="text" id="f_subtitle" placeholder="ex: Vota no teu favorito!"/>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Descrição (opcional)</label>
-              <textarea id="f_description" placeholder="Texto adicional para o público..."></textarea>
-            </div>
-          </div>
-          <button class="btn btn-primary" onclick="saveEventInfo()">💾 Guardar</button>
-        </div>
-      </div>
-
-      <!-- SECTION: CANDIDATES -->
-      <div id="sec_candidates" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Candidatos</h1>
-            <p>Gere os candidatos da votação</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="candidates-toolbar">
-            <p>Candidatos disponíveis</p>
-            <button class="btn btn-primary" onclick="openAddCandidate()">+ Adicionar</button>
-          </div>
-          <div id="candidateList"></div>
-        </div>
-      </div>
-
-      <!-- SECTION: THEME -->
-      <div id="sec_theme" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Tema Visual</h1>
-            <p>Personaliza a aparência da votação</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title card-title-accent">Presets Rápidos</div>
-          <div class="preset-row">
-            <button class="preset-btn" data-preset="eurovisao" onclick="applyPreset('eurovisao')">🎤 Eurovisão</button>
-            <button class="preset-btn" data-preset="oscares" onclick="applyPreset('oscares')">🏆 Óscares</button>
-            <button class="preset-btn" data-preset="festival" onclick="applyPreset('festival')">🎶 Festival</button>
-            <button class="preset-btn" data-preset="modern" onclick="applyPreset('modern')">☀️ Claro</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title card-title-accent">Cores</div>
-          <div class="theme-grid">
-            <div class="form-group">
-              <label>Fundo Principal</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_bg').value=this.value" onchange="document.getElementById('t_bg').value=this.value"/>
-                <input type="text" id="t_bg" placeholder="#0a0a0a"/>
+      const grouped = {};
+      TEMPLATES.forEach((t) => { (grouped[t.cat] = grouped[t.cat] || []).push(t); });
+      Object.entries(grouped).forEach(([cat, list]) => {
+        const block = document.createElement('div');
+        block.className = 'tpl-section-block';
+        block.dataset.cat = cat;
+        block.innerHTML = `<div class="tpl-cat-label"><span>${escapeHtml(cat)}</span></div><div class="tpl-grid">${
+          list.map((t) => `
+            <div class="tpl-card${tplAppliedId === t.id ? ' tpl-applied' : ''}" data-id="${t.id}">
+              <div class="tpl-preview" style="background:${t.p.bg}">
+                <div class="tpl-mock-bar" style="border-color:${t.p.ac}33">
+                  <div class="tpl-mock-dot" style="background:${t.p.ac}"></div>
+                  <div class="tpl-mock-line" style="background:${t.p.ac};opacity:.7;width:55%"></div>
+                </div>
+                <div class="tpl-mock-cards">
+                  ${[1, 2, 3].map(() => `<div class="tpl-mock-card" style="background:${t.p.cb};border-color:${t.p.ac}22"><div style="height:26px;border-radius:4px;background:${t.p.ac}20;margin-bottom:4px"></div><div style="height:4px;border-radius:2px;background:${t.p.ac};opacity:.5;width:70%"></div></div>`).join('')}
+                </div>
+                <div class="tpl-id">${t.id}</div>
               </div>
-            </div>
-            <div class="form-group">
-              <label>Superfície</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_surface').value=this.value"/>
-                <input type="text" id="t_surface" placeholder="#141414"/>
+              <div class="tpl-info">
+                <div class="tpl-name">${escapeHtml(t.name)}</div>
+                <div class="tpl-desc">${escapeHtml(t.desc)}</div>
+                <div class="tpl-swatches">${[t.p.bg, t.p.ac, t.p.cb].map((c) => `<span class="tpl-swatch" style="background:${c}"></span>`).join('')}</div>
               </div>
-            </div>
-            <div class="form-group">
-              <label>Cor de Destaque</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_accent').value=this.value"/>
-                <input type="text" id="t_accent" placeholder="#c9a84c"/>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Destaque 2</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_accent2').value=this.value"/>
-                <input type="text" id="t_accent2" placeholder="#e8d5a3"/>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Texto</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_text').value=this.value"/>
-                <input type="text" id="t_text" placeholder="#f5f0e8"/>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Fundo Cartão</label>
-              <div class="color-input-wrap">
-                <input type="color" oninput="document.getElementById('t_cardBg').value=this.value"/>
-                <input type="text" id="t_cardBg" placeholder="#1a1a1a"/>
-              </div>
-            </div>
-          </div>
-        </div>
+              <button class="tpl-apply-btn" onclick="applyTemplate('${t.id}')">Aplicar Tema →</button>
+            </div>`).join('')
+        }</div>`;
+        container.appendChild(block);
+      });
+    }
 
-        <div class="card">
-          <div class="card-title card-title-accent">Tipografia & Forma</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Font Títulos (Google Fonts CSS)</label>
-              <input type="text" id="t_fontDisplay" placeholder="'Playfair Display', serif"/>
-            </div>
-            <div class="form-group">
-              <label>Font Corpo</label>
-              <input type="text" id="t_fontBody" placeholder="'DM Sans', sans-serif"/>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group" style="max-width:200px">
-              <label>Raio dos Cantos</label>
-              <input type="text" id="t_radius" placeholder="12px"/>
-            </div>
-          </div>
-        </div>
-
-        <button class="btn btn-primary" onclick="saveTheme()">🎨 Aplicar Tema</button>
-      </div>
-
-      <!-- SECTION: TEMPLATES -->
-      <div id="sec_templates" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Templates</h1>
-            <p>Aplica instantaneamente — tema + título + subtítulo</p>
-          </div>
-        </div>
-        <div id="tpl-filter-bar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;"></div>
-        <div id="tpl-container"></div>
-      </div>
-
-      <!-- SECTION: AUDIT LOG -->
-      <div id="sec_audit" class="section">
-        <div class="page-header">
-          <div class="page-header-left">
-            <h1>Audit Log</h1>
-            <p>Registo de todas as ações administrativas desta sessão</p>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title card-title-accent">Ações Recentes</div>
-          <div class="audit-log" id="auditLog">
-            <div class="log-entry">
-              <span class="log-time">—</span>
-              <span class="log-msg" style="color:var(--text-muted);font-style:italic">A aguardar ações...</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </main>
-  </div>
-</div>
-
-<!-- CANDIDATE MODAL -->
-<div class="modal-overlay" id="candidateModal">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h3 id="candidateModalTitle">Adicionar Candidato</h3>
-      <button class="modal-close" onclick="closeModal('candidateModal')">✕</button>
-    </div>
-
-    <div class="form-group" style="margin-bottom:16px">
-      <label>Nome *</label>
-      <input type="text" id="c_name" placeholder="ex: Mariza"/>
-    </div>
-    <div class="form-group" style="margin-bottom:16px">
-      <label>Subtítulo / Categoria</label>
-      <input type="text" id="c_subtitle" placeholder="ex: Fado, Best Actress, Portugal..."/>
-    </div>
-    <div class="form-group" style="margin-bottom:16px">
-      <label>Descrição (opcional)</label>
-      <textarea id="c_description" rows="3" placeholder="Breve descrição..."></textarea>
-    </div>
-
-    <div class="form-group" style="margin-bottom:16px">
-      <label>Foto</label>
-      <label class="photo-upload-area" for="photoFileInput">
-        <input type="file" id="photoFileInput" accept="image/png,image/jpeg,image/webp" onchange="handlePhotoUpload(this)"/>
-        <div class="upload-icon">📷</div>
-        <div class="upload-hint">Clica para fazer upload<br/><strong>PNG / JPG / WEBP</strong> · Máx. 500KB</div>
-        <img id="c_photoPreview" src="" alt="Preview"/>
-      </label>
-      <input type="hidden" id="c_photoB64"/>
-    </div>
-
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('candidateModal')">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveCandidate()">💾 Guardar</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+    window._onSectionChange = function (name) {
+      if (name === 'templates') buildTemplatesSection();
+      if (name === 'archives') window.loadArchives();
+    };
+  </script>
 </body>
+
 </html>
