@@ -29,11 +29,11 @@ export const DB_PATHS = {
   settings: "awards/inscricoes/settings"
 };
 
-// Prazos em Europe/Lisbon (UTC+0 em janeiro de 2027)
-export const REG_DEADLINE_MS = Date.parse("2027-01-17T23:59:59Z");
-export const CANCEL_DEADLINE_MS = Date.parse("2027-01-20T23:59:59Z");
-export const EVENT_START_MS = Date.parse("2027-01-23T21:00:00Z");
-export const EVENT_END_MS = Date.parse("2027-01-23T23:30:00Z");
+// Prazos em Europe/Lisbon (UTC+0 em janeiro e fevereiro de 2027)
+export const REG_DEADLINE_MS = Date.parse("2027-01-31T23:59:59Z");
+export const CANCEL_DEADLINE_MS = Date.parse("2027-02-08T23:59:59Z");
+export const EVENT_START_MS = Date.parse("2027-02-13T21:00:00Z");
+export const EVENT_END_MS = Date.parse("2027-02-13T23:30:00Z");
 
 export const TIMEZONE = "Europe/Lisbon";
 

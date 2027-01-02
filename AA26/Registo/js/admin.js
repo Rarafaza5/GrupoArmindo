@@ -82,11 +82,11 @@ function showToast(message, type = "info") {
 function updatePhaseLabel() {
   const now = getServerNow();
   if (now <= REG_DEADLINE_MS) {
-    els.phaseLabel.textContent = "Inscrições até 17/01/2027 · Cancelamentos até 20/01/2027";
+    els.phaseLabel.textContent = "Inscrições até 31/01/2027 · Cancelamentos até 08/02/2027";
   } else if (now <= CANCEL_DEADLINE_MS) {
-    els.phaseLabel.textContent = "Inscrições encerradas · Cancelamentos até 20/01/2027";
+    els.phaseLabel.textContent = "Inscrições encerradas · Cancelamentos até 08/02/2027";
   } else if (now < EVENT_START_MS) {
-    els.phaseLabel.textContent = "Lista finalizada · Gala em 23/01/2027 às 21h00";
+    els.phaseLabel.textContent = "Lista finalizada · Gala em 13/02/2027 às 21h00";
   } else {
     els.phaseLabel.textContent = "Armindo Awards 2026 — Evento em curso / concluído";
   }

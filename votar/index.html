@@ -1811,7 +1811,7 @@
               categories = await loadCategoriesWithCache(meta.candidatesVersion);
             } catch (catErr) {
               if (catErr && (catErr.status === 401 || catErr.status === 403)) {
-                showBanner('⚠️ A lista completa de categorias ainda está bloqueada pelas Rules do Firebase (401). Atualiza <code>firebase-rules.json</code> no Firebase Console para mostrar as 13 categorias.');
+                showBanner('⚠️ A lista completa de categorias ainda está bloqueada pelas Rules do Firebase (401). Atualiza <code>firebase-rules.json</code> no Firebase Console para mostrar todas as categorias.');
               }
               categories = [];
             }

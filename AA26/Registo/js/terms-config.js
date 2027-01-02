@@ -17,15 +17,15 @@ export const DEFAULT_TERMS = {
   sections: [
     {
       heading: "1. Participação no Evento",
-      body: "A inscrição nos Armindo Awards 2026 (3.ª Edição) é pessoal e destina-se à participação na gala de 23 de janeiro de 2027, das 21h00 às 23h30 (hora de Lisboa)."
+      body: "A inscrição nos Armindo Awards 2026 (3.ª Edição) é pessoal e destina-se à participação na gala de 13 de fevereiro de 2027, das 21h00 às 23h30 (hora de Lisboa)."
     },
     {
       heading: "2. Prazo de Inscrição",
-      body: "As inscrições encontram-se abertas até às 23h59 de 17 de janeiro de 2027 (hora de Lisboa). Após essa data, novas inscrições dependem de autorização direta da organização."
+      body: "As inscrições encontram-se abertas até às 23h59 de 31 de janeiro de 2027 (hora de Lisboa). Após essa data, novas inscrições dependem de autorização direta da organização."
     },
     {
       heading: "3. Política de Cancelamento",
-      body: "Qualquer convidado pode cancelar a sua inscrição sem penalização até às 23h59 de 20 de janeiro de 2027 (hora de Lisboa), através do separador «Cancelar Inscrição» pesquisando pelo nome registado."
+      body: "Qualquer convidado pode cancelar a sua inscrição sem penalização até às 23h59 de 8 de fevereiro de 2027 (hora de Lisboa), através do separador «Cancelar Inscrição» pesquisando pelo nome registado."
     },
     {
       heading: "4. Imagem, Som e Privacidade",

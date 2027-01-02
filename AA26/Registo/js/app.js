@@ -254,10 +254,10 @@ function updateClockUI() {
   const cancelOpen = isCancellationOpen(now);
 
   let targetMs = REG_DEADLINE_MS;
-  let label = "Fim das inscrições · 17 jan 2027";
+  let label = "Fim das inscrições · 31 jan 2027";
   if (!regOpen && cancelOpen) {
     targetMs = CANCEL_DEADLINE_MS;
-    label = "Fim dos cancelamentos · 20 jan 2027";
+    label = "Fim dos cancelamentos · 8 fev 2027";
   } else if (!cancelOpen && now < EVENT_START_MS) {
     targetMs = EVENT_START_MS;
     label = "A gala começa em";
@@ -311,7 +311,7 @@ els.registerForm.addEventListener("submit", async (e) => {
 
   if (!isRegistrationOpen(getServerNow())) {
     updateClockUI();
-    showToast("O prazo de inscrições terminou a 17/01/2027.", "error");
+    showToast("O prazo de inscrições terminou a 31/01/2027.", "error");
     return;
   }
 
@@ -439,7 +439,7 @@ function bindCancelButtons(container, guestMap) {
       const guest = guestMap.get(id);
       if (!guest) return;
       if (!isCancellationOpen(getServerNow())) {
-        showToast("O prazo de cancelamento já encerrou (20/01/2027).", "error");
+        showToast("O prazo de cancelamento já encerrou (08/02/2027).", "error");
         return;
       }
       pendingCancelGuest = guest;
@@ -552,7 +552,7 @@ els.confirmCancelBtn.addEventListener("click", async () => {
 
   if (!isCancellationOpen(getServerNow())) {
     closeModal(els.cancelModal);
-    showToast("O prazo de cancelamento já encerrou (20/01/2027).", "error");
+    showToast("O prazo de cancelamento já encerrou (08/02/2027).", "error");
     return;
   }
 
