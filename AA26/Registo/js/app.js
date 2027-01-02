@@ -21,7 +21,7 @@ import {
   push,
   serverTimestamp
 } from "./firebase-config.js";
-import { renderTermsInto, resolveEffectiveTerms } from "./terms-config.js";
+import { DEFAULT_TERMS, renderTermsInto, resolveEffectiveTerms } from "./terms-config.js";
 import { initGoldParticles } from "./particles.js";
 
 const STORAGE_KEY = "aa26_my_registrations";
@@ -85,7 +85,7 @@ const els = {
 };
 
 let remoteSettings = null;
-let currentTermsVersion = "provisorio-v1";
+let currentTermsVersion = DEFAULT_TERMS.version;
 let pendingCancelGuest = null;
 let lastLookupMatches = [];
 let savedGuestStates = new Map();
@@ -223,7 +223,10 @@ onValue(
   },
   () => {
     const effective = renderTermsInto(els.termsModalBody, null);
-    if (effective) currentTermsVersion = effective.version;
+    if (effective) {
+      currentTermsVersion = effective.version;
+      els.termsPendingTag.classList.toggle("hidden", !effective.isPending);
+    }
   }
 );
 
@@ -328,7 +331,7 @@ els.registerForm.addEventListener("submit", async (e) => {
   }
 
   if (!els.acceptTerms.checked) {
-    setFieldError(els.termsError, els.acceptTerms, "É necessário concordar com os Termos e Condições.");
+    setFieldError(els.termsError, els.acceptTerms, "É necessário concordar com o Regulamento e Políticas de Privacidade.");
     if (!hasError) els.acceptTerms.focus();
     hasError = true;
   }
@@ -595,6 +598,11 @@ els.confirmCancelBtn.addEventListener("click", async () => {
 
 /* ─── Boot ─── */
 initGoldParticles("awards-dust");
+const initialTerms = renderTermsInto(els.termsModalBody, null);
+if (initialTerms) {
+  currentTermsVersion = initialTerms.version;
+  els.termsPendingTag.classList.toggle("hidden", !initialTerms.isPending);
+}
 updateClockUI();
 window.setInterval(updateClockUI, 1000);
 refreshSavedInvites();

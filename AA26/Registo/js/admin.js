@@ -18,7 +18,7 @@ import {
   push,
   serverTimestamp
 } from "./firebase-config.js";
-import { isSafeUrl } from "./terms-config.js";
+import { DEFAULT_TERMS, isSafeUrl } from "./terms-config.js";
 import { initGoldParticles } from "./particles.js";
 
 const ADMIN_PIN = "2026";
@@ -316,7 +316,7 @@ els.termsSettingsForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const url = els.termsUrl.value.trim();
   const text = els.termsText.value.trim();
-  const version = els.termsVersion.value.trim() || (url || text ? "oficial-v1" : "provisorio-v1");
+  const version = els.termsVersion.value.trim() || DEFAULT_TERMS.version;
 
   if (url && !isSafeUrl(url)) {
     showToast("O link deve começar por https://, http:// ou assets/.", "error");
@@ -344,13 +344,13 @@ els.termsSettingsForm.addEventListener("submit", async (e) => {
 });
 
 els.resetTermsBtn.addEventListener("click", async () => {
-  if (!window.confirm("Repor os Termos e Condições para a versão provisória «ainda por anexar»?")) return;
+  if (!window.confirm("Repor o Regulamento e Políticas de Privacidade para a versão oficial incluída no portal?")) return;
   try {
     await remove(ref(db, DB_PATHS.settings));
     els.termsUrl.value = "";
     els.termsVersion.value = "";
     els.termsText.value = "";
-    showToast("Versão provisória reposta.", "success");
+    showToast("Versão oficial padrão reposta.", "success");
   } catch (err) {
     showToast(getFirebaseErrorMessage(err), "error");
   }

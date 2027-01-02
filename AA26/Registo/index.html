@@ -127,7 +127,7 @@
 
             <div id="reg-form-wrap">
               <h1 class="panel-heading">Confirma a tua presença</h1>
-              <p class="panel-sub">Indica o teu nome completo e aceita os Termos e Condições.</p>
+              <p class="panel-sub">Indica o teu nome completo e aceita o Regulamento e Políticas de Privacidade.</p>
 
               <form id="register-form" novalidate>
                 <div class="field">
@@ -150,9 +150,8 @@
                 <label class="check-row" for="accept-terms">
                   <input type="checkbox" id="accept-terms" name="acceptTerms" aria-describedby="terms-error" required>
                   <span class="check-text">
-                    Li e concordo com os
-                    <button type="button" class="link-btn" id="open-terms-btn">Termos e Condições</button>
-                    <span class="terms-status-inline" id="terms-pending-tag">(documento a anexar)</span>.
+                    Li e concordo com o
+                    <button type="button" class="link-btn" id="open-terms-btn">Regulamento e Políticas de Privacidade</button><span class="terms-status-inline hidden" id="terms-pending-tag"> (documento a anexar)</span>.
                   </span>
                 </label>
                 <span class="field-error hidden" id="terms-error" role="alert"></span>
@@ -307,7 +306,7 @@
       </div>
 
       <div class="footer-links">
-        <button type="button" id="footer-terms-btn">Termos</button>
+        <button type="button" id="footer-terms-btn">Regulamento</button>
         <a href="admin.html">Organização</a>
       </div>
     </footer>
@@ -317,7 +316,7 @@
   <div class="modal-backdrop" id="terms-modal" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title" hidden>
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 class="modal-title" id="terms-modal-title">Termos e Condições</h3>
+        <h3 class="modal-title" id="terms-modal-title">Regulamento e Políticas de Privacidade</h3>
         <button type="button" class="modal-close" data-close-modal="terms-modal" aria-label="Fechar">&times;</button>
       </div>
       <div class="modal-body" id="terms-modal-body"></div>

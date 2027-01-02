@@ -1,35 +1,67 @@
 import { escapeHtml } from "./firebase-config.js";
 
 /**
- * Como anexar os Termos e Condições finais:
+ * Regulamento e Políticas de Privacidade oficiais:
+ * Ficheiro local: `assets/AA26-Regulamento-e-Politicas-de-Privacidade.pdf`.
  * Opção A (sem mexer em código): abrir admin.html -> secção "Termos e Condições" ->
  *   colar o URL do PDF e/ou o texto oficial e guardar (atualiza em tempo real).
- * Opção B (ficheiro local): colocar o ficheiro em `assets/termos.pdf` e definir
- *   abaixo `pdfUrl: "assets/termos.pdf"` e `status: "official"`.
+ * Opção B (ficheiro local): atualizar `pdfUrl`, `version`, `status` e `sections` abaixo.
  */
 export const DEFAULT_TERMS = {
-  status: "pending",
-  version: "provisorio-v1",
-  pdfUrl: "",
-  title: "Termos e Condições — Armindo Awards 2026",
+  status: "official",
+  version: "oficial-v1",
+  pdfUrl: "assets/AA26-Regulamento-e-Politicas-de-Privacidade.pdf",
+  title: "Regulamento e Políticas de Privacidade",
   notice:
     "Documento oficial ainda por anexar. Apresentam-se abaixo as cláusulas provisórias informativas até à publicação da versão definitiva.",
   sections: [
     {
-      heading: "1. Participação no Evento",
-      body: "A inscrição nos Armindo Awards 2026 (3.ª Edição) é pessoal e destina-se à participação na gala de 13 de fevereiro de 2027, das 21h00 às 23h30 (hora de Lisboa)."
+      heading: "Políticas de Privacidade — Restrição de Votos por Rede",
+      body: "Cada participante poderá submeter apenas um voto por roteador (router) na final do Armindo Awards, salvo em casos excepcionais, mediante solicitação e análise de acidentes ou erros no processo de votação.\n\nA identificação dos votos será feita através do endereço IP do dispositivo, sendo este o único dado utilizado para evitar múltiplas votações por parte de um mesmo participante."
     },
     {
-      heading: "2. Prazo de Inscrição",
-      body: "As inscrições encontram-se abertas até às 23h59 de 31 de janeiro de 2027 (hora de Lisboa). Após essa data, novas inscrições dependem de autorização direta da organização."
+      heading: "Políticas de Privacidade — Responsabilidade e Privacidade de Dados",
+      body: "Nem o Grupo Armindo, nem nenhum dos seus membros se responsabiliza pela segurança dos dados após a submissão dos votos. No entanto, é assegurado que os endereços IP serão utilizados para fins de controle de votos múltiplos, sem a finalidade de uso indevido de dados, como rastreio de localização ou rastreio de rede."
     },
     {
-      heading: "3. Política de Cancelamento",
-      body: "Qualquer convidado pode cancelar a sua inscrição sem penalização até às 23h59 de 8 de fevereiro de 2027 (hora de Lisboa), através do separador «Cancelar Inscrição» pesquisando pelo nome registado."
+      heading: "Políticas de Privacidade — Desqualificação de Votos Móveis",
+      body: "Por questões de verificação da veracidade dos votos, todos os votos originados de conexões móveis serão desqualificados e excluídos da contagem final."
     },
     {
-      heading: "4. Imagem, Som e Privacidade",
-      body: "Os dados recolhidos (nome completo e estado da inscrição) destinam-se exclusivamente à gestão da lista de convidados pelo Grupo Armindo. O evento poderá ser gravado e partilhado pela organização."
+      heading: "Políticas de Privacidade — Anonimato e Consentimento",
+      body: "Todos os votos serão tratados como anónimos, exceto nos casos em que o participante optar expressamente pela revelação de sua identidade no momento da votação.\n\nNo entanto, em caso de qualquer revelação não intencional ou exposição acidental de dados, o Grupo Armindo, nem nenhum dos seus membros não poderão ser responsabilizados. A aceitação destes termos implica que o participante reconhece que eventuais falhas técnicas podem ocorrer e isenta o responsável pelo sistema de qualquer responsabilidade por tais incidentes."
+    },
+    {
+      heading: "Políticas de Privacidade — Autorização de Votação",
+      body: "Todos os membros autorizados estão aptos a participar desta votação final do Armindo Awards, respeitando os limites e condições estabelecidos por estas políticas e seguindo o regulamento."
+    },
+    {
+      heading: "Políticas de Privacidade — Remoção de Participantes e Reinício da Votação",
+      body: "Caso um participante decida não seguir o regulamento do Armindo Awards, este participante será removido do evento, o que resultará no reinício da votação. Todos os votos, até o momento, serão eliminados, e todos os participantes deverão submeter novamente seus votos. O reinício da votação será considerado necessário para garantir a integridade e conformidade do processo.\n\nA aceitação destes termos implica que o participante reconhece que eventuais falhas técnicas podem ocorrer e isenta o responsável pelo sistema de qualquer responsabilidade por tais incidentes.\n\nAo clicar no botão \"Submeter Votos\" ao final da página, o usuário concorda com os termos aqui descritos, aceitando que o seu endereço IP será registrado para garantir a integridade do processo de votação."
+    },
+    {
+      heading: "Regulamento Armindo Awards — 1) Limite de um voto por pessoa",
+      body: "Cada participante poderá apenas votar uma vez na votação na Grande Final dos Armindo Awards."
+    },
+    {
+      heading: "Regulamento Armindo Awards — 2) Respeito é essencial",
+      body: "Como parte de um dos maiores eventos relacionados ao Grupo Armindo, é pedido o respeito para melhor funcionamento do evento, é também essencial não interromper o espetáculo. Em caso de um problema técnico é pedido que aí sim seja interrompido o espetáculo temporariamente para a resolução mais eficiente e rápida."
+    },
+    {
+      heading: "Regulamento Armindo Awards — 3) Sem Spam",
+      body: "Para melhor eficiência do tempo de espetáculo é pedido que não seja feito spam tanto na chamada, tanto no chat de texto.\na) O Spam pode ser autorizado temporariamente, sendo declarado de forma clara na transmissão ao vivo."
+    },
+    {
+      heading: "Regulamento Armindo Awards — 4) Pontualidade",
+      body: "É necessária a pontualidade por parte dos participantes, pois após 10 minutos após a hora marcada para o evento, o evento começará e não haverá interrupções por parte de novos participantes.\n(OBS: É Extremamente recomendado que todos entrem 3-5 min antes da hora marcada do evento)"
+    },
+    {
+      heading: "Regulamento Armindo Awards — 5) Segurança dos sistemas e limitação de responsabilidade",
+      body: "O participante reconhece que os sistemas informáticos utilizados no âmbito dos Armindo Awards apresentam limitações de segurança e que nenhum sistema permite garantir a proteção absoluta contra acessos não autorizados, falhas técnicas, perda ou exposição acidental de dados. Recomenda-se que o participante não submeta informação sensível, nem outros dados além dos estritamente necessários à participação, e que não reutilize palavras-passe de outros serviços.\n\nNa máxima medida permitida pela lei aplicável, a organização não se responsabiliza por danos resultantes de incidentes que não lhe sejam imputáveis, nomeadamente os causados por atos ilícitos de terceiros, falhas alheias ao seu controlo ou incumprimento destas recomendações pelo participante. O disposto nesta cláusula não exclui nem limita os direitos dos titulares dos dados ao abrigo do Regulamento Geral sobre a Proteção de Dados (RGPD), nem qualquer responsabilidade que, nos termos da lei, não possa ser excluída ou limitada, incluindo em caso de dolo ou culpa grave."
+    },
+    {
+      heading: "Licença do Evento — Adaptação de Licença MIT para Eventos",
+      body: "Copyright © 2027 Rafael Diogo e Jorge Figueira\n\n1. Direitos de Propriedade e Exclusividade\nTodo o conteúdo audiovisual desta transmissão, incluindo a curadoria, a gravação, a edição e a emissão do sinal (“evento”), é propriedade exclusiva de Rafael Diogo e Jorge Figueira (“Grupo Armindo”) e está protegido pelas leis de direitos de autor e propriedade intelectual aplicáveis.\n\n2. Uso Permitido\nÉ concedida ao utilizador final apenas uma licença limitada, não exclusiva e intransmissível para assistir ao evento para fins estritamente pessoais e não comerciais.\n\n3. Restrições de Distribuição\nÉ estritamente proibido:\n• Gravar, copiar, reproduzir, republicar, carregar, publicar, transmitir, retransmitir ou distribuir qualquer parte deste evento sem a autorização prévia e por escrito dos detentores dos direitos.\n• Realizar restreams (retransmissão simultânea) em qualquer plataforma (YouTube, Twitch, redes sociais, etc.) sem licença comercial específica.\n• Vender, alugar ou sublicenciar o acesso ao evento.\n\n4. Materiais de Terceiros\nEste evento pode conter materiais (como áudio, vídeo, imagens ou software) que são propriedade de terceiros e que são utilizados sob licença ou ao abrigo de exceções legais de uso justo (fair use). A visualização deste evento não concede ao utilizador qualquer direito ou licença sobre estes materiais de terceiros. A cópia ou extração destes materiais isoladamente pode constituir uma violação dos direitos dos respetivos proprietários.\n\n5. Isenção de Garantias e Responsabilidade\nO EVENTO É FORNECIDO “NO ESTADO EM QUE SE ENCONTRA”. O GRUPO ARMINDO NÃO GARANTE QUE A TRANSMISSÃO SEJA ININTERRUPTA OU ISENTA DE ERROS. EM NENHUMA CIRCUNSTÂNCIA A ORGANIZAÇÃO SERÁ RESPONSÁVEL POR QUAISQUER DANOS DIRETOS, INDIRETOS, ACIDENTAIS OU CONSEQUENTES DECORRENTES DO USO OU DA INCAPACIDADE DE ACEDER AO EVENTO."
     }
   ]
 };
@@ -92,11 +124,11 @@ export function renderTermsInto(containerEl, remoteSettings) {
       <div class="terms-pdf-card">
         <div>
           <span class="terms-pdf-eyebrow">Documento Oficial</span>
-          <h4 class="terms-pdf-title">Termos e Condições</h4>
+          <h4 class="terms-pdf-title">${escapeHtml(DEFAULT_TERMS.title)}</h4>
           <p class="terms-pdf-meta">Versão ${escapeHtml(effective.version)}</p>
         </div>
         <a class="btn btn-gold btn-sm" href="${safeHref}" target="_blank" rel="noopener noreferrer">
-          Abrir Anexo
+          Abrir PDF
         </a>
       </div>
     `);
@@ -112,14 +144,20 @@ export function renderTermsInto(containerEl, remoteSettings) {
     parts.push(`<div class="terms-custom-text">${paragraphs}</div>`);
   } else {
     const clausesHtml = DEFAULT_TERMS.sections
-      .map(
-        (sec) => `
+      .map((sec) => {
+        const bodyParagraphs = sec.body
+          .split(/\n{2,}/)
+          .map((block) => block.trim())
+          .filter(Boolean)
+          .map((block) => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
+          .join("");
+        return `
         <div class="terms-section">
           <h4>${escapeHtml(sec.heading)}</h4>
-          <p>${escapeHtml(sec.body)}</p>
+          ${bodyParagraphs}
         </div>
-      `
-      )
+      `;
+      })
       .join("");
     parts.push(clausesHtml);
   }
