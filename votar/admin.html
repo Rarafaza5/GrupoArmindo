@@ -1062,6 +1062,12 @@
               <button type="button" class="btn btn-secondary btn-sm" id="nextCatBtn" onclick="activateNextCategory()" style="display:none;margin-left:auto">⏭ Próxima Categoria</button>
             </div>
 
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+              <label for="quickCatSelect" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Trocar Categoria:</label>
+              <select id="quickCatSelect" style="flex:1;min-width:200px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border-light);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.86rem"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="activateSelectedQuickCategory()">▶ Trocar</button>
+            </div>
+
             <div class="session-info">
               <div class="session-info-item">
                 <span class="label">Categoria Ativa</span>
@@ -1137,6 +1143,7 @@
               </div>
             </div>
             <div class="quick-actions">
+              <button class="btn btn-primary" onclick="restoreAA26PlugAndPlay()">🚀 Restaurar AA26 Completo</button>
               <button class="btn btn-secondary" onclick="exportCSV()">📊 Exportar CSV</button>
               <button class="btn btn-secondary" onclick="exportBackupJSON()">💾 Exportar Backup (.json)</button>
               <button class="btn btn-secondary" onclick="document.getElementById('importJsonInput').click()">📂 Importar Backup (.json)</button>
@@ -1176,13 +1183,26 @@
           <div class="page-header">
             <div class="page-header-left">
               <h1>Categorias AA26</h1>
-              <p>Carrega /categories sob demanda e ativa qualquer categoria em 1 clique (arquiva automaticamente os votos anteriores)</p>
+              <p id="categoriesSummary">Todas as categorias e candidatos prontos a ativar em 1 clique</p>
             </div>
-            <button class="btn btn-secondary" onclick="loadCategoriesSection()">🔄 Atualizar</button>
+            <div class="quick-actions">
+              <button class="btn btn-primary btn-sm" onclick="openNewCategoryModal()">+ Nova Categoria</button>
+              <button class="btn btn-secondary btn-sm" onclick="syncCatalogToFirebase()">☁️ Sincronizar no Firebase</button>
+              <button class="btn btn-secondary btn-sm" onclick="loadCategoriesSection(true)">🔄 Atualizar</button>
+            </div>
           </div>
+
+          <div id="catRulesBanner" class="alert-banner warning" style="display:none">
+            <div><strong>ℹ️ A usar catálogo local integrado (13 categorias · 123 candidatos):</strong> O nó <code>/categories</code> ainda não está liberado nas Rules do Firebase Console (401). Já podes ativar qualquer categoria aqui normalmente! Para também as guardar na nuvem, cola as regras atualizadas e clica em <strong>Sincronizar no Firebase</strong>.</div>
+            <div class="quick-actions">
+              <button class="btn btn-secondary btn-sm" onclick="copyRules()">📋 Copiar Regras</button>
+              <button class="btn btn-primary btn-sm" onclick="syncCatalogToFirebase()">☁️ Sincronizar</button>
+            </div>
+          </div>
+
           <div class="card">
-            <div class="card-title">13 Categorias do Evento</div>
-            <div id="categoriesArea"><div class="empty-list">Clica em Atualizar para carregar as categorias do Firebase.</div></div>
+            <div class="card-title">Lista de Categorias</div>
+            <div id="categoriesArea"><div class="empty-list">A carregar categorias…</div></div>
           </div>
         </div>
 
@@ -1244,9 +1264,14 @@
           </div>
           <div class="card">
             <div class="candidates-toolbar">
-              <span style="color:var(--text-muted);font-size:0.84rem">Usa as setas ▲▼ para reordenar. Prefere URLs externas para 0 KB no Firebase.</span>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:220px">
+                <label for="candCategorySelect" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Categoria:</label>
+                <select id="candCategorySelect" onchange="onCandCategoryChange()" style="flex:1;min-width:200px;max-width:360px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border-light);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.86rem"></select>
+                <button type="button" class="btn btn-primary btn-sm" id="activateSelectedCandCatBtn" onclick="activateCurrentCandCategory()" style="display:none">▶ Ativar esta</button>
+              </div>
               <button class="btn btn-secondary btn-sm" onclick="reloadCandidatesRemote()">🔄 Recarregar</button>
             </div>
+            <p id="candEditingHint" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:14px">Usa as setas ▲▼ para reordenar. Prefere URLs externas para 0 KB no Firebase.</p>
             <div id="candidateList"></div>
           </div>
         </div>
@@ -1467,8 +1492,42 @@
     </div>
   </div>
 
+  <!-- NEW CATEGORY MODAL -->
+  <div class="modal-overlay" id="newCategoryModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Nova Categoria / Votação</h3>
+        <button class="modal-close" onclick="closeModal('newCategoryModal')">✕</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Nome da Categoria *</label>
+        <input type="text" id="nc_name" placeholder="ex: Melhor Momento da Gala" />
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Descrição (opcional)</label>
+        <input type="text" id="nc_desc" placeholder="ex: Escolhe o momento mais marcante da noite." />
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Parceria (opcional)</label>
+        <input type="text" id="nc_partner" placeholder="ex: Verdade Jovem" />
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Candidatos (um por linha) *</label>
+        <textarea id="nc_nominees" rows="6" placeholder="Candidato 1&#10;Candidato 2 | Subtítulo opcional&#10;Candidato 3"></textarea>
+        <p style="font-size:0.72rem;color:var(--text-muted);margin-top:6px">Dica: podes usar <code>Nome | Subtítulo</code> numa linha para definir subtítulo opcional.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('newCategoryModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveNewCategory()">💾 Criar Categoria</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
+  <script src="./aa26-catalog.js"></script>
   <script>
     function toggleMobileSidebar(force) {
       const sb = document.getElementById('sidebar');
@@ -1528,6 +1587,10 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "event": {
+      ".read": true,
+      ".write": "auth != null"
+    },
     "meta": {
       ".read": true,
       ".write": "auth != null",
@@ -1952,15 +2015,11 @@
       if (activeCatEl) {
         activeCatEl.textContent = meta.activeCategoryId ? `${meta.activeCategoryId} · ${meta.subtitle || ''}`.trim() : (meta.subtitle || '—');
       }
-      updateNextCategoryBtn();
-      if (meta.activeCategoryId && !Object.keys(cachedCategories).length && !updateSessionInfo._catsTried) {
+      if (!Object.keys(cachedCategories).length && !updateSessionInfo._catsTried) {
         updateSessionInfo._catsTried = true;
-        Promise.all([get(ref(db, 'categories')), get(ref(db, 'companies'))])
-          .then(([cs, ps]) => {
-            cachedCategories = cs.val() || {};
-            cachedCompanies = ps.val() || {};
-            updateNextCategoryBtn();
-          }).catch(() => {});
+        ensureCategoriesLoaded(false).then(() => updateNextCategoryBtn());
+      } else {
+        updateNextCategoryBtn();
       }
     }
 
@@ -1974,15 +2033,101 @@
 
     function updateNextCategoryBtn() {
       const btn = document.getElementById('nextCatBtn');
-      if (!btn) return;
       const next = getNextCategory();
-      if (next) {
-        btn.style.display = 'inline-flex';
-        btn.textContent = `⏭ Próxima: ${next.name}`;
-      } else {
-        btn.style.display = 'none';
+      if (btn) {
+        if (next) {
+          btn.style.display = 'inline-flex';
+          btn.textContent = `⏭ Próxima: ${next.name}`;
+        } else {
+          btn.style.display = 'none';
+        }
+      }
+      populateCategorySelectors();
+    }
+
+    function populateCategorySelectors() {
+      const list = Object.values(cachedCategories).sort((a, b) => (a.order || 999) - (b.order || 999));
+      const quickSel = document.getElementById('quickCatSelect');
+      if (quickSel) {
+        const prev = quickSel.value;
+        quickSel.innerHTML = list.map((c) => {
+          const isAct = meta.activeCategoryId === c.id;
+          return `<option value="${escapeHtml(c.id)}">${String(c.order || 0).padStart(2, '0')} · ${escapeHtml(c.name)}${isAct ? ' (ATIVA)' : ''}</option>`;
+        }).join('');
+        if (meta.activeCategoryId && cachedCategories[meta.activeCategoryId]) {
+          quickSel.value = meta.activeCategoryId;
+        } else if (prev && cachedCategories[prev]) {
+          quickSel.value = prev;
+        }
+      }
+
+      const candSel = document.getElementById('candCategorySelect');
+      if (candSel) {
+        const activeOpt = `<option value="__active__">⭐ Categoria Ativa (${escapeHtml(meta.subtitle || 'atual')})</option>`;
+        const catOpts = list.map((c) => {
+          const isAct = meta.activeCategoryId === c.id;
+          return `<option value="${escapeHtml(c.id)}">${String(c.order || 0).padStart(2, '0')} · ${escapeHtml(c.name)}${isAct ? ' (ATIVA)' : ''}</option>`;
+        }).join('');
+        const prevVal = selectedCandCategoryId || '__active__';
+        candSel.innerHTML = activeOpt + catOpts;
+        candSel.value = (prevVal === '__active__' || cachedCategories[prevVal]) ? prevVal : '__active__';
+        selectedCandCategoryId = candSel.value;
+        updateCandEditingUI();
       }
     }
+
+    window.activateSelectedQuickCategory = function () {
+      const sel = document.getElementById('quickCatSelect');
+      if (!sel || !sel.value) { showToast('Seleciona uma categoria.'); return; }
+      window.activateCategory(sel.value);
+    };
+
+    window.restoreAA26PlugAndPlay = async function () {
+      const cat = window.AA26_CATALOG;
+      if (!cat || !cat.categories || !cat.categories.cat_01) {
+        alert('Catálogo aa26-catalog.js não encontrado.');
+        return;
+      }
+      if (!confirm('🚀 RESTAURAR AA26 COMPLETO\n\nIsto irá carregar imediatamente:\n• Todas as 13 categorias e 123 candidatos (com fotos)\n• Meta configurado para Personalidade do Ano (com logo e parceria Verdade Jovem)\n• Votação fechada até confirmares\n\nContinuar?')) return;
+      saveLocalSnapshot('Antes de restaurar AA26 completo');
+      const ver = Date.now();
+      const firstNominees = normalizeCandidates(cat.categories.cat_01.nominees);
+      const newMeta = {
+        ...(cat.meta || {}),
+        votingOpen: false,
+        votingSessionId: 'aa26_cat_01',
+        activeCategoryId: 'cat_01',
+        candidatesVersion: ver,
+        rev: makeRev('aa26_cat_01', false, ver)
+      };
+      try {
+        await update(ref(db), {
+          meta: newMeta,
+          candidates: firstNominees,
+          votes: null,
+          'totals/all': 0,
+          voted_fingerprints: null
+        });
+        cachedCategories = JSON.parse(JSON.stringify(cat.categories));
+        cachedCompanies = JSON.parse(JSON.stringify(cat.companies || {}));
+        try {
+          await update(ref(db), {
+            categories: cachedCategories,
+            companies: cachedCompanies,
+            event: cat.event || null
+          });
+          categoriesBlockedByRules = false;
+        } catch (e) {
+          categoriesBlockedByRules = true;
+        }
+        updateNextCategoryBtn();
+        renderCandidateList();
+        logAction('🚀 AA26 completo restaurado (13 categorias · 123 candidatos)');
+        showToast('🚀 AA26 restaurado! Já podes abrir a votação.');
+      } catch (err) {
+        handleWriteError('restaurar AA26 completo', err);
+      }
+    };
 
     window.activateNextCategory = function () {
       const next = getNextCategory();
@@ -2113,31 +2258,99 @@
       document.querySelector(`[data-preset="${name}"]`)?.classList.add('active');
     };
 
-    // ── CANDIDATES ──
-    async function persistCandidates(newList, actionLabel) {
-      const version = Date.now();
-      await update(ref(db), {
-        candidates: newList,
-        'meta/candidatesVersion': version,
-        'meta/rev': makeRev(meta.votingSessionId, meta.votingOpen, version)
-      });
-      candidates = newList;
-      lastCandidatesVersion = String(version);
+    // ── CANDIDATES (SUPORTA EDITAR A CATEGORIA ATIVA OU QUALQUER OUTRA CATEGORIA) ──
+    let selectedCandCategoryId = '__active__';
+
+    function isEditingActiveCategory() {
+      return !selectedCandCategoryId || selectedCandCategoryId === '__active__' || selectedCandCategoryId === meta.activeCategoryId;
+    }
+
+    function getEditableCandidatesArray() {
+      if (isEditingActiveCategory()) return candidates;
+      const cat = cachedCategories[selectedCandCategoryId];
+      return cat ? normalizeCandidates(cat.nominees) : [];
+    }
+
+    function updateCandEditingUI() {
+      const actBtn = document.getElementById('activateSelectedCandCatBtn');
+      const hint = document.getElementById('candEditingHint');
+      const isAct = isEditingActiveCategory();
+      if (actBtn) actBtn.style.display = (!isAct && selectedCandCategoryId && cachedCategories[selectedCandCategoryId]) ? 'inline-flex' : 'none';
+      if (hint) {
+        if (isAct) {
+          hint.textContent = 'A editar a categoria ATIVA ao vivo. As alterações atualizam /candidates e a cache dos votantes imediatamente.';
+        } else {
+          const cat = cachedCategories[selectedCandCategoryId];
+          hint.textContent = `A pré-editar "${cat ? cat.name : selectedCandCategoryId}" (ainda não está ativa no site). Clica em "▶ Ativar esta" quando quiseres abrir esta votação.`;
+        }
+      }
+    }
+
+    window.onCandCategoryChange = async function () {
+      await ensureCategoriesLoaded(false);
+      const sel = document.getElementById('candCategorySelect');
+      selectedCandCategoryId = sel ? sel.value : '__active__';
+      updateCandEditingUI();
       renderCandidateList();
-      updateVoteCounts();
-      updateSessionInfo();
-      updateBandwidthMonitor();
-      saveLocalSnapshot(actionLabel);
-      logAction(actionLabel);
+    };
+
+    window.activateCurrentCandCategory = function () {
+      if (!isEditingActiveCategory() && selectedCandCategoryId) {
+        window.activateCategory(selectedCandCategoryId);
+      }
+    };
+
+    async function persistCandidates(newList, actionLabel) {
+      if (isEditingActiveCategory()) {
+        const version = Date.now();
+        await update(ref(db), {
+          candidates: newList,
+          'meta/candidatesVersion': version,
+          'meta/rev': makeRev(meta.votingSessionId, meta.votingOpen, version)
+        });
+        candidates = newList;
+        lastCandidatesVersion = String(version);
+        if (meta.activeCategoryId && cachedCategories[meta.activeCategoryId]) {
+          cachedCategories[meta.activeCategoryId].nominees = newList;
+          cachedCategories[meta.activeCategoryId].nomineesCount = newList.length;
+          const custom = readCustomCategoriesLS();
+          custom[meta.activeCategoryId] = cachedCategories[meta.activeCategoryId];
+          saveCustomCategoriesLS(custom);
+          set(ref(db, `categories/${meta.activeCategoryId}/nominees`), newList).catch(() => {});
+        }
+        renderCandidateList();
+        updateVoteCounts();
+        updateSessionInfo();
+        updateBandwidthMonitor();
+        saveLocalSnapshot(actionLabel);
+        logAction(actionLabel);
+        return;
+      }
+
+      const catId = selectedCandCategoryId;
+      const cat = cachedCategories[catId];
+      if (!cat) return;
+      cat.nominees = newList;
+      cat.nomineesCount = newList.length;
+      const custom = readCustomCategoriesLS();
+      custom[catId] = cat;
+      saveCustomCategoriesLS(custom);
+      try {
+        await set(ref(db, `categories/${catId}/nominees`), newList);
+      } catch (e) { /* guardado localmente se Rules ainda não liberarem /categories */ }
+      renderCandidateList();
+      logAction(`[${cat.name}] ${actionLabel}`);
     }
 
     function renderCandidateList() {
       const list = document.getElementById('candidateList');
-      if (!candidates.length) {
-        list.innerHTML = '<div class="empty-list">Nenhum candidato ainda. Adiciona um acima!</div>';
+      const activeMode = isEditingActiveCategory();
+      const targetList = getEditableCandidatesArray();
+      if (!targetList.length) {
+        list.innerHTML = '<div class="empty-list">Nenhum candidato nesta categoria. Adiciona um acima!</div>';
         return;
       }
-      list.innerHTML = candidates.map((c, i) => {
+      list.innerHTML = targetList.map((c, i) => {
         const imgSrc = safeImgSrc(c.photo);
         const initialChar = escapeHtml((c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?');
         const isInline = typeof c.photo === 'string' && c.photo.startsWith('data:');
@@ -2147,7 +2360,7 @@
           : isInline
             ? `<span class="c-size ${kb <= 18 ? 'ok' : kb <= 30 ? 'warn' : 'bad'}">${kb} KB</span>`
             : `<span class="c-size ok">URL (0 KB)</span>`;
-        const vCount = Number(votes[c.id]) || 0;
+        const vCount = activeMode ? (Number(votes[c.id]) || 0) : 0;
         return `
           <div class="candidate-item" data-id="${escapeHtml(c.id)}">
             <div class="c-num">${String(i + 1).padStart(2, '0')}</div>
@@ -2160,10 +2373,10 @@
               <div class="c-name">${escapeHtml(c.name)}${sizeBadge}</div>
               <div class="c-sub">${escapeHtml(c.subtitle || '')}</div>
             </div>
-            <div class="c-votes-badge" id="votes_${escapeHtml(c.id)}">${vCount} votos</div>
+            ${activeMode ? `<div class="c-votes-badge" id="votes_${escapeHtml(c.id)}">${vCount} votos</div>` : ''}
             <div class="c-actions">
               <button class="btn-icon" onclick="moveCandidate(${i}, -1)" title="Subir" ${i === 0 ? 'disabled' : ''}>▲</button>
-              <button class="btn-icon" onclick="moveCandidate(${i}, 1)" title="Descer" ${i === candidates.length - 1 ? 'disabled' : ''}>▼</button>
+              <button class="btn-icon" onclick="moveCandidate(${i}, 1)" title="Descer" ${i === targetList.length - 1 ? 'disabled' : ''}>▼</button>
               <button class="btn-icon" onclick="editCandidate(${i})" title="Editar">✎</button>
               <button class="btn-icon danger" onclick="removeCandidate(${i})" title="Remover">🗑</button>
             </div>
@@ -2172,9 +2385,10 @@
     }
 
     window.moveCandidate = async function (index, dir) {
+      const targetList = getEditableCandidatesArray();
       const target = index + dir;
-      if (target < 0 || target >= candidates.length) return;
-      const copy = [...candidates];
+      if (target < 0 || target >= targetList.length) return;
+      const copy = [...targetList];
       const [item] = copy.splice(index, 1);
       copy.splice(target, 0, item);
       try {
@@ -2343,8 +2557,10 @@
     };
 
     window.editCandidate = function (i) {
+      const targetList = getEditableCandidatesArray();
       editingIndex = i;
-      const c = candidates[i];
+      const c = targetList[i];
+      if (!c) return;
       document.getElementById('candidateModalTitle').textContent = 'Editar Candidato';
       document.getElementById('c_name').value = c.name || '';
       document.getElementById('c_subtitle').value = c.subtitle || '';
@@ -2366,9 +2582,10 @@
     };
 
     window.removeCandidate = async function (i) {
-      const removedName = candidates[i]?.name || 'desconhecido';
+      const targetList = getEditableCandidatesArray();
+      const removedName = targetList[i]?.name || 'desconhecido';
       if (!confirm(`Remover "${removedName}"?`)) return;
-      const copy = [...candidates];
+      const copy = [...targetList];
       copy.splice(i, 1);
       try {
         await persistCandidates(copy, `Candidato removido: ${removedName}`);
@@ -2379,17 +2596,18 @@
     };
 
     window.saveCandidate = async function () {
+      const targetList = getEditableCandidatesArray();
       const name = document.getElementById('c_name').value.trim();
       if (!name) { alert('Nome obrigatório!'); return; }
       const photo = document.getElementById('c_photoValue').value.trim() || null;
       const candidate = {
-        id: editingIndex >= 0 ? candidates[editingIndex].id : 'c_' + Date.now(),
+        id: editingIndex >= 0 && targetList[editingIndex] ? targetList[editingIndex].id : 'c_' + Date.now(),
         name,
         subtitle: document.getElementById('c_subtitle').value.trim(),
         description: document.getElementById('c_description').value.trim(),
         photo
       };
-      const copy = [...candidates];
+      const copy = [...targetList];
       if (editingIndex >= 0) copy[editingIndex] = candidate;
       else copy.push(candidate);
 
@@ -2575,10 +2793,30 @@
             updates.companies = data.companies;
             cachedCompanies = data.companies;
           }
-          await update(ref(db), updates);
-          updateNextCategoryBtn();
-          logAction(`Backup JSON importado (${cands.length} cand.${extraMsg}, ${sum} votos)`);
-          showToast('✅ Backup importado com sucesso!');
+          try {
+            await update(ref(db), updates);
+            categoriesBlockedByRules = false;
+            updateNextCategoryBtn();
+            logAction(`Backup JSON importado (${cands.length} cand.${extraMsg}, ${sum} votos)`);
+            showToast('✅ Backup importado com sucesso!');
+          } catch (updErr) {
+            const msg = String((updErr && updErr.message) || '');
+            if ((hasCats || hasComps) && (msg.toLowerCase().includes('permission_denied') || String(updErr.code || '').toLowerCase().includes('permission'))) {
+              await update(ref(db), {
+                meta: updates.meta,
+                candidates: updates.candidates,
+                votes: updates.votes,
+                'totals/all': updates['totals/all']
+              });
+              categoriesBlockedByRules = true;
+              if (hasCats) saveCustomCategoriesLS(data.categories);
+              updateNextCategoryBtn();
+              logAction(`Backup importado parcialmente (/meta e /candidates gravados; /categories bloqueado pelas Rules)`);
+              alert('✓ /meta e /candidates foram gravados no Firebase!\n\n⚠️ O nó /categories e /companies ainda está bloqueado pelas Rules antigas no Firebase Console.\nAs categorias ficaram disponíveis localmente neste painel. Para as guardar também no Firebase, cola o ficheiro firebase-rules.json atualizado nas Rules e clica em "Sincronizar no Firebase".');
+            } else {
+              throw updErr;
+            }
+          }
         } catch (err) {
           handleWriteError('importar backup JSON', err);
         } finally {
@@ -2755,54 +2993,236 @@
       });
     }
 
-    // ── CATEGORIAS AA26 (CARREGADAS SOB DEMANDA) ──
+    // ── CATEGORIAS AA26 (FIREBASE + CATÁLOGO INTEGRADO + PERSONALIZADAS) ──
+    const CUSTOM_CATS_KEY = 'votar_custom_categories_v1';
     let cachedCategories = {};
     let cachedCompanies = {};
-    window.loadCategoriesSection = async function () {
-      const area = document.getElementById('categoriesArea');
-      area.innerHTML = '<div class="empty-list">A carregar categorias…</div>';
+    let categoriesBlockedByRules = false;
+    let expandedCatIds = new Set();
+
+    function readCustomCategoriesLS() {
+      try { return JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function saveCustomCategoriesLS(obj) {
+      try { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(obj || {})); } catch (e) { /* quota */ }
+    }
+
+    function getCatalogFallback() {
+      const cat = window.AA26_CATALOG || {};
+      return {
+        categories: JSON.parse(JSON.stringify(cat.categories || {})),
+        companies: JSON.parse(JSON.stringify(cat.companies || {}))
+      };
+    }
+
+    async function ensureCategoriesLoaded(forceRemote) {
+      if (!forceRemote && Object.keys(cachedCategories).length) return cachedCategories;
+      const fallback = getCatalogFallback();
+      const custom = readCustomCategoriesLS();
+
+      let remoteCats = null;
+      let remoteComps = null;
       try {
         const [catSnap, compSnap] = await Promise.all([
           get(ref(db, 'categories')),
           get(ref(db, 'companies'))
         ]);
-        cachedCategories = catSnap.val() || {};
-        cachedCompanies = compSnap.val() || {};
-        const list = Object.values(cachedCategories).sort((a, b) => (a.order || 99) - (b.order || 99));
-        if (!list.length) {
-          area.innerHTML = '<div class="empty-list">Nenhuma categoria encontrada. Importa <code>aa26-firebase-import.json</code> em Controlo → Importar Backup (.json).</div>';
-          return;
-        }
-        area.innerHTML = list.map((cat) => {
-          const isActive = meta.activeCategoryId === cat.id;
-          const nomCount = Array.isArray(cat.nominees) ? cat.nominees.length : (cat.nominees ? Object.keys(cat.nominees).length : 0);
-          const comp = cat.companyId ? cachedCompanies[cat.companyId] : null;
-          const pLogo = safeImgSrc(cat.partnerLogo || (comp && comp.logo));
-          return `<div class="archive-card" style="${isActive ? 'border-color:var(--success);' : ''}">
-            <div class="archive-head" style="margin-bottom:0">
-              <div style="display:flex;align-items:center;gap:12px;min-width:0">
-                ${pLogo ? `<img src="${escapeHtml(pLogo)}" alt="" style="height:34px;max-width:68px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,0.04);padding:3px" referrerpolicy="no-referrer" />` : ''}
-                <div>
-                  <div class="archive-title">
-                    ${String(cat.order || 0).padStart(2, '0')} · ${escapeHtml(cat.name)}
-                    ${isActive ? ' <span class="badge open" style="margin-left:6px">ATIVA</span>' : ''}
-                    ${cat.honorary ? ' <span class="badge" style="margin-left:6px;background:rgba(201,168,76,0.16);color:#f5c518;border:1px solid rgba(201,168,76,0.35)">HONORÁRIO</span>' : ''}
-                  </div>
-                  <div class="archive-meta">${nomCount} nomeado(s)${cat.partner ? ` · Parceria: ${escapeHtml(cat.partner)}` : ''}</div>
+        remoteCats = catSnap.val();
+        remoteComps = compSnap.val();
+        categoriesBlockedByRules = false;
+      } catch (err) {
+        const msg = String((err && err.message) || err || '').toLowerCase();
+        categoriesBlockedByRules = msg.includes('permission') || msg.includes('401') || msg.includes('403');
+      }
+
+      if (remoteCats && typeof remoteCats === 'object' && Object.keys(remoteCats).length) {
+        cachedCategories = { ...fallback.categories, ...custom, ...remoteCats };
+      } else {
+        cachedCategories = { ...fallback.categories, ...custom };
+      }
+
+      if (remoteComps && typeof remoteComps === 'object' && Object.keys(remoteComps).length) {
+        cachedCompanies = { ...fallback.companies, ...remoteComps };
+      } else {
+        cachedCompanies = { ...fallback.companies };
+      }
+
+      const banner = document.getElementById('catRulesBanner');
+      if (banner) {
+        banner.style.display = (categoriesBlockedByRules || !remoteCats) ? 'flex' : 'none';
+      }
+      updateNextCategoryBtn();
+      return cachedCategories;
+    }
+
+    window.toggleCategoryPreview = function (catId) {
+      if (expandedCatIds.has(catId)) expandedCatIds.delete(catId);
+      else expandedCatIds.add(catId);
+      renderCategoriesList();
+    };
+
+    function renderCategoriesList() {
+      const area = document.getElementById('categoriesArea');
+      const summary = document.getElementById('categoriesSummary');
+      const list = Object.values(cachedCategories).sort((a, b) => (a.order || 999) - (b.order || 999));
+
+      const totalNom = list.reduce((acc, cat) => {
+        const n = normalizeCandidates(cat.nominees).length;
+        return acc + n;
+      }, 0);
+      if (summary) {
+        summary.textContent = `${list.length} categorias · ${totalNom} candidatos prontos a ativar em 1 clique`;
+      }
+
+      if (!list.length) {
+        area.innerHTML = '<div class="empty-list">Nenhuma categoria disponível. Clica em <strong>+ Nova Categoria</strong>.</div>';
+        return;
+      }
+
+      area.innerHTML = list.map((cat) => {
+        const isActive = meta.activeCategoryId === cat.id;
+        const noms = normalizeCandidates(cat.nominees);
+        const withPhoto = noms.filter((n) => Boolean(safeImgSrc(n.photo))).length;
+        const comp = cat.companyId ? cachedCompanies[cat.companyId] : null;
+        const pLogo = safeImgSrc(cat.partnerLogo || (comp && comp.logo));
+        const expanded = expandedCatIds.has(cat.id);
+
+        const previewHtml = expanded ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px">
+            ${noms.map((n, i) => {
+              const imgSrc = safeImgSrc(n.photo);
+              const initCh = escapeHtml((n.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?');
+              return `<div style="display:flex;align-items:center;gap:9px;padding:7px 9px;background:var(--surface);border:1px solid var(--border);border-radius:8px">
+                <div style="width:32px;height:32px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:var(--accent)">
+                  ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" style="width:100%;height:100%;object-fit:cover" referrerpolicy="no-referrer" onerror="this.outerHTML='${initCh}'" />` : initCh}
                 </div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${i + 1}. ${escapeHtml(n.name)}</div>
+                  ${n.subtitle ? `<div style="font-size:0.68rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(n.subtitle)}</div>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>` : '';
+
+        return `<div class="archive-card" style="${isActive ? 'border-color:var(--success);' : ''}">
+          <div class="archive-head" style="margin-bottom:0">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+              ${pLogo ? `<img src="${escapeHtml(pLogo)}" alt="" style="height:34px;max-width:68px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,0.04);padding:3px" referrerpolicy="no-referrer" />` : ''}
+              <div>
+                <div class="archive-title">
+                  ${String(cat.order || 0).padStart(2, '0')} · ${escapeHtml(cat.name)}
+                  ${isActive ? ' <span class="badge open" style="margin-left:6px">ATIVA</span>' : ''}
+                  ${cat.honorary ? ' <span class="badge" style="margin-left:6px;background:rgba(201,168,76,0.16);color:#f5c518;border:1px solid rgba(201,168,76,0.35)">HONORÁRIO</span>' : ''}
+                </div>
+                <div class="archive-meta">${noms.length} candidato(s) (${withPhoto} com foto)${cat.partner ? ` · Parceria: ${escapeHtml(cat.partner)}` : ''}</div>
               </div>
+            </div>
+            <div class="quick-actions" style="gap:6px">
+              <button class="btn btn-secondary btn-sm" onclick="toggleCategoryPreview('${escapeHtml(cat.id)}')">
+                ${expanded ? '▲ Ocultar' : '👁 Ver candidatos'}
+              </button>
               <button class="btn ${isActive ? 'btn-secondary' : 'btn-primary'} btn-sm" onclick="activateCategory('${escapeHtml(cat.id)}')">
                 ${isActive ? '↻ Recarregar' : '▶ Ativar Categoria'}
               </button>
             </div>
-          </div>`;
-        }).join('');
+          </div>
+          ${previewHtml}
+        </div>`;
+      }).join('');
+    }
+
+    window.loadCategoriesSection = async function (forceRemote) {
+      const area = document.getElementById('categoriesArea');
+      if (forceRemote || !Object.keys(cachedCategories).length) {
+        area.innerHTML = '<div class="empty-list">A carregar categorias…</div>';
+      }
+      await ensureCategoriesLoaded(Boolean(forceRemote));
+      renderCategoriesList();
+    };
+
+    window.syncCatalogToFirebase = async function () {
+      await ensureCategoriesLoaded(false);
+      const count = Object.keys(cachedCategories).length;
+      if (!count) { showToast('Não há categorias para sincronizar.'); return; }
+      if (!confirm(`Guardar todas as ${count} categorias e companhias no Firebase?\nIsto escreve em /categories e /companies.`)) return;
+      try {
+        await update(ref(db), {
+          categories: cachedCategories,
+          companies: cachedCompanies
+        });
+        categoriesBlockedByRules = false;
+        const banner = document.getElementById('catRulesBanner');
+        if (banner) banner.style.display = 'none';
+        logAction(`Catálogo sincronizado para o Firebase (${count} categorias)`);
+        showToast(`☁️ ${count} categorias guardadas no Firebase!`);
       } catch (err) {
-        area.innerHTML = `<div class="empty-list" style="color:var(--danger)">Erro ao carregar categorias: ${escapeHtml(err.message)}</div>`;
+        handleWriteError('sincronizar /categories e /companies no Firebase (atualiza primeiro as Rules com firebase-rules.json)', err);
       }
     };
 
+    window.openNewCategoryModal = function () {
+      document.getElementById('nc_name').value = '';
+      document.getElementById('nc_desc').value = '';
+      document.getElementById('nc_partner').value = '';
+      document.getElementById('nc_nominees').value = '';
+      document.getElementById('newCategoryModal').classList.add('show');
+    };
+
+    window.saveNewCategory = async function () {
+      const name = document.getElementById('nc_name').value.trim();
+      const rawLines = document.getElementById('nc_nominees').value.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (!name) { alert('Indica o nome da categoria.'); return; }
+      if (!rawLines.length) { alert('Adiciona pelo menos 1 candidato (um por linha).'); return; }
+
+      await ensureCategoriesLoaded(false);
+      const maxOrder = Object.values(cachedCategories).reduce((m, c) => Math.max(m, Number(c.order) || 0), 0);
+      const order = maxOrder + 1;
+      const catId = `cat_${String(order).padStart(2, '0')}_${Date.now().toString(36).slice(-4)}`;
+      const nominees = rawLines.map((line, i) => {
+        const parts = line.split('|');
+        return {
+          id: `${catId}_${String(i + 1).padStart(2, '0')}`,
+          name: (parts[0] || '').trim(),
+          subtitle: (parts[1] || '').trim(),
+          description: '',
+          photo: null
+        };
+      }).filter((n) => n.name);
+
+      const newCat = {
+        id: catId,
+        order,
+        name,
+        description: document.getElementById('nc_desc').value.trim() || `Escolhe o vencedor em ${name}.`,
+        partner: document.getElementById('nc_partner').value.trim() || null,
+        partnerLogo: null,
+        companyId: null,
+        honorary: false,
+        nominees
+      };
+
+      cachedCategories[catId] = newCat;
+      const custom = readCustomCategoriesLS();
+      custom[catId] = newCat;
+      saveCustomCategoriesLS(custom);
+
+      try {
+        await set(ref(db, `categories/${catId}`), newCat);
+        logAction(`Nova categoria criada no Firebase: ${name} (${nominees.length} candidatos)`);
+        showToast(`✅ Categoria "${name}" criada!`);
+      } catch (err) {
+        logAction(`Nova categoria guardada localmente: ${name} (${nominees.length} candidatos)`);
+        showToast(`✅ Categoria "${name}" guardada localmente (atualiza as Rules para sincronizar).`);
+      }
+
+      closeModal('newCategoryModal');
+      renderCategoriesList();
+      updateNextCategoryBtn();
+    };
+
     window.activateCategory = async function (catId) {
+      await ensureCategoriesLoaded(false);
       const cat = cachedCategories[catId];
       if (!cat) return;
       const nomList = normalizeCandidates(cat.nominees);
@@ -2836,7 +3256,8 @@
         await update(ref(db), updates);
         logAction(`Categoria ativada: ${cat.name} (${nomList.length} nomeados)`);
         showToast(`🏆 "${cat.name}" ativada! (${nomList.length} nomeados)`);
-        window.loadCategoriesSection();
+        renderCategoriesList();
+        updateNextCategoryBtn();
       } catch (err) {
         handleWriteError('ativar categoria', err);
       }
@@ -2845,7 +3266,7 @@
     window._onSectionChange = function (name) {
       if (name === 'templates') buildTemplatesSection();
       if (name === 'archives') window.loadArchives();
-      if (name === 'categories') window.loadCategoriesSection();
+      if (name === 'categories') window.loadCategoriesSection(false);
     };
   </script>
 </body>
