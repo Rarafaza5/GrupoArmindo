@@ -182,9 +182,9 @@
     }
     .obs-partner-badge.show { display: inline-flex; }
     .obs-partner-badge img {
-      height: 22px;
+      height: 26px;
       width: auto;
-      max-width: 90px;
+      max-width: 110px;
       object-fit: contain;
     }
     .obs-partner-badge strong { color: var(--accent2); }
@@ -592,15 +592,19 @@
     };
 
     const CANDIDATES_CACHE_KEY = 'votar_obs_candidates_v2';
+    const CATEGORIES_CACHE_KEY = 'votar_obs_categories_v3';
+    const urlCatParam = new URLSearchParams(window.location.search).get('cat');
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
     let meta = {};
     let candidates = [];
+    let allCategoriesMap = {};
     let votes = {};
     let previousRanks = {};
     let lastTotal = 0;
     let lastCandidatesVersion = null;
+    let lastObsCatId = null;
     let renderTimer = null;
     const loadedFonts = new Set();
     const cardElements = new Map(); // data-id -> HTMLElement (atualização in-place)
@@ -659,11 +663,83 @@
       loadGoogleFonts(theme);
     }
 
+    function applyActiveCategoryToOBS() {
+      const targetCatId = urlCatParam || meta.activeCategoryId;
+      const cat = targetCatId && allCategoriesMap[targetCatId] ? allCategoriesMap[targetCatId] : null;
+      if (cat) {
+        candidates = normalizeCandidates(cat.nominees);
+        document.getElementById('eventSubtitle').textContent = cat.name || meta.subtitle || '';
+        const pBadge = document.getElementById('obsPartnerBadge');
+        const pLogoEl = document.getElementById('obsPartnerLogo');
+        const pNameEl = document.getElementById('obsPartnerName');
+        if (cat.partner) {
+          pNameEl.textContent = cat.partner;
+          const pLogo = safeImgSrc(cat.partnerLogo);
+          if (pLogo) {
+            pLogoEl.alt = cat.partner;
+            pLogoEl.title = cat.partner;
+            pLogoEl.onerror = () => {
+              pLogoEl.style.display = 'none';
+              pNameEl.style.display = 'inline';
+            };
+            pLogoEl.src = pLogo;
+            pLogoEl.style.display = 'block';
+            pNameEl.style.display = 'none';
+          } else {
+            pLogoEl.onerror = null;
+            pLogoEl.removeAttribute('src');
+            pLogoEl.style.display = 'none';
+            pNameEl.style.display = 'inline';
+          }
+          pBadge.classList.add('show');
+        } else {
+          pLogoEl.onerror = null;
+          pLogoEl.removeAttribute('src');
+          pLogoEl.style.display = 'none';
+          pBadge.classList.remove('show');
+        }
+        if (lastObsCatId !== targetCatId) {
+          lastObsCatId = targetCatId;
+          previousRanks = {};
+          lastTotal = 0;
+        }
+        rebuildCardElements();
+        scheduleRender(true);
+        return true;
+      }
+      return false;
+    }
+
     async function loadCandidatesForVersion(version) {
       const verStr = String(version ?? '0');
-      if (lastCandidatesVersion === verStr && candidates.length) return;
+      const targetCatId = urlCatParam || meta.activeCategoryId || '';
+      if (lastCandidatesVersion === verStr && lastObsCatId === targetCatId && candidates.length) return;
       lastCandidatesVersion = verStr;
 
+      // 1. Tenta carregar /categories (para suportar modo boletim 13 categorias + ?cat=cat_XX)
+      if (urlCatParam || meta.ballotMode !== 'single') {
+        try {
+          const rawCat = localStorage.getItem(CATEGORIES_CACHE_KEY);
+          if (rawCat) {
+            const parsed = JSON.parse(rawCat);
+            if (parsed && String(parsed.version) === verStr && parsed.categories) {
+              allCategoriesMap = parsed.categories;
+              if (applyActiveCategoryToOBS()) return;
+            }
+          }
+        } catch (e) {}
+        try {
+          const cSnap = await get(ref(db, 'categories'));
+          const map = cSnap.val();
+          if (map && typeof map === 'object' && Object.keys(map).length) {
+            allCategoriesMap = map;
+            try { localStorage.setItem(CATEGORIES_CACHE_KEY, JSON.stringify({ version: verStr, categories: map })); } catch (e) {}
+            if (applyActiveCategoryToOBS()) return;
+          }
+        } catch (e) {}
+      }
+
+      // 2. Fallback para /candidates
       try {
         const raw = localStorage.getItem(CANDIDATES_CACHE_KEY);
         if (raw) {
@@ -900,18 +976,31 @@
 
       const pBadge = document.getElementById('obsPartnerBadge');
       const pLogoEl = document.getElementById('obsPartnerLogo');
+      const pNameEl = document.getElementById('obsPartnerName');
       if (meta.partner) {
-        document.getElementById('obsPartnerName').textContent = meta.partner;
+        pNameEl.textContent = meta.partner;
         const pLogo = safeImgSrc(meta.partnerLogo);
         if (pLogo) {
+          pLogoEl.alt = meta.partner;
+          pLogoEl.title = meta.partner;
+          pLogoEl.onerror = () => {
+            pLogoEl.style.display = 'none';
+            pNameEl.style.display = 'inline';
+          };
           pLogoEl.src = pLogo;
           pLogoEl.style.display = 'block';
-          pLogoEl.onerror = () => { pLogoEl.style.display = 'none'; };
+          pNameEl.style.display = 'none';
         } else {
+          pLogoEl.onerror = null;
+          pLogoEl.removeAttribute('src');
           pLogoEl.style.display = 'none';
+          pNameEl.style.display = 'inline';
         }
         pBadge.classList.add('show');
       } else {
+        pLogoEl.onerror = null;
+        pLogoEl.removeAttribute('src');
+        pLogoEl.style.display = 'none';
         pBadge.classList.remove('show');
       }
 

@@ -16,16 +16,16 @@ window.AA26_CATALOG = {
   },
   "meta": {
     "title": "Armindo Awards 2026",
-    "subtitle": "Personalidade do Ano",
-    "description": "Escolhe a Personalidade do Ano dos Armindo Awards 2026.",
+    "subtitle": "Votação Oficial — 13 Categorias",
+    "description": "Vota nos teus favoritos em todas as 13 categorias dos Armindo Awards 2026.",
     "eventLogo": "https://grupoarmindo.me/AA26/Registo/assets/logo-armindo-awards.png",
-    "partner": "Verdade Jovem",
-    "partnerLogo": "https://grupoarmindo.me/AA26/Registo/assets/partner-verdade-jovem.png",
+    "partner": null,
+    "partnerLogo": null,
     "votingOpen": true,
-    "votingSessionId": "aa26_cat_01",
+    "votingSessionId": "aa26_ballot_2026",
     "activeCategoryId": "cat_01",
-    "candidatesVersion": 2027010104,
-    "rev": "aa26_cat_01|1|2027010104",
+    "candidatesVersion": 2027010201,
+    "rev": "aa26_ballot_2026|1|2027010201",
     "theme": {
       "bg": "#0d0900",
       "surface": "#1a1200",
@@ -38,7 +38,8 @@ window.AA26_CATALOG = {
       "fontDisplay": "'Cormorant Garamond', serif",
       "fontBody": "'Outfit', sans-serif",
       "radius": "14px"
-    }
+    },
+    "ballotMode": "all_categories"
   },
   "companies": {
     "comp_grupo_armindo": {
@@ -1265,7 +1266,7 @@ window.AA26_CATALOG = {
       "name": "Armindo Award Honorário",
       "icon": "🏆",
       "highlighted": true,
-      "votingEnabled": false,
+      "votingEnabled": true,
       "honorary": true,
       "partner": null,
       "partnerLogo": null,

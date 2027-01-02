@@ -1063,9 +1063,17 @@
             </div>
 
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
-              <label for="quickCatSelect" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Trocar Categoria:</label>
+              <label for="ballotModeSelect" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Modo:</label>
+              <select id="ballotModeSelect" onchange="changeBallotMode(this.value)" style="flex:1;min-width:220px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border-light);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.86rem">
+                <option value="all_categories">🏆 Todas as Categorias de uma vez (Boletim 1→13)</option>
+                <option value="single">🎯 Uma Categoria de cada vez</option>
+              </select>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
+              <label for="quickCatSelect" id="quickCatLabel" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Categoria no OBS:</label>
               <select id="quickCatSelect" style="flex:1;min-width:200px;padding:9px 12px;background:var(--surface2);border:1px solid var(--border-light);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.86rem"></select>
-              <button type="button" class="btn btn-primary btn-sm" onclick="activateSelectedQuickCategory()">▶ Trocar</button>
+              <button type="button" class="btn btn-primary btn-sm" id="quickCatActionBtn" onclick="activateSelectedQuickCategory()">▶ Aplicar</button>
             </div>
 
             <div class="session-info">
@@ -1174,6 +1182,12 @@
           </div>
           <div class="card">
             <div class="card-title">Rankings</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+              <label for="resultsCatFilter" style="font-size:0.76rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Filtrar:</label>
+              <select id="resultsCatFilter" onchange="renderResults()" style="flex:1;min-width:220px;max-width:420px;padding:8px 12px;background:var(--surface2);border:1px solid var(--border-light);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.86rem">
+                <option value="__all__">Todas as Categorias</option>
+              </select>
+            </div>
             <div id="resultsArea"></div>
           </div>
         </div>
@@ -1927,18 +1941,25 @@
 
     // ── BANDWIDTH MONITOR ──
     function updateBandwidthMonitor() {
+      const isAllMode = meta.ballotMode !== 'single' && Object.keys(cachedCategories).length > 0;
       const metaBytes = byteSize(meta);
-      const candBytes = byteSize(candidates);
-      const fpCheckBytes = 120; // HTTP overhead + resposta curta (~12B)
+      const dataObj = isAllMode ? cachedCategories : candidates;
+      const candBytes = byteSize(dataObj);
+      const fpCheckBytes = 120;
       const perVoterBytes = metaBytes + candBytes + fpCheckBytes;
 
       document.getElementById('statMetaSize').textContent = formatBytes(metaBytes);
       document.getElementById('statCandSize').textContent = formatBytes(candBytes);
+      const candLabel = document.getElementById('statCandSize')?.nextElementSibling;
+      if (candLabel) candLabel.textContent = isAllMode ? 'Tamanho /categories' : 'Tamanho /candidates';
       document.getElementById('statPerVoter').textContent = formatBytes(perVoterBytes);
-      document.getElementById('statCandCount').textContent = candidates.length;
+      const totalCandsCount = isAllMode
+        ? Object.values(cachedCategories).reduce((s, c) => s + normalizeCandidates(c.nominees).length, 0)
+        : candidates.length;
+      document.getElementById('statCandCount').textContent = totalCandsCount;
 
       const perVoterEl = document.getElementById('statPerVoter');
-      perVoterEl.className = 'stat-value ' + (perVoterBytes < 40 * 1024 ? 'ok' : perVoterBytes < 200 * 1024 ? 'warn' : 'bad');
+      perVoterEl.className = 'stat-value ' + (perVoterBytes < 70 * 1024 ? 'ok' : perVoterBytes < 250 * 1024 ? 'warn' : 'bad');
 
       const scenarios = [1000, 10000, 50000];
       const tbody = document.getElementById('bwTableBody');
@@ -2005,8 +2026,39 @@
       document.getElementById('t_bgImage').value = t.bgImage || '';
 
       document.getElementById('votingToggle').checked = Boolean(meta.votingOpen);
+      const modeSel = document.getElementById('ballotModeSelect');
+      if (modeSel) modeSel.value = meta.ballotMode === 'single' ? 'single' : 'all_categories';
+      updateBallotModeLabels();
       updateToggleLabel(Boolean(meta.votingOpen));
     }
+
+    function updateBallotModeLabels() {
+      const isAll = meta.ballotMode !== 'single';
+      const lbl = document.getElementById('quickCatLabel');
+      const btn = document.getElementById('quickCatActionBtn');
+      const nextBtn = document.getElementById('nextCatBtn');
+      if (lbl) lbl.textContent = isAll ? '📺 Categoria no OBS:' : 'Trocar Categoria:';
+      if (btn) btn.textContent = isAll ? '📺 Mostrar no OBS' : '▶ Trocar';
+      if (nextBtn && isAll) nextBtn.style.display = 'none';
+    }
+
+    window.changeBallotMode = async function (mode) {
+      const safeMode = mode === 'single' ? 'single' : 'all_categories';
+      try {
+        await update(ref(db, 'meta'), {
+          ballotMode: safeMode,
+          rev: makeRev(meta.votingSessionId, meta.votingOpen, meta.candidatesVersion)
+        });
+        meta.ballotMode = safeMode;
+        updateBallotModeLabels();
+        updateBandwidthMonitor();
+        renderResults();
+        logAction(`Modo de votação alterado para: ${safeMode}`);
+        showToast(safeMode === 'all_categories' ? '🏆 Modo Boletim (13 categorias de uma vez) ativado!' : '🎯 Modo categoria única ativado!');
+      } catch (err) {
+        handleWriteError('alterar modo de votação', err);
+      }
+    };
 
     function updateSessionInfo() {
       document.getElementById('currentSessionId').textContent = meta.votingSessionId || '—';
@@ -2074,11 +2126,37 @@
         selectedCandCategoryId = candSel.value;
         updateCandEditingUI();
       }
+
+      const resSel = document.getElementById('resultsCatFilter');
+      if (resSel) {
+        const prevRes = resSel.value || '__all__';
+        resSel.innerHTML = `<option value="__all__">Todas as Categorias (${list.length})</option>` + list.map((c) =>
+          `<option value="${escapeHtml(c.id)}">${String(c.order || 0).padStart(2, '0')} · ${escapeHtml(c.name)}</option>`
+        ).join('');
+        resSel.value = (prevRes === '__all__' || cachedCategories[prevRes]) ? prevRes : '__all__';
+      }
+      updateBallotModeLabels();
     }
 
-    window.activateSelectedQuickCategory = function () {
+    window.activateSelectedQuickCategory = async function () {
       const sel = document.getElementById('quickCatSelect');
       if (!sel || !sel.value) { showToast('Seleciona uma categoria.'); return; }
+      if (meta.ballotMode !== 'single') {
+        // No modo boletim (all_categories), apenas altera a categoria exibida no OBS sem apagar votos!
+        const cat = cachedCategories[sel.value];
+        if (!cat) return;
+        try {
+          await update(ref(db, 'meta'), {
+            activeCategoryId: cat.id,
+            rev: makeRev(meta.votingSessionId, meta.votingOpen, meta.candidatesVersion)
+          });
+          logAction(`OBS alterado para categoria: ${cat.name}`);
+          showToast(`📺 OBS a mostrar "${cat.name}" (sem alterar os votos)!`);
+        } catch (err) {
+          handleWriteError('alterar categoria no OBS', err);
+        }
+        return;
+      }
       window.activateCategory(sel.value);
     };
 
@@ -2088,17 +2166,22 @@
         alert('Catálogo aa26-catalog.js não encontrado.');
         return;
       }
-      if (!confirm('🚀 RESTAURAR AA26 COMPLETO\n\nIsto irá carregar imediatamente:\n• Todas as 13 categorias e 123 candidatos (com fotos)\n• Meta configurado para Personalidade do Ano (com logo e parceria Verdade Jovem)\n• Votação fechada até confirmares\n\nContinuar?')) return;
+      if (!confirm('🚀 RESTAURAR AA26 COMPLETO\n\nIsto irá carregar imediatamente:\n• Modo Boletim: todas as 13 categorias de uma vez (123 candidatos com fotos)\n• Nova sessão aa26_ballot_2026\n• Votação fechada até confirmares\n\nContinuar?')) return;
       saveLocalSnapshot('Antes de restaurar AA26 completo');
       const ver = Date.now();
       const firstNominees = normalizeCandidates(cat.categories.cat_01.nominees);
       const newMeta = {
         ...(cat.meta || {}),
+        ballotMode: 'all_categories',
         votingOpen: false,
-        votingSessionId: 'aa26_cat_01',
+        votingSessionId: 'aa26_ballot_2026',
         activeCategoryId: 'cat_01',
+        subtitle: 'Votação Oficial — 13 Categorias',
+        description: 'Vota nos teus favoritos em todas as 13 categorias dos Armindo Awards 2026.',
+        partner: null,
+        partnerLogo: null,
         candidatesVersion: ver,
-        rev: makeRev('aa26_cat_01', false, ver)
+        rev: makeRev('aa26_ballot_2026', false, ver)
       };
       try {
         await update(ref(db), {
@@ -2406,8 +2489,50 @@
       renderResults();
     }
 
+    window.renderResults = renderResults;
     function renderResults() {
       const area = document.getElementById('resultsArea');
+      const filterEl = document.getElementById('resultsCatFilter');
+      const filterVal = filterEl ? filterEl.value : '__all__';
+      const catList = Object.values(cachedCategories).sort((a, b) => (a.order || 999) - (b.order || 999));
+
+      // Modo boletim (todas as 13 categorias) ou filtro específico
+      if (catList.length && (meta.ballotMode !== 'single' || filterVal !== '__all__')) {
+        const shownCats = filterVal === '__all__' ? catList : catList.filter((c) => c.id === filterVal);
+        let grandTotal = 0;
+        area.innerHTML = shownCats.map((cat) => {
+          const noms = normalizeCandidates(cat.nominees);
+          const sorted = noms.map((c) => ({ ...c, count: Number(votes[c.id]) || 0 })).sort((a, b) => b.count - a.count);
+          const catTotal = sorted.reduce((s, c) => s + c.count, 0);
+          grandTotal += catTotal;
+          const rowsHtml = sorted.map((c, i) => {
+            const pct = catTotal ? Math.round((c.count / catTotal) * 100) : 0;
+            const imgSrc = safeImgSrc(c.photo);
+            const initChar = escapeHtml((c.name || '?').replace(/^[\s“"'‘]+/, '').trim().charAt(0).toUpperCase() || '?');
+            return `<div class="result-row${i === 0 && c.count > 0 ? ' leader' : ''}" style="margin-bottom:6px">
+              <div class="result-rank">#${i + 1}</div>
+              <div class="result-thumb">${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;c-initial&quot;>${initChar}</div>'" />` : `<div class="c-initial">${initChar}</div>`}</div>
+              <div class="result-info">
+                <div class="result-name">${escapeHtml(c.name)}</div>
+                <div class="result-bar-wrap"><div class="result-bar" style="width:${pct}%"></div></div>
+              </div>
+              <div class="result-count">${c.count} <span>(${pct}%)</span></div>
+            </div>`;
+          }).join('');
+          return `<div class="archive-card">
+            <div class="archive-head">
+              <div>
+                <div class="archive-title">${String(cat.order || 0).padStart(2, '0')} · ${escapeHtml(cat.name)}</div>
+                <div class="archive-meta">${catTotal} votos nesta categoria${cat.partner ? ` · ${escapeHtml(cat.partner)}` : ''}</div>
+              </div>
+            </div>
+            ${rowsHtml || '<p class="empty-list">Sem candidatos.</p>'}
+          </div>`;
+        }).join('');
+        document.getElementById('totalVotes').textContent = grandTotal;
+        return;
+      }
+
       if (!candidates.length) {
         area.innerHTML = '<p class="empty-list">Sem candidatos.</p>';
         document.getElementById('totalVotes').textContent = '0';
@@ -2847,6 +2972,30 @@
     }
 
     window.exportCSV = function () {
+      const catList = Object.values(cachedCategories).sort((a, b) => (a.order || 999) - (b.order || 999));
+      if (meta.ballotMode !== 'single' && catList.length) {
+        let csv = 'Categoria,Posição,Nome,Subtítulo,Votos,Percentagem\n';
+        catList.forEach((cat) => {
+          const sorted = normalizeCandidates(cat.nominees)
+            .map((c) => ({ ...c, count: Number(votes[c.id]) || 0 }))
+            .sort((a, b) => b.count - a.count);
+          const total = sorted.reduce((s, c) => s + c.count, 0);
+          sorted.forEach((c, i) => {
+            const pct = total ? ((c.count / total) * 100).toFixed(1) : '0.0';
+            csv += `${csvEscape(cat.name)},${i + 1},${csvEscape(c.name)},${csvEscape(c.subtitle || '')},${c.count},${pct}%\n`;
+          });
+        });
+        csv += `\nExportado em,${csvEscape(new Date().toLocaleString('pt-PT'))}\n`;
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `resultados_aa26_todas_categorias_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('📊 CSV de todas as categorias exportado!');
+        return;
+      }
       const sorted = [...candidates]
         .map((c) => ({ ...c, count: Number(votes[c.id]) || 0 }))
         .sort((a, b) => b.count - a.count);
